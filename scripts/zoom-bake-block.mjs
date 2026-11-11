@@ -1,0 +1,242 @@
+// ZOOM-4 — generate a scoped ×0.9 bake for ONE block (approach A, docs/ZOOM-REMOVAL-PLAN.md).
+//
+// Reads every CSS rule (feature CSS + shared owned split, every @media band, hover/focus states)
+// whose selector matches the block or anything inside it, and re-emits it scoped to
+//   html[data-pgs-zoom-free] :is(<block>[data-pgs-zoom-baked], <block>[data-pgs-zoom-baked] *)
+// with length values ×0.9 (px, rem, vw, vh, dvh, svh, lvh, vmin, vmax — including inside clamp/min/max/calc).
+// The original files are never edited, so zoomed routes (live pages) are unaffected.
+//
+// Cascade: every copy gets the same added specificity and is emitted in original order, so the
+// winner among copies is the same rule that won before; all declarations of a copied rule are
+// copied (scaled or verbatim) so a scaled low-priority rule can never beat an unscaled high one.
+//
+// D1 (owner): type stays real — font-size / line-height / letter-spacing / word-spacing and
+// type-named custom properties are NOT scaled. Use --include-type to bake them too (proof run:
+// with type baked the harness must show 0 elements moved).
+// O3 (owner): border / outline widths of ≤1px stay as they are.
+//
+// Per-element switches (owner 2026-11-11, ZOOM-4 option a + 404 numeral):
+//   --keep-width "<selector>"  text columns: width / max-width / min-width / flex-basis NOT baked, so a
+//                              column grows ×1/0.9 together with its real-size type and lines wrap as today.
+//   --bake-type "<selector>"   decorative display type (e.g. the big 404): font-size etc. baked ×0.9 so it
+//                              keeps today's on-screen size. Only for Bebas ≥30 display, never body copy.
+// A rule is switched only when EVERY element its selector matches is inside the switch selector;
+// a selector list is split per mode, emitted in the same position (cascade unchanged).
+//
+// Usage (dev server running):
+//   node scripts/zoom-bake-block.mjs --route /preview/error-404 --block .error-404-preview-shell \
+//     --out src/features/error-404/error-404-zoom-baked.css [--include-type] [--keep-width sel] [--bake-type sel] [--base http://localhost:7100]
+import { writeFile } from "node:fs/promises";
+import { chromium } from "@playwright/test";
+
+const args = Object.fromEntries(
+  process.argv.slice(2).reduce((pairs, token, i, all) => {
+    if (token.startsWith("--")) pairs.push([token.slice(2), all[i + 1]?.startsWith("--") || all[i + 1] === undefined ? "1" : all[i + 1]]);
+    return pairs;
+  }, [])
+);
+const base = args.base ?? "http://localhost:7100";
+const { route, block, out } = args;
+const includeType = args["include-type"] === "1";
+const keepWidthSel = args["keep-width"] ?? "";
+const bakeTypeSel = args["bake-type"] ?? "";
+if (!route || !block || !out) {
+  console.log("usage: node scripts/zoom-bake-block.mjs --route /x --block .selector --out path.css [--include-type]");
+  process.exit(1);
+}
+
+const FACTOR = 0.9;
+const OUT_MARKER = out.split("/").pop();
+
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage({ viewport: { width: 1500, height: 900 } });
+await page.goto(base + route, { waitUntil: "networkidle", timeout: 120_000 });
+
+const result = await page.evaluate(
+  ({ block, includeType, keepWidthSel, bakeTypeSel, FACTOR, OUT_MARKER }) => {
+    const root = document.querySelector(block);
+    if (!root) return { error: `block ${block} not found` };
+    const scope = `${block}[data-pgs-zoom-baked]`;
+    const SCOPE_PREFIX = `html[data-pgs-zoom-free] :is(${scope}, ${scope} *)`;
+    const TYPE_PROPS = /^(font-size|line-height|letter-spacing|word-spacing|font)$/;
+    const TYPE_VAR = /(type|font|leading|letter|line-height|text-size)/i;
+    const BORDER_WIDTH = /^(border(-(top|right|bottom|left|block|inline)(-(start|end))?)?-width|outline-width|column-rule-width)$/;
+    const LENGTH = /(-?(?:\d+\.?\d*|\.\d+))(px|rem|vw|vh|dvh|svh|lvh|vmin|vmax)\b/g;
+    const PSEUDO_ELEMENT = /(::?(?:before|after|first-line|first-letter|placeholder|selection|marker|backdrop|file-selector-button|-webkit-[\w-]+|-moz-[\w-]+)(?:\([^)]*\))?)(.*)$/i;
+    const DYNAMIC = /:(hover|focus-visible|focus-within|focus|active|visited|link|target|focus-ring)\b/g;
+
+    const round = (n) => Math.round(n * 10000) / 10000;
+    const BREAKPOINT_VAR = /(^--pgs-bp-|breakpoint|-bp-|band)/i;
+    const WIDTH_PROPS = /^(width|min-width|max-width|inline-size|min-inline-size|max-inline-size|flex-basis)$/;
+    const scaleValue = (prop, value, mode = {}) => {
+      if (prop.startsWith("--") && BREAKPOINT_VAR.test(prop)) return value; // media queries never zoom
+      if (mode.keepWidth && WIDTH_PROPS.test(prop)) return value;
+      if (!includeType && !mode.bakeType && (TYPE_PROPS.test(prop) || (prop.startsWith("--") && TYPE_VAR.test(prop)))) return value;
+      return value.replace(LENGTH, (match, num, unit) => {
+        const n = parseFloat(num);
+        if (n === 0) return match;
+        if (BORDER_WIDTH.test(prop) && unit === "px" && Math.abs(n) <= 1) return match;
+        return `${round(n * FACTOR)}${unit}`;
+      });
+    };
+
+    const matchesInside = (selector) => {
+      const testable = selector.replace(PSEUDO_ELEMENT, "").replace(DYNAMIC, "").trim() || "*";
+      try {
+        if (root.matches(testable)) return true;
+        return !!root.querySelector(testable);
+      } catch {
+        return false;
+      }
+    };
+    const elsOf = (sel) => {
+      if (!sel) return new Set();
+      const set = new Set(root.querySelectorAll(sel));
+      if (root.matches(sel)) set.add(root);
+      return set;
+    };
+    const keepWidthEls = elsOf(keepWidthSel);
+    const bakeTypeEls = elsOf(bakeTypeSel);
+    const stats0 = { keepWidthEls: keepWidthEls.size, bakeTypeEls: bakeTypeEls.size };
+    const modeOf = (selector) => {
+      const testable = selector.replace(PSEUDO_ELEMENT, "").replace(DYNAMIC, "").trim() || "*";
+      let els = [];
+      try { els = [...(root.matches(testable) ? [root] : []), ...root.querySelectorAll(testable)]; } catch { els = []; }
+      const all = (set) => els.length > 0 && set.size > 0 && els.every((e) => set.has(e));
+      return { keepWidth: all(keepWidthEls), bakeType: all(bakeTypeEls) };
+    };
+    const ancestors = [];
+    for (let n = root.parentElement; n; n = n.parentElement) ancestors.push(n);
+    const matchesAncestor = (selector) => {
+      const testable = selector.replace(PSEUDO_ELEMENT, "").replace(DYNAMIC, "").trim();
+      try { return ancestors.some((a) => a.matches(testable)); } catch { return false; }
+    };
+
+    const scopeSelector = (selector) => {
+      const m = selector.match(PSEUDO_ELEMENT);
+      const head = m ? selector.slice(0, m.index) : selector;
+      const tail = m ? m[1] + m[2] : "";
+      return `${SCOPE_PREFIX}:is(${head.trim() || "*"})${tail}`;
+    };
+
+    const splitSelectors = (text) => {
+      const parts = []; let depth = 0; let cur = "";
+      for (const ch of text) {
+        if (ch === "(" ) depth++;
+        if (ch === ")") depth--;
+        if (ch === "," && depth === 0) { parts.push(cur.trim()); cur = ""; } else cur += ch;
+      }
+      if (cur.trim()) parts.push(cur.trim());
+      return parts;
+    };
+
+    const stats = { rules: 0, decls: 0, scaled: 0, varsFromAncestors: 0, keepWidthRules: 0, bakeTypeRules: 0, ...stats0, sheets: new Set() };
+    const out = [];
+    const ancestorVars = new Map();
+
+    const declsOf = (style, scaleIt, mode = {}) => {
+      const lines = [];
+      for (let i = 0; i < style.length; i++) {
+        const prop = style[i];
+        const value = style.getPropertyValue(prop).trim();
+        const prio = style.getPropertyPriority(prop);
+        const scaled = scaleIt ? scaleValue(prop, value, mode) : value;
+        if (scaled !== value) stats.scaled++;
+        stats.decls++;
+        lines.push(`${prop}: ${scaled}${prio ? " !important" : ""};`);
+      }
+      return lines;
+    };
+
+    const walk = (rules, wrappers, sheetName) => {
+      for (const rule of rules) {
+        if (rule instanceof CSSImportRule) {
+          // Cross-origin imports (Google Fonts) are unreadable and hold no layout lengths.
+          let imported = null;
+          try { imported = rule.styleSheet?.cssRules ?? null; } catch { imported = null; }
+          if (imported) walk(imported, wrappers, sheetName);
+          continue;
+        }
+        if (rule instanceof CSSMediaRule) { walk(rule.cssRules, [...wrappers, `@media ${rule.conditionText ?? rule.media.mediaText}`], sheetName); continue; }
+        if (rule instanceof CSSSupportsRule) { walk(rule.cssRules, [...wrappers, `@supports ${rule.conditionText}`], sheetName); continue; }
+        if (typeof CSSLayerBlockRule !== "undefined" && rule instanceof CSSLayerBlockRule) { walk(rule.cssRules, wrappers, sheetName); continue; }
+        if (!(rule instanceof CSSStyleRule)) continue;
+        // Never bake the zoom switch / wrapper rules themselves (pgs-owned-50-zoom-free.css).
+        if (/data-pgs-zoom-(free|baked)/.test(rule.selectorText)) continue;
+        const selectors = splitSelectors(rule.selectorText);
+        const inside = selectors.filter(matchesInside);
+        if (inside.length) {
+          stats.rules++; stats.sheets.add(sheetName);
+          // Group selector parts by switch mode; each group is emitted in this same position.
+          const groups = new Map();
+          for (const part of inside) {
+            const mode = modeOf(part);
+            const key = `${mode.keepWidth ? "W" : "-"}${mode.bakeType ? "T" : "-"}`;
+            if (!groups.has(key)) groups.set(key, { mode, parts: [] });
+            groups.get(key).parts.push(part);
+          }
+          for (const { mode, parts } of groups.values()) {
+            if (mode.keepWidth) stats.keepWidthRules++;
+            if (mode.bakeType) stats.bakeTypeRules++;
+            const body = declsOf(rule.style, true, mode);
+            if (!body.length) continue;
+            let css = `${parts.map(scopeSelector).join(",\n")} {\n  ${body.join("\n  ")}\n}`;
+            for (const w of [...wrappers].reverse()) css = `${w} {\n${css}\n}`;
+            out.push(css);
+          }
+          continue;
+        }
+        // Custom properties defined on ancestors (e.g. :root tokens) are inherited by the block:
+        // re-declare them, scaled, on the block root so var() lengths bake too.
+        if (selectors.some(matchesAncestor)) {
+          for (let i = 0; i < rule.style.length; i++) {
+            const prop = rule.style[i];
+            if (!prop.startsWith("--")) continue;
+            const value = rule.style.getPropertyValue(prop).trim();
+            // var() chains resolve where they are declared, so a token like
+            // --a: calc(-1 * var(--b)) on :root must be re-declared on the block to pick up a baked --b.
+            const hasLength = LENGTH.test(value); LENGTH.lastIndex = 0;
+            if (!hasLength && !value.includes("var(")) continue;
+            ancestorVars.set(JSON.stringify([wrappers, prop]), { wrappers, prop, value: scaleValue(prop, value) });
+          }
+        }
+      }
+    };
+
+    for (const sheet of document.styleSheets) {
+      const name = sheet.href ? new URL(sheet.href).pathname : (sheet.ownerNode?.getAttribute?.("data-vite-dev-id") ?? "(inline)");
+      if (name.includes(OUT_MARKER)) continue;
+      let rules;
+      try { rules = sheet.cssRules; } catch { continue; }
+      walk(rules, [], name);
+    }
+
+    const varBlocks = [];
+    for (const { wrappers, prop, value } of ancestorVars.values()) {
+      stats.varsFromAncestors++;
+      let css = `html[data-pgs-zoom-free] ${scope} {\n  ${prop}: ${value};\n}`;
+      for (const w of [...wrappers].reverse()) css = `${w} {\n${css}\n}`;
+      varBlocks.push(css);
+    }
+
+    return { css: [...varBlocks, ...out].join("\n\n"), stats: { ...stats, sheets: [...stats.sheets] } };
+  },
+  { block, includeType, keepWidthSel, bakeTypeSel, FACTOR, OUT_MARKER }
+);
+
+await browser.close();
+if (result.error) {
+  console.error(result.error);
+  process.exit(1);
+}
+
+const header = `/* GENERATED by scripts/zoom-bake-block.mjs — do not hand-edit; re-run the script instead.
+   ZOOM-4 · approach A · block ${block} · source route ${route} · ${new Date().toISOString().slice(0, 10)}
+   Applies ONLY on zoom-free routes (html[data-pgs-zoom-free]) to a block marked data-pgs-zoom-baked;
+   zoomed routes (live pages) ignore every rule here. Lengths ×${FACTOR}; ${includeType ? "type ALSO baked (proof run)" : "type kept real (D1)"}; ≤1px borders kept (O3).
+   --keep-width ${keepWidthSel || "(none)"} → ${result.stats.keepWidthEls} el / ${result.stats.keepWidthRules} rules · --bake-type ${bakeTypeSel || "(none)"} → ${result.stats.bakeTypeEls} el / ${result.stats.bakeTypeRules} rules
+   Rules: ${result.stats.rules} · declarations: ${result.stats.decls} · scaled values: ${result.stats.scaled} · ancestor vars: ${result.stats.varsFromAncestors}
+   Sources: ${result.stats.sheets.join(" · ")} */
+`;
+await writeFile(out, header + "\n" + result.css + "\n");
+console.log(header);

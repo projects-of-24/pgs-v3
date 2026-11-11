@@ -95,7 +95,9 @@ export const OWNED_SPLIT_ROUTES: ReadonlySet<string> = new Set([
  */
 export const ZOOM_FREE_ROUTES: ReadonlySet<string> = new Set<string>([
   /* ZOOM-3 pilot (2026-11-11): chrome lab — blocks wrapped at 0.9, look unchanged */
-  "/preview/header"
+  "/preview/header",
+  /* ZOOM-4 pilot (2026-11-11): 404 body baked ×0.9 (approach A), type real (D1) */
+  "/preview/error-404"
 ]);
 
 export type DocumentProfile = {

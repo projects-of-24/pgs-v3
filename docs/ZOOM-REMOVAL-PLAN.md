@@ -34,8 +34,8 @@ The legacy developer set `html { zoom: 0.9 }` (Hostinger `style.css:33267`, copi
 
 | # | Question | Needed by |
 |---|---|---|
-| O1 | GAP 60/80 under D1: layout is baked ×0.9 → gaps become **54/72** CSS px (identical look), or keep **60/80 real** (gaps ~11% larger, DS literal)? D4 suggests the DS numbers are now real px | ZOOM-4 |
-| O3 | 1px borders/hairlines: keep 1px (recommended) or bake to 0.9px? | ZOOM-4 |
+| O1 | **ANSWERED 2026-11-11: 54/72.** Gaps are baked with the layout — zoom-free routes write hero→first **54px**, section→section **72px** (Scholarship hero→intro 36). Same look as today; no extra air | — |
+| O3 | **ANSWERED 2026-11-11: keep 1px.** Borders/outlines ≤1px are never baked (generator default) | — |
 | O4 | Owner-named exceptions under D1 (country desk Bebas 26, desk stat labels 15, hero titles 24/34/32 …): real px as named, or baked? | ZOOM-4 (countries) |
 
 ## Gates (one per GO AHEAD)
@@ -46,7 +46,8 @@ The legacy developer set `html { zoom: 0.9 }` (Hostinger `style.css:33267`, copi
 | **ZOOM-1** | Boundary fix: crossing between Hostinger-CSS and owned routes = full document load (fixes mixed zoom + today's "jacket problem") | **DONE — owner QC** |
 | **ZOOM-2** | Per-route switch `ZOOM_FREE_ROUTES` so one route can go zoom-free alone | **DONE — owner QC** (ships empty) |
 | **ZOOM-3** | Pilot `/preview/header`: html zoom 1, shared chrome keeps `zoom:0.9` on its own wrapper → prove identical with harness; fallback = baked copy of shared sheets | **DONE — owner QC** (wrapper approach proven; fallback not needed) |
-| ZOOM-4… | `/preview/error-404` → About → Explore / Finance / Scholarship → `purpleusmle-2` (+ PLAB, AMC) → USA country → other 9 → live family by family | proposed |
+| **ZOOM-4** | Pilot `/preview/error-404`: approach A — scoped bake of the 404 body (`scripts/zoom-bake-block.mjs` → `src/features/error-404/error-404-zoom-baked.css`), type real (D1), option a text columns, numeral kept 432 | **DONE — owner QC passed 2026-11-11** |
+| ZOOM-5… | About → Explore / Finance / Scholarship → `purpleusmle-2` (+ PLAB, AMC) → USA country → other 9 → live family by family | proposed |
 
 ## Harness — `scripts/zoom-measure.mjs`
 
@@ -72,6 +73,7 @@ node scripts/zoom-measure.mjs compare --before before --after after
 |---|---|---|
 | 2026-11-11 | Scout | Fable read-only scout + addendum (zoom locations, engine test, counts ≈28k values, shared-CSS + soft-nav problems) |
 | 2026-11-11 | ZOOM-0 | Decisions D1–D5 recorded; O1–O4 open; harness built; baseline captured (see below) |
+| 2026-11-11 | ZOOM-4 | 404 body baked (approach A). O1 = 54/72, O3 = 1px answered. Owner: **option a** + **numeral 432** (see below) |
 
 ### ZOOM-0 baseline (2026-11-11, local `next dev -p 7100`)
 
@@ -112,3 +114,24 @@ Only remaining pixel deltas = the Next.js dev-tools badge (dev-only). Harness fi
 **Shipped (lab only):** `/preview/header` in `ZOOM_FREE_ROUTES`; `pgs-owned-50-zoom-free.css` wraps `main > *` and `body > div` at 0.9 unless marked `data-pgs-zoom-baked`. Real-code harness vs ZOOM-0 baseline: root zoom **1**, 0 moved, 0 font, pixels ≤ 0.036% (badge); drawer / sidebar / sticky numbers identical to the zoomed run. Live routes untouched.
 
 **What this unlocks (ZOOM-4):** bake one block ×0.9 (layout) with real type (D1), mark it `data-pgs-zoom-baked` → only that block leaves the wrapper and shows DevTools px = screen px. Shared chrome never needs a duplicate sheet: it stays wrapped until its own bake gate.
+
+### ZOOM-4 — 404 pilot, approach A (2026-11-11)
+
+**Generator** `scripts/zoom-bake-block.mjs --route <r> --block <sel> --out <file> [--keep-width sel] [--bake-type sel]`
+copies every rule that hits the block (all bands, hover/focus) scoped to `html[data-pgs-zoom-free] … [data-pgs-zoom-baked]`, lengths ×0.9,
+type real, ≤1px borders kept, breakpoint vars kept, ancestor `:root` tokens re-declared on the block. Live routes ignore the file.
+
+**Owner rules set here (apply to every later page):**
+- **Option a — text columns keep their pre-bake width** (`--keep-width`). Type grew ×1/0.9, so the column grows ×1/0.9 too → lines wrap exactly as today.
+  Without it (first run) desk "That didn't load!" wrapped to 2 lines and phone "[Back to #PGS home]" split.
+- **Decorative display numerals keep today's on-screen size** (`--bake-type`): 404 = 432 desk / 172.8 phone (Bebas, still ≥30).
+
+**Proof runs** (harness vs `baseline-zoom09`, 11 widths):
+| Run | Result |
+|---|---|
+| type baked too (`--include-type`) | 0 moved · 0 font changes · identical — maths proven |
+| type real, no switches | desk/phone 9 moved, re-wraps (rejected) |
+| **final: type real + `--keep-width .error-404-body__copy` + `--bake-type .error-404-body__bg-404`** | only the copy block's own text boxes grow (×1/0.9); same line count every width; doc height identical at desk + phone; 601–800 +13.5px (in-flow copy, taller type); numeral, dino, chrome 0 moved |
+
+Live `/error_404` + unknown URLs unchanged (html zoom 0.9). Typecheck clean · Vitest 510 pass / 2 skipped.
+
