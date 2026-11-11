@@ -44,7 +44,7 @@ The legacy developer set `html { zoom: 0.9 }` (Hostinger `style.css:33267`, copi
 |---|---|---|
 | **ZOOM-0** | Decisions doc (this file) + DS note + measuring harness `scripts/zoom-measure.mjs` + baseline capture. No CSS | **DONE — owner QC** |
 | **ZOOM-1** | Boundary fix: crossing between Hostinger-CSS and owned routes = full document load (fixes mixed zoom + today's "jacket problem") | **DONE — owner QC** |
-| ZOOM-2 | Per-route switch `ZOOM_FREE_ROUTES` so one route can go zoom-free alone | proposed |
+| **ZOOM-2** | Per-route switch `ZOOM_FREE_ROUTES` so one route can go zoom-free alone | **DONE — owner QC** (ships empty) |
 | ZOOM-3 | Pilot `/preview/header`: html zoom 1, shared chrome keeps `zoom:0.9` on its own wrapper → prove identical with harness; fallback = baked copy of shared sheets | proposed |
 | ZOOM-4… | `/preview/error-404` → About → Explore / Finance / Scholarship → `purpleusmle-2` (+ PLAB, AMC) → USA country → other 9 → live family by family | proposed |
 
@@ -87,3 +87,11 @@ node scripts/zoom-measure.mjs compare --before before --after after
 - **Skips:** `/logout` (own sign-out handler), `/api/`, `/_next/`, `/assets/`, file links, new-tab / modifier clicks, other origins.
 - **Proof:** browser run — hostinger→owned click = full load, correct sheets ✔ · owned→owned stays client-side ✔ · owned→hostinger = full load, `main.js` back ✔ · Back button → correct sheets ✔. Vitest 506 pass · typecheck + lint clean.
 - **Known limit:** a cross-profile navigation done in code (`router.push`) renders once on the wrong sheets, then the safety net reloads (brief flash). Link clicks never flash.
+
+### ZOOM-2 per-route switch (2026-11-11)
+
+- `ZOOM_FREE_ROUTES` (empty) in `src/lib/document-profile.ts`; only counts for routes also in `OWNED_SPLIT_ROUTES` (Hostinger `style.css` keeps its zoom).
+- Listed route → `<html data-pgs-zoom-free>` + profile key `owned-nozoom|…` (ZOOM-1 guard forces a full load between zoomed and zoom-free owned pages).
+- CSS: new PGS-owned `src/features/owned-css/split/pgs-owned-50-zoom-free.css` → `html[data-pgs-zoom-free] { zoom: 1 }`, imported after the 1:1 zoom file. `pgs-owned-00-zoom.css` untouched — split verifier P1 still **PASS**.
+- **Proof:** harness `baseline-zoom09` → `after-zoom2` on `/preview/error-404` + `/preview/header` × 11 widths: 0 elements moved, 0 font changes, pixels ≤ 0.003% (= noise). Browser: attribute on → `currentCSSZoom` 1, off → 0.9. Vitest 510 pass · typecheck + lint clean.
+- **Adding a route** = ZOOM-3/4 work: put its path in `ZOOM_FREE_ROUTES` only together with its ×0.9 bake, then harness compare.

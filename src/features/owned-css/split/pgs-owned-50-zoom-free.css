@@ -1,0 +1,9 @@
+/* ZOOM-2 (2026-11-11) · PGS-owned addition — NOT part of the 1:1 Hostinger copy.
+   Per-route switch for the legacy html{zoom:0.9} in pgs-owned-00-zoom.css (left verbatim so the
+   split verifier still passes). Routes listed in ZOOM_FREE_ROUTES (src/lib/document-profile.ts)
+   get <html data-pgs-zoom-free> from the root layout and render at zoom 1.
+   Specificity (0,1,1) beats the legacy `html` rule (0,0,1) wherever this file sits in the barrel.
+   Plan + gates: docs/ZOOM-REMOVAL-PLAN.md */
+html[data-pgs-zoom-free] {
+  zoom: 1;
+}

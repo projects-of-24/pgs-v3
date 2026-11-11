@@ -87,6 +87,14 @@ export const OWNED_SPLIT_ROUTES: ReadonlySet<string> = new Set([
   "/preview/cvreadyprogram"
 ]);
 
+/**
+ * ZOOM-2: owned-split routes that render WITHOUT the legacy html{zoom:0.9}
+ * (<html data-pgs-zoom-free> + src/features/owned-css/split/pgs-owned-50-zoom-free.css).
+ * Only effective for routes that are also in OWNED_SPLIT_ROUTES — Hostinger style.css keeps its zoom.
+ * Add a route only inside its ZOOM gate (docs/ZOOM-REMOVAL-PLAN.md), after its ×0.9 bake passes the harness.
+ */
+export const ZOOM_FREE_ROUTES: ReadonlySet<string> = new Set<string>([]);
+
 export type DocumentProfile = {
   /** Preview labs: no Hostinger main.js / anime driver. */
   isPreviewLab: boolean;
@@ -94,28 +102,33 @@ export type DocumentProfile = {
   isWorkspaceSurface: boolean;
   /** Owned split CSS instead of Hostinger style.css + responsive.css (+ vendors/icon CSS). */
   isOwnedSplitRoute: boolean;
+  /** ZOOM-2: owned-split route rendered at zoom 1 (legacy html zoom switched off). */
+  isZoomFree: boolean;
   /** Hostinger vendors.min.js + main.js: skipped on labs, owned-split routes, and workspace. */
   skipLegacyChromeScripts: boolean;
   /** Stable id of what the root layout loads; two routes with the same key can share a document. */
   key: DocumentProfileKey;
 };
 
-export type DocumentProfileKey = `${"owned" | "hostinger"}|${"scripts" | "noscripts"}`;
+export type DocumentProfileKey = `${"owned" | "owned-nozoom" | "hostinger"}|${"scripts" | "noscripts"}`;
 
 /** Key for the unknown-URL 404 (src/app/global-not-found.tsx builds its own owned-only <html>). */
 export const GLOBAL_NOT_FOUND_PROFILE_KEY: DocumentProfileKey = "owned|noscripts";
 
-export function documentProfile(pathname: string): DocumentProfile {
+export function documentProfile(pathname: string, zoomFreeRoutes: ReadonlySet<string> = ZOOM_FREE_ROUTES): DocumentProfile {
   const isPreviewLab = pathname.startsWith("/preview");
   const isWorkspaceSurface = pathname === "/workspace" || pathname.startsWith("/workspace/");
   const isOwnedSplitRoute = OWNED_SPLIT_ROUTES.has(pathname);
+  const isZoomFree = isOwnedSplitRoute && zoomFreeRoutes.has(pathname);
   const skipLegacyChromeScripts = isPreviewLab || isOwnedSplitRoute || isWorkspaceSurface;
+  const css = isZoomFree ? "owned-nozoom" : isOwnedSplitRoute ? "owned" : "hostinger";
   return {
     isPreviewLab,
     isWorkspaceSurface,
     isOwnedSplitRoute,
+    isZoomFree,
     skipLegacyChromeScripts,
-    key: `${isOwnedSplitRoute ? "owned" : "hostinger"}|${skipLegacyChromeScripts ? "noscripts" : "scripts"}`
+    key: `${css}|${skipLegacyChromeScripts ? "noscripts" : "scripts"}`
   };
 }
 

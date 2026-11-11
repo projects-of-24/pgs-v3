@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   GLOBAL_NOT_FOUND_PROFILE_KEY,
   OWNED_SPLIT_ROUTES,
+  ZOOM_FREE_ROUTES,
   documentProfile,
   documentProfileKey,
   needsFullDocumentLoad
@@ -52,5 +53,26 @@ describe("needsFullDocumentLoad", () => {
     expect(needsFullDocumentLoad("owned|noscripts", "/assets/img/logo.png")).toBe(false);
     expect(needsFullDocumentLoad("owned|noscripts", "/brochure.pdf")).toBe(false);
     expect(needsFullDocumentLoad(null, "/about")).toBe(false);
+  });
+});
+
+describe("ZOOM-2 zoom-free switch", () => {
+  it("ships empty — no route changes until its ZOOM gate", () => {
+    expect(ZOOM_FREE_ROUTES.size).toBe(0);
+    expect(documentProfile("/preview/header")).toMatchObject({ isZoomFree: false, key: "owned|noscripts" });
+  });
+
+  it("a listed owned route becomes zoom-free with its own profile key", () => {
+    const list = new Set(["/preview/header"]);
+    expect(documentProfile("/preview/header", list)).toMatchObject({ isZoomFree: true, key: "owned-nozoom|noscripts" });
+    expect(documentProfile("/about", list)).toMatchObject({ isZoomFree: false, key: "owned|noscripts" });
+  });
+
+  it("never applies to Hostinger-CSS routes (their style.css keeps the zoom)", () => {
+    expect(documentProfile("/purplepremiumhome", new Set(["/purplepremiumhome"]))).toMatchObject({ isZoomFree: false, key: "hostinger|scripts" });
+  });
+
+  it("crossing zoomed ↔ zoom-free owned pages forces a full load", () => {
+    expect(needsFullDocumentLoad("owned-nozoom|noscripts", "/about")).toBe(true);
   });
 });

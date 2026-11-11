@@ -15,11 +15,16 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   const pathname = (await headers()).get("x-pathname") ?? "";
   /** Route list + CSS/script rules live in src/lib/document-profile.ts (ZOOM-1, shared with the client guard). */
-  const { isPreviewLab, isWorkspaceSurface, isOwnedSplitRoute, skipLegacyChromeScripts, key: documentProfileKey } =
+  const { isPreviewLab, isWorkspaceSurface, isOwnedSplitRoute, isZoomFree, skipLegacyChromeScripts, key: documentProfileKey } =
     documentProfile(pathname);
 
   return (
-    <html lang="en" className="no-js" data-pgs-doc={documentProfileKey}>
+    <html
+      lang="en"
+      className="no-js"
+      data-pgs-doc={documentProfileKey}
+      data-pgs-zoom-free={isZoomFree ? "" : undefined}
+    >
       <head>
         <link rel="icon" href="/favicon.png" />
         {/* V-1: Bootstrap + icon font only where string chrome still lives. */}
