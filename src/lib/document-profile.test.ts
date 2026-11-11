@@ -1,0 +1,56 @@
+import { describe, expect, it } from "vitest";
+import {
+  GLOBAL_NOT_FOUND_PROFILE_KEY,
+  OWNED_SPLIT_ROUTES,
+  documentProfile,
+  documentProfileKey,
+  needsFullDocumentLoad
+} from "./document-profile";
+
+describe("documentProfile (ZOOM-1)", () => {
+  it("keeps the root layout's previous rules", () => {
+    expect(documentProfile("/about")).toMatchObject({ isOwnedSplitRoute: true, skipLegacyChromeScripts: true, key: "owned|noscripts" });
+    expect(documentProfile("/purplepremiumhome")).toMatchObject({ isOwnedSplitRoute: false, skipLegacyChromeScripts: false, key: "hostinger|scripts" });
+    expect(documentProfile("/preview/purpleevents-lite")).toMatchObject({ isPreviewLab: true, isOwnedSplitRoute: false, key: "hostinger|noscripts" });
+    expect(documentProfile("/workspace/students")).toMatchObject({ isWorkspaceSurface: true, key: "hostinger|noscripts" });
+    expect(documentProfile("/ops")).toMatchObject({ key: "hostinger|scripts" });
+    expect(documentProfile("")).toMatchObject({ key: "hostinger|scripts" });
+  });
+
+  it("carries the full owned-split route list (moved from layout.tsx unchanged)", () => {
+    expect(OWNED_SPLIT_ROUTES.size).toBe(37);
+    for (const route of ["/countriesusa", "/countriesothers", "/purpleusmle", "/explorecountries", "/error_404", "/preview/cvreadyprogram"]) {
+      expect(documentProfileKey(route)).toBe("owned|noscripts");
+    }
+    expect(documentProfileKey("/cvreadyprogram")).toBe("hostinger|scripts");
+  });
+
+  it("unknown-URL 404 is owned CSS without legacy scripts", () => {
+    expect(GLOBAL_NOT_FOUND_PROFILE_KEY).toBe("owned|noscripts");
+  });
+});
+
+describe("needsFullDocumentLoad", () => {
+  it("forces a full load when crossing Hostinger ↔ owned", () => {
+    expect(needsFullDocumentLoad("hostinger|scripts", "/about")).toBe(true);
+    expect(needsFullDocumentLoad("owned|noscripts", "/purplepremiumhome")).toBe(true);
+  });
+
+  it("forces a full load when only the legacy-script side differs", () => {
+    expect(needsFullDocumentLoad("hostinger|scripts", "/workspace")).toBe(true);
+    expect(needsFullDocumentLoad("hostinger|noscripts", "/ops")).toBe(true);
+  });
+
+  it("keeps fast client navigation inside the same profile", () => {
+    expect(needsFullDocumentLoad("owned|noscripts", "/countriesuk")).toBe(false);
+    expect(needsFullDocumentLoad("hostinger|scripts", "/purplepremiumhome")).toBe(false);
+  });
+
+  it("never touches logout, API, asset or file links, or an unknown document", () => {
+    expect(needsFullDocumentLoad("owned|noscripts", "/logout")).toBe(false);
+    expect(needsFullDocumentLoad("owned|noscripts", "/api/student/profile")).toBe(false);
+    expect(needsFullDocumentLoad("owned|noscripts", "/assets/img/logo.png")).toBe(false);
+    expect(needsFullDocumentLoad("owned|noscripts", "/brochure.pdf")).toBe(false);
+    expect(needsFullDocumentLoad(null, "/about")).toBe(false);
+  });
+});

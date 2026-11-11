@@ -175,6 +175,16 @@ Living map: [`COUNTRIES-DESTINATION-MODULAR.md`](./COUNTRIES-DESTINATION-MODULAR
 
 ---
 
+## Zoom transition (owner 2026-11-11)
+
+Legacy `html { zoom: 0.9 }` is being removed from our owned CSS route by route — plan + gates: [`ZOOM-REMOVAL-PLAN.md`](./ZOOM-REMOVAL-PLAN.md).
+
+- **Measure in CSS px everywhere** (D4). Until a route is zoom-free, its on-screen px = CSS px × 0.9.
+- When a route goes zoom-free: layout is baked ×0.9 so it looks the same; **type stays real** — Roboto floor `16px`, Bebas `≥30px` (D1).
+- GAP 60/80 on zoom-free routes (baked 54/72 vs real 60/80) — **OPEN (O1)**, owner decides at ZOOM-4.
+
+---
+
 ## Related
 
 | Doc / skill | Job |
