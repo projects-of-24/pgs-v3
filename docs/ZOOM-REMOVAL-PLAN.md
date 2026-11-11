@@ -45,7 +45,7 @@ The legacy developer set `html { zoom: 0.9 }` (Hostinger `style.css:33267`, copi
 | **ZOOM-0** | Decisions doc (this file) + DS note + measuring harness `scripts/zoom-measure.mjs` + baseline capture. No CSS | **DONE — owner QC** |
 | **ZOOM-1** | Boundary fix: crossing between Hostinger-CSS and owned routes = full document load (fixes mixed zoom + today's "jacket problem") | **DONE — owner QC** |
 | **ZOOM-2** | Per-route switch `ZOOM_FREE_ROUTES` so one route can go zoom-free alone | **DONE — owner QC** (ships empty) |
-| ZOOM-3 | Pilot `/preview/header`: html zoom 1, shared chrome keeps `zoom:0.9` on its own wrapper → prove identical with harness; fallback = baked copy of shared sheets | proposed |
+| **ZOOM-3** | Pilot `/preview/header`: html zoom 1, shared chrome keeps `zoom:0.9` on its own wrapper → prove identical with harness; fallback = baked copy of shared sheets | **DONE — owner QC** (wrapper approach proven; fallback not needed) |
 | ZOOM-4… | `/preview/error-404` → About → Explore / Finance / Scholarship → `purpleusmle-2` (+ PLAB, AMC) → USA country → other 9 → live family by family | proposed |
 
 ## Harness — `scripts/zoom-measure.mjs`
@@ -95,3 +95,20 @@ node scripts/zoom-measure.mjs compare --before before --after after
 - CSS: new PGS-owned `src/features/owned-css/split/pgs-owned-50-zoom-free.css` → `html[data-pgs-zoom-free] { zoom: 1 }`, imported after the 1:1 zoom file. `pgs-owned-00-zoom.css` untouched — split verifier P1 still **PASS**.
 - **Proof:** harness `baseline-zoom09` → `after-zoom2` on `/preview/error-404` + `/preview/header` × 11 widths: 0 elements moved, 0 font changes, pixels ≤ 0.003% (= noise). Browser: attribute on → `currentCSSZoom` 1, off → 0.9. Vitest 510 pass · typecheck + lint clean.
 - **Adding a route** = ZOOM-3/4 work: put its path in `ZOOM_FREE_ROUTES` only together with its ×0.9 bake, then harness compare.
+
+### ZOOM-3 pilot — block wrappers (2026-11-11)
+
+**Experiments first** (injected via new harness flags `--attr` / `--css`, no product code), vs zoomed baselines, 11 widths each:
+
+| Exp | What | `/preview/header` | `/about` (locked page) |
+|---|---|---|---|
+| E0 | zoom simply off | 100–228 elements moved, page ~10% taller, 25–38% pixels | — |
+| E1 | html 1 + `body{zoom:.9}` | 0 moved · 0 font | 0 moved · 0 font |
+| E2 | html 1 + `main > *, body > div {zoom:.9}` (per block) | 0 moved · 0 font | 0 moved · 0 font |
+| E2 interactions | hamburger drawer · overlay · `#toggleBtn` sidebar · sticky header after scroll, at 1500/1100/700/390 | identical | identical |
+
+Only remaining pixel deltas = the Next.js dev-tools badge (dev-only). Harness fix: pixel diff now counts the **visible area only** (root zoom makes full-page screenshots include off-screen canvas, e.g. 1650px wide at 1500).
+
+**Shipped (lab only):** `/preview/header` in `ZOOM_FREE_ROUTES`; `pgs-owned-50-zoom-free.css` wraps `main > *` and `body > div` at 0.9 unless marked `data-pgs-zoom-baked`. Real-code harness vs ZOOM-0 baseline: root zoom **1**, 0 moved, 0 font, pixels ≤ 0.036% (badge); drawer / sidebar / sticky numbers identical to the zoomed run. Live routes untouched.
+
+**What this unlocks (ZOOM-4):** bake one block ×0.9 (layout) with real type (D1), mark it `data-pgs-zoom-baked` → only that block leaves the wrapper and shows DevTools px = screen px. Shared chrome never needs a duplicate sheet: it stays wrapped until its own bake gate.

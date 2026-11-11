@@ -9,6 +9,8 @@
 // Compare two captures:
 //   node scripts/zoom-measure.mjs compare --before before --after after
 //
+// Experiments (ZOOM-3+): --attr data-pgs-zoom-free   (set on <html> before any script runs)
+//                       --css "body{zoom:0.9}"        (injected before first paint)
 // Options: --base http://localhost:7100 · --widths 1500,1440,1367,1366,1100,1024,750,700,601,600,390
 //          --out test-results/zoom-qc (gitignored)
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -100,7 +102,7 @@ async function capture(options) {
   await mkdir(outDir, { recursive: true });
 
   const browser = await chromium.launch({ headless: true });
-  const index = { label, base, capturedAt: new Date().toISOString(), routes, widths, cases: [] };
+  const index = { label, base, capturedAt: new Date().toISOString(), routes, widths, experiment: { attr: options.attr ?? null, css: options.css ?? null }, cases: [] };
   try {
     for (const route of routes) {
       for (const width of widths) {
@@ -109,6 +111,21 @@ async function capture(options) {
           deviceScaleFactor: 1,
           reducedMotion: "reduce",
         });
+        if (options.attr || options.css) {
+          await context.addInitScript(({ attr, css }) => {
+            // The init script runs before the parser creates the real <html>, so apply on DOMContentLoaded.
+            const apply = () => {
+              if (attr) document.documentElement.setAttribute(attr, "");
+              if (css) {
+                const style = document.createElement("style");
+                style.setAttribute("data-zoom-measure-experiment", "");
+                style.textContent = css;
+                document.head.appendChild(style);
+              }
+            };
+            document.addEventListener("DOMContentLoaded", apply, { once: true });
+          }, { attr: options.attr ?? null, css: options.css ?? null });
+        }
         const page = await context.newPage();
         const name = `${slug(route)}__${width}`;
         try {
@@ -147,29 +164,30 @@ async function capture(options) {
   console.log(`\n→ ${outDir}`);
 }
 
-function diffPng(beforePath, afterPath, diffPath) {
-  return Promise.all([readFile(beforePath), readFile(afterPath)]).then(async ([a, b]) => {
-    const before = PNG.sync.read(a);
-    const after = PNG.sync.read(b);
-    const width = Math.max(before.width, after.width);
-    const height = Math.max(before.height, after.height);
-    const pad = (img) => {
-      if (img.width === width && img.height === height) return img;
-      const out = new PNG({ width, height });
-      out.data.fill(0);
-      PNG.bitblt(img, out, 0, 0, img.width, img.height, 0, 0);
-      return out;
-    };
-    const diff = new PNG({ width, height });
-    const changed = pixelmatch(pad(before).data, pad(after).data, diff.data, width, height, { threshold: 0.1 });
-    await writeFile(diffPath, PNG.sync.write(diff));
-    return {
-      sizeBefore: `${before.width}x${before.height}`,
-      sizeAfter: `${after.width}x${after.height}`,
-      changedPixels: changed,
-      changedRatio: +(changed / (width * height)).toFixed(6),
-    };
-  });
+// Compares only what a user can see: the viewport width × the shorter page height.
+// (Root zoom makes full-page screenshots include off-screen canvas, e.g. 1650px wide at a 1500 viewport;
+// that area is not visible and must not count as a difference.)
+async function diffPng(beforePath, afterPath, diffPath, viewportWidth) {
+  const [a, b] = await Promise.all([readFile(beforePath), readFile(afterPath)]);
+  const before = PNG.sync.read(a);
+  const after = PNG.sync.read(b);
+  const width = Math.min(viewportWidth, before.width, after.width);
+  const height = Math.min(before.height, after.height);
+  const crop = (img) => {
+    const out = new PNG({ width, height });
+    PNG.bitblt(img, out, 0, 0, width, height, 0, 0);
+    return out;
+  };
+  const diff = new PNG({ width, height });
+  const changed = pixelmatch(crop(before).data, crop(after).data, diff.data, width, height, { threshold: 0.1 });
+  await writeFile(diffPath, PNG.sync.write(diff));
+  return {
+    sizeBefore: `${before.width}x${before.height}`,
+    sizeAfter: `${after.width}x${after.height}`,
+    heightDelta: after.height - before.height,
+    changedPixels: changed,
+    changedRatio: +(changed / (width * height)).toFixed(6),
+  };
 }
 
 async function compare(options) {
@@ -207,7 +225,7 @@ async function compare(options) {
       if (el.font !== null && other.font !== null && Math.abs(el.font - other.font) > FONT_TOLERANCE_PX) fontChanges.push({ key: el.key, cls: el.cls, before: el.font, after: other.font });
     }
     rectMoves.sort((a, b) => b.delta - a.delta);
-    const pixels = await diffPng(join(root, beforeLabel, `${entry.name}.png`), join(root, afterLabel, `${entry.name}.png`), join(diffDir, `${entry.name}.png`));
+    const pixels = await diffPng(join(root, beforeLabel, `${entry.name}.png`), join(root, afterLabel, `${entry.name}.png`), join(diffDir, `${entry.name}.png`), entry.width);
     rows.push({
       name: entry.name,
       route: entry.route,
@@ -231,11 +249,11 @@ async function compare(options) {
     "",
     `Tolerance: rect ≤ ${RECT_TOLERANCE_PX}px · font ≤ ${FONT_TOLERANCE_PX}px. All values are on-screen px.`,
     "",
-    "| Route | Width | Root zoom | Doc height | Moved (>tol) | Max move px | Font changed | H-overflow after | Pixel diff |",
-    "|---|---|---|---|---|---|---|---|---|",
+    "| Route | Width | Root zoom | Doc height | Moved (>tol) | Max move px | Font changed | H-overflow after | Pixel diff (visible area) | Shot height Δ |",
+    "|---|---|---|---|---|---|---|---|---|---|",
     ...rows.map((r) => r.missing
-      ? `| ${r.route} | ${r.width} | — | — | — | — | — | — | MISSING AFTER |`
-      : `| ${r.route} | ${r.width} | ${r.zoom} | ${r.docHeight} | ${r.elementsMoved} | ${r.maxMove} | ${r.fontChanged} | ${r.horizontalOverflowAfter ? "YES" : "no"} | ${(r.changedRatio * 100).toFixed(3)}% |`),
+      ? `| ${r.route} | ${r.width} | — | — | — | — | — | — | MISSING AFTER | — |`
+      : `| ${r.route} | ${r.width} | ${r.zoom} | ${r.docHeight} | ${r.elementsMoved} | ${r.maxMove} | ${r.fontChanged} | ${r.horizontalOverflowAfter ? "YES" : "no"} | ${(r.changedRatio * 100).toFixed(3)}% | ${r.heightDelta} |`),
     "",
     "Details per case (top moves / font changes): `report.json`. Diff images: `<route>__<width>.png` in this folder.",
   ];

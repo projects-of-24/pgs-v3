@@ -93,7 +93,10 @@ export const OWNED_SPLIT_ROUTES: ReadonlySet<string> = new Set([
  * Only effective for routes that are also in OWNED_SPLIT_ROUTES — Hostinger style.css keeps its zoom.
  * Add a route only inside its ZOOM gate (docs/ZOOM-REMOVAL-PLAN.md), after its ×0.9 bake passes the harness.
  */
-export const ZOOM_FREE_ROUTES: ReadonlySet<string> = new Set<string>([]);
+export const ZOOM_FREE_ROUTES: ReadonlySet<string> = new Set<string>([
+  /* ZOOM-3 pilot (2026-11-11): chrome lab — blocks wrapped at 0.9, look unchanged */
+  "/preview/header"
+]);
 
 export type DocumentProfile = {
   /** Preview labs: no Hostinger main.js / anime driver. */
