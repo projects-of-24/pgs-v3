@@ -156,6 +156,8 @@
   line-height: 51.2px;
   letter-spacing: -0.2px;
   color: var(--finance-green);
+  /* ZOOM-7: a stat number never splits ("₹50L / +") — real type is wider than the baked 117 basis */
+  white-space: nowrap;
 }
 
 .finance-funding__stat-label {
@@ -240,5 +242,19 @@
   .finance-funding__stat-value {
     font-size: 36px;
     line-height: 42px;
+  }
+
+  /* ZOOM-7 hug: zoom-free phone keeps the two stats side by side like the original (zoom 0.9 gave the
+     row ~11% more room); they share the row instead of each asking for 120px. Zoomed live unaffected. */
+  /* shell scope + doubled class (0,5,1): out-ranks the generated bake copies (0,4,1), which the bake
+     script does not re-emit for rules that are already zoom-free-only */
+  html[data-pgs-zoom-free] .finance-preview-shell[data-pgs-zoom-baked] .finance-funding__stats-row.finance-funding__stats-row {
+    flex-wrap: nowrap;
+    column-gap: 16px;
+  }
+
+  html[data-pgs-zoom-free] .finance-preview-shell[data-pgs-zoom-baked] .finance-funding__stat.finance-funding__stat {
+    flex: 1 1 0;
+    min-width: max-content;
   }
 }

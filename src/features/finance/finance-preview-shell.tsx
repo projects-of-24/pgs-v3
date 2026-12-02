@@ -11,6 +11,8 @@ import { FinanceTalk } from "./finance-talk";
 import type { FinancePartnerLogo } from "./get-finance-partner-logos";
 import "./finance-preview-shell.css";
 import "./finance-motion.css";
+/* ZOOM-7 (2026-12-02): generated ×0.9 bake — only active on zoom-free routes (docs/ZOOM-REMOVAL-PLAN.md) */
+import "./finance-zoom-baked.css";
 
 type FinancePreviewShellProps = {
   /** Live route — same body, no lab chrome. */
@@ -36,6 +38,7 @@ export function FinancePreviewShell({
       data-backend-gate="w1"
       data-visual-lock="locked"
       data-cutover={live ? "LIVE" : "preview"}
+      data-pgs-zoom-baked=""
     >
       <div className="finance-preview-shell__body">
         <FinanceHero />
