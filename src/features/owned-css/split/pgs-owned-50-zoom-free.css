@@ -17,3 +17,14 @@ html[data-pgs-zoom-free] main > *:not([data-pgs-zoom-baked]),
 html[data-pgs-zoom-free] body > div:not([data-pgs-zoom-baked]) {
   zoom: 0.9;
 }
+
+/* ZOOM-8 owner QC (2026-12-02): Safari/WebKit clips the #exploreCountries flyout (absolute, overflows the
+   sidebar box) when the sidebar sits inside a zoom:0.9 block wrapper — text cut at the sidebar's edge.
+   Giving the sidebar its own compositing layer makes WebKit paint the overflow. Chromium unchanged.
+   Zoom-free routes only; #sidebar has no transform / animation of its own and is already a stacking
+   context (absolute + z-index 10000), so nothing else moves.
+   Selector (1,3,1) out-ranks the locked ≤1366 chrome rule `[data-legacy-page] #sidebar.active { transform:none }`
+   (globals.css, 1,2,0) without editing it. */
+html[data-pgs-zoom-free] #sidebar.arrow-box.sidebar-box {
+  transform: translateZ(0);
+}
