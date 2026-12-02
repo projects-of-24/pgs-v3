@@ -10,7 +10,7 @@ import {
 
 describe("documentProfile (ZOOM-1)", () => {
   it("keeps the root layout's previous rules", () => {
-    expect(documentProfile("/about")).toMatchObject({ isOwnedSplitRoute: true, skipLegacyChromeScripts: true, key: "owned|noscripts" });
+    expect(documentProfile("/about")).toMatchObject({ isOwnedSplitRoute: true, skipLegacyChromeScripts: true, key: "owned-nozoom|noscripts" });
     expect(documentProfile("/purplepremiumhome")).toMatchObject({ isOwnedSplitRoute: false, skipLegacyChromeScripts: false, key: "hostinger|scripts" });
     expect(documentProfile("/preview/purpleevents-lite")).toMatchObject({ isPreviewLab: true, isOwnedSplitRoute: false, key: "hostinger|noscripts" });
     expect(documentProfile("/workspace/students")).toMatchObject({ isWorkspaceSurface: true, key: "hostinger|noscripts" });
@@ -20,16 +20,17 @@ describe("documentProfile (ZOOM-1)", () => {
 
   it("carries the full owned-split route list (moved from layout.tsx unchanged)", () => {
     expect(OWNED_SPLIT_ROUTES.size).toBe(37);
-    for (const route of ["/countriesusa", "/countriesothers", "/purpleusmle", "/error_404", "/preview/cvreadyprogram"]) {
+    for (const route of ["/countriesusa", "/countriesothers", "/preview/cvreadyprogram"]) {
       expect(documentProfileKey(route)).toBe("owned|noscripts");
     }
-    // ZOOM-6 LIVE: owned split, but zoom-free
-    expect(documentProfileKey("/explorecountries")).toBe("owned-nozoom|noscripts");
+    // ZOOM-6 LIVE + ZOOM-LIVE-A: owned split, but zoom-free
+    for (const route of ["/explorecountries", "/purpleusmle", "/error_404"]) expect(documentProfileKey(route)).toBe("owned-nozoom|noscripts");
     expect(documentProfileKey("/cvreadyprogram")).toBe("hostinger|scripts");
   });
 
-  it("unknown-URL 404 is owned CSS without legacy scripts", () => {
-    expect(GLOBAL_NOT_FOUND_PROFILE_KEY).toBe("owned|noscripts");
+  it("unknown-URL 404 is owned CSS without legacy scripts, zoom-free like live /error_404 (ZOOM-LIVE-A)", () => {
+    expect(GLOBAL_NOT_FOUND_PROFILE_KEY).toBe("owned-nozoom|noscripts");
+    expect(GLOBAL_NOT_FOUND_PROFILE_KEY).toBe(documentProfileKey("/error_404"));
   });
 });
 
@@ -59,14 +60,15 @@ describe("needsFullDocumentLoad", () => {
 });
 
 describe("ZOOM-2 zoom-free switch", () => {
-  it("ZOOM-3…6 labs + live Explore are zoom-free; other live routes are untouched", () => {
-    expect([...ZOOM_FREE_ROUTES]).toEqual(["/preview/header", "/preview/error-404", "/preview/about", "/preview/explorecountries", "/explorecountries", "/preview/finance", "/preview/scholarship", "/preview/purpleusmle-2", "/preview/purpleplab-2", "/preview/purpleamc-2"]);
-    expect(documentProfile("/finance")).toMatchObject({ isZoomFree: false, key: "owned|noscripts" });
+  it("ZOOM-3…9 labs + live Explore + ZOOM-LIVE-A live pages are zoom-free; countries stay zoomed", () => {
+    expect([...ZOOM_FREE_ROUTES]).toEqual(["/preview/header", "/preview/error-404", "/preview/about", "/preview/explorecountries", "/explorecountries", "/preview/finance", "/preview/scholarship", "/preview/purpleusmle-2", "/preview/purpleplab-2", "/preview/purpleamc-2", "/about", "/finance", "/scholarship", "/error_404", "/purpleusmle", "/purpleplab", "/purpleamc"]);
+    expect(documentProfile("/finance")).toMatchObject({ isZoomFree: true, key: "owned-nozoom|noscripts" });
+    expect(documentProfile("/countriesusa")).toMatchObject({ isZoomFree: false, key: "owned|noscripts" });
     expect(documentProfile("/explorecountries")).toMatchObject({ isZoomFree: true, key: "owned-nozoom|noscripts" });
     expect(documentProfile("/preview/header")).toMatchObject({ isZoomFree: true, key: "owned-nozoom|noscripts" });
     expect(documentProfile("/preview/about")).toMatchObject({ isZoomFree: true, key: "owned-nozoom|noscripts" });
-    expect(documentProfile("/about")).toMatchObject({ isZoomFree: false, key: "owned|noscripts" });
-    expect(documentProfile("/error_404")).toMatchObject({ isZoomFree: false, key: "owned|noscripts" });
+    expect(documentProfile("/about")).toMatchObject({ isZoomFree: true, key: "owned-nozoom|noscripts" });
+    expect(documentProfile("/error_404")).toMatchObject({ isZoomFree: true, key: "owned-nozoom|noscripts" });
   });
 
   it("a listed owned route becomes zoom-free with its own profile key", () => {
@@ -80,6 +82,6 @@ describe("ZOOM-2 zoom-free switch", () => {
   });
 
   it("crossing zoomed ↔ zoom-free owned pages forces a full load", () => {
-    expect(needsFullDocumentLoad("owned-nozoom|noscripts", "/about")).toBe(true);
+    expect(needsFullDocumentLoad("owned-nozoom|noscripts", "/countriesuk")).toBe(true);
   });
 });

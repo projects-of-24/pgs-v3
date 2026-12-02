@@ -201,6 +201,59 @@
     font-size: 18px;
     line-height: 1.4;
   }
+
+  /* 404-IPAD-DESK (2026-12-02, owner QC "make like desktop"): iPad = the zoom-free desk composition
+     (651.6 × 446.4) scaled by --e404-u (1px at ≥724px of room, shrinks below). Text never under 16px.
+     :is(...) lifts specificity above the generated zoom bake without hand-editing it. */
+  :is(html[data-pgs-zoom-free] .error-404-preview-shell[data-pgs-zoom-baked], html) .error-404-body {
+    --e404-u: min(1px, calc((100vw - 72px) / 651.6));
+  }
+
+  :is(html[data-pgs-zoom-free] .error-404-preview-shell[data-pgs-zoom-baked], html) .error-404-body .error-404-body__composition {
+    width: calc(651.6 * var(--e404-u));
+    max-width: none;
+    height: calc(446.4 * var(--e404-u));
+    min-height: 0;
+    margin-inline: auto;
+  }
+
+  :is(html[data-pgs-zoom-free] .error-404-preview-shell[data-pgs-zoom-baked], html) .error-404-body .error-404-body__bg-404 {
+    position: absolute;
+    top: 0;
+    left: calc(54 * var(--e404-u));
+    font-size: calc(432 * var(--e404-u));
+    line-height: 1;
+    white-space: nowrap;
+    filter: blur(1.8px);
+  }
+
+  :is(html[data-pgs-zoom-free] .error-404-preview-shell[data-pgs-zoom-baked], html) .error-404-body .error-404-body__dino {
+    top: calc(176.4 * var(--e404-u));
+    left: calc(387 * var(--e404-u));
+    right: auto;
+    width: calc(264.6 * var(--e404-u));
+    height: calc(270 * var(--e404-u));
+  }
+
+  :is(html[data-pgs-zoom-free] .error-404-preview-shell[data-pgs-zoom-baked], html) .error-404-body .error-404-body__copy {
+    position: absolute;
+    top: calc(286.2 * var(--e404-u));
+    left: 0;
+    width: calc(368 * var(--e404-u));
+    max-width: none;
+    margin-top: 0;
+  }
+
+  :is(html[data-pgs-zoom-free] .error-404-preview-shell[data-pgs-zoom-baked], html) .error-404-body .error-404-body__heading {
+    font-size: max(var(--error-404-type-floor, 16px), calc(36 * var(--e404-u)));
+    line-height: calc(44 * var(--e404-u));
+  }
+
+  :is(html[data-pgs-zoom-free] .error-404-preview-shell[data-pgs-zoom-baked], html) .error-404-body .error-404-body__line,
+  :is(html[data-pgs-zoom-free] .error-404-preview-shell[data-pgs-zoom-baked], html) .error-404-body .error-404-body__cta {
+    font-size: max(var(--error-404-type-floor, 16px), calc(20 * var(--e404-u)));
+    line-height: calc(44 * var(--e404-u));
+  }
 }
 
 /* —— Mobile ≤600 (Figma 390 · Group 1285:7640) —— */

@@ -74,7 +74,7 @@ Chrome = LOCKED. Do not rebuild.
 | Item | Note |
 |---|---|
 | Popup / CTA deep wires | Visual-only until popup pass. |
-| iPad band | 601–1366: hero is its own saved card. Other About sections still deferred. |
+| iPad band | 601–1366: hero is its own saved card. Owner QC passed the whole page 2026-12-02 (live zoom-free via ZOOM-LIVE-A). |
 | CMS copy slots | Later if needed. |
 | FAQ Learning / Refund + Q2 answer | Empty until owner supplies About-real copy (no invent). |
 | Live cutover | **DONE** — `/about` serves the modular body. Hostinger `aboutHtml` is archive only. |
