@@ -59,6 +59,32 @@ const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1500, height: 900 } });
 await page.goto(base + route, { waitUntil: "networkidle", timeout: 120_000 });
 
+// ZOOM-10 (owner QC: Visa tab broke): tab panels rendered only on click were never scanned, so their rules
+// were missing from the bake. --tab-states "<tabSel>@<cloneSel>;…" clicks every tab and keeps a hidden copy of
+// <cloneSel> (a direct child of the block) per tab, so every tab's elements are matched by the scan below.
+const tabStates = (args["tab-states"] ?? "").split(";").map((s) => s.trim()).filter(Boolean);
+let tabClones = 0;
+for (const state of tabStates) {
+  const [tabSel, cloneSel] = state.split("@").map((x) => x.trim());
+  const n = await page.evaluate((s) => document.querySelectorAll(s).length, tabSel);
+  for (let i = 0; i < n; i++) {
+    await page.evaluate(({ s, i }) => document.querySelectorAll(s)[i]?.click(), { s: tabSel, i });
+    await page.waitForTimeout(400);
+    tabClones += await page.evaluate(({ block, cloneSel }) => {
+      const root = document.querySelector(block);
+      const src = root?.querySelector(cloneSel);
+      if (!src) return 0;
+      const copy = src.cloneNode(true);
+      copy.hidden = true;
+      copy.setAttribute("data-zoom-scan-clone", "");
+      root.appendChild(copy);
+      return 1;
+    }, { block, cloneSel });
+  }
+  await page.evaluate((s) => document.querySelectorAll(s)[0]?.click(), tabSel);
+}
+if (tabStates.length) console.log(`tab-states: ${tabClones} panel copies scanned`);
+
 const result = await page.evaluate(
   ({ block, includeType, keepWidthSel, keepAllSel, keepAllMedia, keepAllMediaSel, bakeMedia, bakeMediaSel, bakeTypeSel, FACTOR, OUT_MARKER }) => {
     const root = document.querySelector(block);
@@ -235,8 +261,18 @@ const result = await page.evaluate(
       return lines;
     };
 
-    const walk = (rules, wrappers, sheetName) => {
-      for (const rule of rules) {
+    // ZOOM-10: CSS nesting (`.parent { & .child {…} }`) — nested rules report a relative selectorText;
+    // resolve it against the parent so the scan matches it like any flat rule.
+    const resolveNested = (selectorText, parentSel) => {
+      if (!parentSel) return selectorText;
+      return splitSelectors(selectorText)
+        .map((part) => (part.includes("&") ? part.replaceAll("&", `:is(${parentSel})`) : `:is(${parentSel}) ${part}`))
+        .join(", ");
+    };
+    const walk = (rules, wrappers, sheetName, parentSel = "") => {
+      for (const rawRule of rules) {
+        const isNestedDecls = typeof CSSNestedDeclarations !== "undefined" && rawRule instanceof CSSNestedDeclarations;
+        const rule = isNestedDecls ? { style: rawRule.style, selectorText: parentSel, cssRules: null, __decls: true } : rawRule;
         if (rule instanceof CSSImportRule) {
           // Cross-origin imports (Google Fonts) are unreadable and hold no layout lengths.
           let imported = null;
@@ -244,13 +280,17 @@ const result = await page.evaluate(
           if (imported) walk(imported, wrappers, sheetName);
           continue;
         }
-        if (rule instanceof CSSMediaRule) { walk(rule.cssRules, [...wrappers, `@media ${rule.conditionText ?? rule.media.mediaText}`], sheetName); continue; }
-        if (rule instanceof CSSSupportsRule) { walk(rule.cssRules, [...wrappers, `@supports ${rule.conditionText}`], sheetName); continue; }
-        if (typeof CSSLayerBlockRule !== "undefined" && rule instanceof CSSLayerBlockRule) { walk(rule.cssRules, wrappers, sheetName); continue; }
-        if (!(rule instanceof CSSStyleRule)) continue;
+        if (rule instanceof CSSMediaRule) { walk(rule.cssRules, [...wrappers, `@media ${rule.conditionText ?? rule.media.mediaText}`], sheetName, parentSel); continue; }
+        if (rule instanceof CSSSupportsRule) { walk(rule.cssRules, [...wrappers, `@supports ${rule.conditionText}`], sheetName, parentSel); continue; }
+        if (typeof CSSLayerBlockRule !== "undefined" && rule instanceof CSSLayerBlockRule) { walk(rule.cssRules, wrappers, sheetName, parentSel); continue; }
+        if (!rule.__decls && !(rule instanceof CSSStyleRule)) continue;
+        if (!rule.selectorText) continue;
         // Never bake the zoom switch / wrapper rules themselves (pgs-owned-50-zoom-free.css).
         if (/data-pgs-zoom-(free|baked)/.test(rule.selectorText)) continue;
-        const selectors = splitSelectors(rule.selectorText);
+        const fullSel = rule.__decls ? parentSel : resolveNested(rule.selectorText, parentSel);
+        // nested children are walked right after this rule, in source order
+        const nested = !rule.__decls && rule.cssRules?.length ? rule.cssRules : null;
+        const selectors = splitSelectors(fullSel);
         const inside = selectors.filter(matchesInside);
         if (inside.length) {
           stats.rules++; stats.sheets.add(sheetName);
@@ -287,6 +327,7 @@ const result = await page.evaluate(
               out.push(css3);
             }
           }
+          if (nested) { stats.nestedParents = (stats.nestedParents ?? 0) + 1; walk(nested, wrappers, sheetName, fullSel); }
           continue;
         }
         // Custom properties defined on ancestors (e.g. :root tokens) are inherited by the block:
@@ -303,6 +344,7 @@ const result = await page.evaluate(
             ancestorVars.set(JSON.stringify([wrappers, prop]), { wrappers, prop, value: scaleValue(prop, value), raw: value });
           }
         }
+        if (nested) { stats.nestedParents = (stats.nestedParents ?? 0) + 1; walk(nested, wrappers, sheetName, fullSel); }
       }
     };
 
@@ -320,7 +362,7 @@ const result = await page.evaluate(
         for (const rule of rules) {
           if (rule instanceof CSSImportRule) { let r = null; try { r = rule.styleSheet?.cssRules ?? null; } catch { r = null; } if (r) scan(r); continue; }
           if (rule.cssRules && !(rule instanceof CSSStyleRule)) { scan(rule.cssRules); continue; }
-          if (!(rule instanceof CSSStyleRule)) continue;
+          if (!(rule instanceof CSSStyleRule) && !(typeof CSSNestedDeclarations !== "undefined" && rule instanceof CSSNestedDeclarations)) continue;
           // var() shorthands list as empty longhands — read padding / margin / inset themselves too
           const boxShort = ["padding", "margin", "inset"].map((sh) => [sh, rule.style.getPropertyValue(sh)]).filter(([, v]) => v.includes("var("));
           for (const [sh, v] of boxShort) {
@@ -338,6 +380,7 @@ const result = await page.evaluate(
             else if (BOX_SHORTHAND.test(prop) && /^var\(\s*--[\w-]+\s*\)$/.test(value.trim())) boxSeeds.add(refs[0]);
             else refs.forEach((r) => otherUse.add(r));
           }
+          if (rule.cssRules?.length) scan(rule.cssRules); // ZOOM-10: nested rules
         }
       };
       for (const sheet of document.styleSheets) { let r; try { r = sheet.cssRules; } catch { continue; } scan(r); }
@@ -387,7 +430,7 @@ const header = `/* GENERATED by scripts/zoom-bake-block.mjs — do not hand-edit
    ZOOM-4 · approach A · block ${block} · source route ${route} · ${new Date().toISOString().slice(0, 10)}
    Applies ONLY on zoom-free routes (html[data-pgs-zoom-free]) to a block marked data-pgs-zoom-baked;
    zoomed routes (live pages) ignore every rule here. Lengths ×${FACTOR}; ${includeType ? "type ALSO baked (proof run)" : "type kept real (D1)"}; ≤1px borders kept (O3).
-   --keep-width ${keepWidthSel || "(none)"} → ${result.stats.keepWidthEls} el / ${result.stats.keepWidthRules} rules · --bake-type ${bakeTypeSel || "(none)"} → ${result.stats.bakeTypeEls} el / ${result.stats.bakeTypeRules} rules · --keep-all ${keepAllSel || "(none)"} → ${result.stats.keepAllEls} el / ${result.stats.keepAllRules} rules · --keep-all-media ${keepAllMedia ? keepAllMedia + " " + keepAllMediaSel : "(none)"} → ${result.stats.keepAllMediaRules ?? 0} rules · --bake-media ${bakeMedia ? bakeMedia + " " + bakeMediaSel : "(none)"} → ${result.stats.bakeMediaRules ?? 0} rules
+   ${tabStates.length ? `--tab-states ${tabStates.join(" ; ")} → ${tabClones} panel copies · ` : ""}--keep-width ${keepWidthSel || "(none)"} → ${result.stats.keepWidthEls} el / ${result.stats.keepWidthRules} rules · --bake-type ${bakeTypeSel || "(none)"} → ${result.stats.bakeTypeEls} el / ${result.stats.bakeTypeRules} rules · --keep-all ${keepAllSel || "(none)"} → ${result.stats.keepAllEls} el / ${result.stats.keepAllRules} rules · --keep-all-media ${keepAllMedia ? keepAllMedia + " " + keepAllMediaSel : "(none)"} → ${result.stats.keepAllMediaRules ?? 0} rules · --bake-media ${bakeMedia ? bakeMedia + " " + bakeMediaSel : "(none)"} → ${result.stats.bakeMediaRules ?? 0} rules
    Rules: ${result.stats.rules} · var() shorthands kept: ${result.stats.shorthands ?? 0} · unresolved: ${result.stats.unresolved ?? 0}${result.stats.unresolvedProps ? " (" + [...new Set(result.stats.unresolvedProps)].join(", ") + ")" : ""} · declarations: ${result.stats.decls} · scaled values: ${result.stats.scaled} · ancestor vars: ${result.stats.varsFromAncestors} · width vars (kept under keep-width): ${result.stats.widthVars ?? 0} (${result.stats.widthVarsAlsoVertical ?? 0} also used elsewhere) · padding/margin vars split: ${result.stats.boxVars ?? 0} · type vars by use: ${result.stats.typeVarsByUse ?? 0}${result.stats.typeVarsAlsoLayout?.length ? " (also used for layout, kept real: " + result.stats.typeVarsAlsoLayout.join(", ") + ")" : ""}
    Sources: ${result.stats.sheets.join(" · ")} */
 `;

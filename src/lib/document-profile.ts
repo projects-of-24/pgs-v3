@@ -121,7 +121,20 @@ export const ZOOM_FREE_ROUTES: ReadonlySet<string> = new Set<string>([
   "/error_404",
   "/purpleusmle",
   "/purpleplab",
-  "/purpleamc"
+  "/purpleamc",
+  /* ZOOM-10 (2026-12-02, owner GO): USA country lab + live together */
+  "/preview/countries-2",
+  "/countriesusa",
+  /* ZOOM-10b (2026-12-02, owner GO after USA QC): same bake per country fork */
+  "/countriesuk",
+  "/countriesaus",
+  "/countriescanada",
+  "/countrieseurope",
+  "/countriesfrance",
+  "/countriesgermany",
+  "/countriesmauritius",
+  "/countriesnz",
+  "/countriesothers"
 ]);
 
 export type DocumentProfile = {

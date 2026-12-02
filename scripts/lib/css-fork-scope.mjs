@@ -179,6 +179,18 @@ function rewriteForeignSlug(selector, family, slug) {
 /**
  * @returns {{ unscoped: string[], foreign: { selector: string, slugs: string[] }[], globalEl: string[] }}
  */
+/** ZOOM-10: generated zoom bakes (scripts/zoom-bake-block.mjs) start with the zoom-free root switch + this fork's own shell. */
+function isOwnZoomBakeSelector(selector, family, slug) {
+  const shell = `${family.rootClass}[${family.attr}="${slug}"][data-pgs-zoom-baked]`;
+  const prefix = `html[data-pgs-zoom-free] ${shell}`;
+  return (
+    selector === prefix ||
+    selector.startsWith(`${prefix} `) ||
+    selector.startsWith(`${prefix}:`) ||
+    selector.startsWith(`html[data-pgs-zoom-free] :is(${shell}, ${shell} *)`)
+  );
+}
+
 export function auditCss(css, family, slug) {
   const unscoped = [];
   const foreign = [];
@@ -190,6 +202,11 @@ export function auditCss(css, family, slug) {
     for (const sel of rule.selectors) {
       const s = sel.trim();
       if (!s) continue;
+      if (isOwnZoomBakeSelector(s, family, slug)) {
+        const foreignBake = foreignSlugsInSelector(s, family, slug);
+        if (foreignBake.length) foreign.push({ selector: s, slugs: foreignBake });
+        continue;
+      }
       const foreignList = foreignSlugsInSelector(s, family, slug);
       if (foreignList.length) {
         foreign.push({ selector: s, slugs: foreignList });
