@@ -138,7 +138,9 @@ export const ZOOM_FREE_ROUTES: ReadonlySet<string> = new Set<string>([
   "/countriesnz",
   "/countriesothers",
   /* ZOOM-11 (2026-12-02, owner GO): Premium Home lab */
-  "/preview/purplepremiumhome"
+  "/preview/purplepremiumhome",
+  /* ZOOM-12 (2026-12-02, owner GO): Non-medical lab-2 */
+  "/preview/purplenonmedical-2"
 ]);
 
 export type DocumentProfile = {

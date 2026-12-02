@@ -27,6 +27,8 @@ import { PremiumNonmedicalOutro } from "../premium-nonmedical/premium-nonmedical
 import { PremiumNonmedicalSupportHub } from "../premium-nonmedical/premium-nonmedical-support-hub";
 import { PgsPicks, type PgsPicksCard } from "../shared/pgs-picks/pgs-picks";
 import "./premium-nonmedical-2-shell.css";
+/* ZOOM-12 (2026-12-02): generated ×0.9 bake — only active on zoom-free routes (docs/ZOOM-REMOVAL-PLAN.md) */
+import "./premium-nonmedical-2-zoom-baked.css";
 
 type PremiumNonmedical2ShellProps = {
   picks?: PgsPicksCard[];
@@ -45,6 +47,7 @@ export function PremiumNonmedical2Shell({ picks = [] }: PremiumNonmedical2ShellP
       data-figma-enroll="1395:10868"
       data-figma-questions="usmle-u28"
       data-cutover="preview"
+      data-pgs-zoom-baked=""
     >
       <div className="premium-nonmedical-2-shell__body">
         <div className="premium-nonmedical-2-shell__univ-gap" aria-hidden="true" />
