@@ -111,7 +111,9 @@ export const ZOOM_FREE_ROUTES: ReadonlySet<string> = new Set<string>([
   /* ZOOM-9 (2026-12-02): USMLE lab-2 body baked ×0.9 (approach A) — live /purpleusmle stays zoomed until owner QC */
   "/preview/purpleusmle-2",
   /* ZOOM-9b (2026-12-02): PLAB lab-2 body baked ×0.9 (approach A) — live /purpleplab stays zoomed until owner QC */
-  "/preview/purpleplab-2"
+  "/preview/purpleplab-2",
+  /* ZOOM-9c (2026-12-02): AMC lab-2 body baked ×0.9 (approach A) — live /purpleamc stays zoomed until owner QC */
+  "/preview/purpleamc-2"
 ]);
 
 export type DocumentProfile = {
