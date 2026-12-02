@@ -67,7 +67,9 @@ function inExemptAtRule(rule: { parent?: unknown }): boolean {
 }
 
 function startsWithOwn(selector: string, own: readonly string[]): boolean {
-  const s = selector.trim();
+  // ZOOM-9: generated zoom bakes (scripts/zoom-bake-block.mjs) prefix every rule with the zoom-free root switch;
+  // what follows must still be the track's own shell, so isolation is checked after that prefix.
+  const s = selector.trim().replace(/^html\[data-pgs-zoom-free\]\s+(:is\()?/, "");
   return own.some(
     (prefix) =>
       s === prefix ||

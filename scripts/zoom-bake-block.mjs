@@ -40,6 +40,12 @@ const base = args.base ?? "http://localhost:7100";
 const { route, block, out } = args;
 const includeType = args["include-type"] === "1";
 const keepWidthSel = args["keep-width"] ?? "";
+const keepAllSel = args["keep-all"] ?? "";
+// "<media>|<selector>": keep-all only inside that media (e.g. a desk-only absolute stage that is in-flow on iPad/phone)
+const [keepAllMedia = "", keepAllMediaSel = ""] = (args["keep-all-media"] ?? "").split("|").map((x) => x.trim());
+// "<media>|<selector>": inside that media the horizontal axis IS baked x0.9 (keep-width off) — for fixed-px blocks
+// that would be wider than the screen at real size (zoom gave a 601px screen 668px of room)
+const [bakeMedia = "", bakeMediaSel = ""] = (args["bake-media"] ?? "").split("|").map((x) => x.trim());
 const bakeTypeSel = args["bake-type"] ?? "";
 if (!route || !block || !out) {
   console.log("usage: node scripts/zoom-bake-block.mjs --route /x --block .selector --out path.css [--include-type]");
@@ -54,7 +60,7 @@ const page = await browser.newPage({ viewport: { width: 1500, height: 900 } });
 await page.goto(base + route, { waitUntil: "networkidle", timeout: 120_000 });
 
 const result = await page.evaluate(
-  ({ block, includeType, keepWidthSel, bakeTypeSel, FACTOR, OUT_MARKER }) => {
+  ({ block, includeType, keepWidthSel, keepAllSel, keepAllMedia, keepAllMediaSel, bakeMedia, bakeMediaSel, bakeTypeSel, FACTOR, OUT_MARKER }) => {
     const root = document.querySelector(block);
     if (!root) return { error: `block ${block} not found` };
     const scope = `${block}[data-pgs-zoom-baked]`;
@@ -96,6 +102,8 @@ const result = await page.evaluate(
       });
     const scaleValue = (prop, value, mode = {}) => {
       if (prop.startsWith("--") && BREAKPOINT_VAR.test(prop)) return value; // media queries never zoom
+      // ZOOM-9: --keep-all = absolute stages: nothing baked (both axes stay original, like the page at 100%)
+      if (mode.keepAll) return value;
       if (mode.keepWidth && WIDTH_PROPS.test(prop)) return value;
       if (mode.keepWidth && HORIZONTAL_PROPS.test(prop)) return value;
       if (mode.keepWidth && prop.startsWith("--") && WIDTH_VARS_USED.has(prop)) return value;
@@ -138,13 +146,16 @@ const result = await page.evaluate(
     };
     const keepWidthEls = elsOf(keepWidthSel);
     const bakeTypeEls = elsOf(bakeTypeSel);
-    const stats0 = { keepWidthEls: keepWidthEls.size, bakeTypeEls: bakeTypeEls.size };
+    const keepAllEls = elsOf(keepAllSel);
+    const keepAllMediaEls = elsOf(keepAllMediaSel);
+    const bakeMediaEls = elsOf(bakeMediaSel);
+    const stats0 = { keepWidthEls: keepWidthEls.size, bakeTypeEls: bakeTypeEls.size, keepAllEls: keepAllEls.size, keepAllRules: 0 };
     const modeOf = (selector) => {
       const testable = selector.replace(PSEUDO_ELEMENT, "").replace(DYNAMIC, "").trim() || "*";
       let els = [];
       try { els = [...(root.matches(testable) ? [root] : []), ...root.querySelectorAll(testable)]; } catch { els = []; }
       const all = (set) => els.length > 0 && set.size > 0 && els.every((e) => set.has(e));
-      return { keepWidth: all(keepWidthEls), bakeType: all(bakeTypeEls) };
+      return { keepWidth: all(keepWidthEls), bakeType: all(bakeTypeEls), keepAll: all(keepAllEls), keepAllMedia: all(keepAllMediaEls), bakeMedia: all(bakeMediaEls) };
     };
     const ancestors = [];
     for (let n = root.parentElement; n; n = n.parentElement) ancestors.push(n);
@@ -247,18 +258,34 @@ const result = await page.evaluate(
           const groups = new Map();
           for (const part of inside) {
             const mode = modeOf(part);
-            const key = `${mode.keepWidth ? "W" : "-"}${mode.bakeType ? "T" : "-"}`;
+            const key = `${mode.keepWidth ? "W" : "-"}${mode.bakeType ? "T" : "-"}${mode.keepAll ? "A" : "-"}${mode.keepAllMedia ? "M" : "-"}${mode.bakeMedia ? "B" : "-"}`;
             if (!groups.has(key)) groups.set(key, { mode, parts: [] });
             groups.get(key).parts.push(part);
           }
           for (const { mode, parts } of groups.values()) {
             if (mode.keepWidth) stats.keepWidthRules++;
             if (mode.bakeType) stats.bakeTypeRules++;
+            if (mode.keepAll) stats.keepAllRules++;
             const body = declsOf(rule.style, true, mode);
             if (!body.length) continue;
             let css = `${parts.map(scopeSelector).join(",\n")} {\n  ${body.join("\n  ")}\n}`;
             for (const w of [...wrappers].reverse()) css = `${w} {\n${css}\n}`;
             out.push(css);
+            // keep-all-media: right after the baked copy, an unbaked copy that only applies inside that media
+            if (mode.keepAllMedia && !mode.keepAll) {
+              stats.keepAllMediaRules = (stats.keepAllMediaRules ?? 0) + 1;
+              const raw = declsOf(rule.style, true, { ...mode, keepAll: true });
+              let css2 = `${parts.map(scopeSelector).join(",\n")} {\n  ${raw.join("\n  ")}\n}`;
+              for (const w of [`@media ${keepAllMedia}`, ...wrappers].reverse()) css2 = `${w} {\n${css2}\n}`;
+              out.push(css2);
+            }
+            if (mode.bakeMedia && mode.keepWidth && !mode.keepAll) {
+              stats.bakeMediaRules = (stats.bakeMediaRules ?? 0) + 1;
+              const baked = declsOf(rule.style, true, { ...mode, keepWidth: false });
+              let css3 = `${parts.map(scopeSelector).join(",\n")} {\n  ${baked.join("\n  ")}\n}`;
+              for (const w of [`@media ${bakeMedia}`, ...wrappers].reverse()) css3 = `${w} {\n${css3}\n}`;
+              out.push(css3);
+            }
           }
           continue;
         }
@@ -273,7 +300,7 @@ const result = await page.evaluate(
             // --a: calc(-1 * var(--b)) on :root must be re-declared on the block to pick up a baked --b.
             const hasLength = LENGTH.test(value); LENGTH.lastIndex = 0;
             if (!hasLength && !value.includes("var(")) continue;
-            ancestorVars.set(JSON.stringify([wrappers, prop]), { wrappers, prop, value: scaleValue(prop, value) });
+            ancestorVars.set(JSON.stringify([wrappers, prop]), { wrappers, prop, value: scaleValue(prop, value), raw: value });
           }
         }
       }
@@ -335,16 +362,19 @@ const result = await page.evaluate(
     }
 
     const varBlocks = [];
-    for (const { wrappers, prop, value } of ancestorVars.values()) {
+    for (const { wrappers, prop, value, raw } of ancestorVars.values()) {
       stats.varsFromAncestors++;
       let css = `html[data-pgs-zoom-free] ${scope} {\n  ${prop}: ${value};\n}`;
+      // keep-all stages get the ancestor tokens back at their original value
+      if (keepAllSel && value !== raw) css += `\nhtml[data-pgs-zoom-free] ${scope} :is(${keepAllSel}) {\n  ${prop}: ${raw};\n}`;
+      if (keepAllMediaSel && value !== raw) css += `\n@media ${keepAllMedia} {\nhtml[data-pgs-zoom-free] ${scope} :is(${keepAllMediaSel}) {\n  ${prop}: ${raw};\n}\n}`;
       for (const w of [...wrappers].reverse()) css = `${w} {\n${css}\n}`;
       varBlocks.push(css);
     }
 
     return { css: [...varBlocks, ...out].join("\n\n"), stats: { ...stats, sheets: [...stats.sheets] } };
   },
-  { block, includeType, keepWidthSel, bakeTypeSel, FACTOR, OUT_MARKER }
+  { block, includeType, keepWidthSel, keepAllSel, keepAllMedia, keepAllMediaSel, bakeMedia, bakeMediaSel, bakeTypeSel, FACTOR, OUT_MARKER }
 );
 
 await browser.close();
@@ -357,7 +387,7 @@ const header = `/* GENERATED by scripts/zoom-bake-block.mjs — do not hand-edit
    ZOOM-4 · approach A · block ${block} · source route ${route} · ${new Date().toISOString().slice(0, 10)}
    Applies ONLY on zoom-free routes (html[data-pgs-zoom-free]) to a block marked data-pgs-zoom-baked;
    zoomed routes (live pages) ignore every rule here. Lengths ×${FACTOR}; ${includeType ? "type ALSO baked (proof run)" : "type kept real (D1)"}; ≤1px borders kept (O3).
-   --keep-width ${keepWidthSel || "(none)"} → ${result.stats.keepWidthEls} el / ${result.stats.keepWidthRules} rules · --bake-type ${bakeTypeSel || "(none)"} → ${result.stats.bakeTypeEls} el / ${result.stats.bakeTypeRules} rules
+   --keep-width ${keepWidthSel || "(none)"} → ${result.stats.keepWidthEls} el / ${result.stats.keepWidthRules} rules · --bake-type ${bakeTypeSel || "(none)"} → ${result.stats.bakeTypeEls} el / ${result.stats.bakeTypeRules} rules · --keep-all ${keepAllSel || "(none)"} → ${result.stats.keepAllEls} el / ${result.stats.keepAllRules} rules · --keep-all-media ${keepAllMedia ? keepAllMedia + " " + keepAllMediaSel : "(none)"} → ${result.stats.keepAllMediaRules ?? 0} rules · --bake-media ${bakeMedia ? bakeMedia + " " + bakeMediaSel : "(none)"} → ${result.stats.bakeMediaRules ?? 0} rules
    Rules: ${result.stats.rules} · var() shorthands kept: ${result.stats.shorthands ?? 0} · unresolved: ${result.stats.unresolved ?? 0}${result.stats.unresolvedProps ? " (" + [...new Set(result.stats.unresolvedProps)].join(", ") + ")" : ""} · declarations: ${result.stats.decls} · scaled values: ${result.stats.scaled} · ancestor vars: ${result.stats.varsFromAncestors} · width vars (kept under keep-width): ${result.stats.widthVars ?? 0} (${result.stats.widthVarsAlsoVertical ?? 0} also used elsewhere) · padding/margin vars split: ${result.stats.boxVars ?? 0} · type vars by use: ${result.stats.typeVarsByUse ?? 0}${result.stats.typeVarsAlsoLayout?.length ? " (also used for layout, kept real: " + result.stats.typeVarsAlsoLayout.join(", ") + ")" : ""}
    Sources: ${result.stats.sheets.join(" · ")} */
 `;
