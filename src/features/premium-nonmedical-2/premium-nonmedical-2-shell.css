@@ -1478,13 +1478,11 @@
     overflow-y: hidden;
     overscroll-behavior-x: contain;
     touch-action: pan-x;
-    cursor: grab;
     scrollbar-width: none;
     -ms-overflow-style: none;
   }
 
   .premium-nonmedical-2-shell .premium-highlights__scroller.is-dragging {
-    cursor: grabbing;
     user-select: none;
   }
 

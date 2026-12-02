@@ -6,6 +6,8 @@
  */
 import { Error404Body } from "./error-404-body";
 import "./error-404-preview-shell.css";
+/* ZOOM-4 (2026-11-11): generated ×0.9 bake — only active on zoom-free routes (docs/ZOOM-REMOVAL-PLAN.md) */
+import "./error-404-zoom-baked.css";
 
 type Error404PreviewShellProps = {
   /** Live route — same body as preview; marks `data-cutover=LIVE`. */
@@ -24,6 +26,7 @@ export function Error404PreviewShell({ live = false }: Error404PreviewShellProps
       data-block-gate="desk+mob"
       data-visual-lock="locked"
       data-cutover={live ? "LIVE" : "preview"}
+      data-pgs-zoom-baked=""
     >
       <div className="error-404-preview-shell__body">
         <Error404Body />

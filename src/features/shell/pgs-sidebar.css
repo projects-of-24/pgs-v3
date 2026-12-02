@@ -19,6 +19,10 @@
 .developer-student-shell #sidebar[data-pgs-sidebar="react"] {
   background: #bbc8ff;
   color: #000;
+  /* CURSOR-1 (owner 2026-11-11): the panel shares .arrow-box with #toggleBtn, so the 1:1 copy's
+     `.arrow-box { cursor: pointer }` put a hand over the whole open panel. Arrow on the panel;
+     links / close button keep their own pointer. */
+  cursor: auto;
   /* border-radius: from the 1:1 copy (10 ≤800, 16 ≥801) — same as the string panel (T-2) */
 }
 

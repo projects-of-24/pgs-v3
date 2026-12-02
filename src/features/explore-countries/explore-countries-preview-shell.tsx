@@ -18,6 +18,8 @@ import { PremiumExpense } from "@/features/shared/premium-expense/premium-expens
 import { SupportHub } from "@/features/shared/support-hub/support-hub";
 import "./explore-countries-preview-shell.css";
 import "./explore-countries-spacing.css";
+/* ZOOM-6 (2026-12-02): generated ×0.9 bake — only active on zoom-free routes (docs/ZOOM-REMOVAL-PLAN.md) */
+import "./explore-countries-zoom-baked.css";
 
 type ExploreCountriesPreviewShellProps = {
   /** Live route — same body as preview; marks `data-cutover=LIVE`. */
@@ -40,6 +42,7 @@ export function ExploreCountriesPreviewShell({
       data-shell-gate="p0"
       data-block-gate="e7"
       data-cutover={live ? "LIVE" : "preview"}
+      data-pgs-zoom-baked=""
     >
       <div className="explore-countries-preview-shell__body">
         <div

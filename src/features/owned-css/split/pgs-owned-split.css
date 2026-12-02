@@ -37,6 +37,8 @@
    position: in style.css the html{zoom:0.9} rule sits after the P11 range and before P12.
    Only matters if a later rule also set html zoom; none does (see pgs-owned-00-zoom.css header). */
 @import './pgs-owned-00-zoom.css';
+/* ZOOM-2 (2026-11-11): PGS-owned per-route zoom switch — not a Hostinger pass (docs/ZOOM-REMOVAL-PLAN.md) */
+@import './pgs-owned-50-zoom-free.css';
 
 /* P12 style.css 33269-33419 (after the zoom import above, as in the source) */
 @import './pgs-owned-23-pgs-client-updates.css';

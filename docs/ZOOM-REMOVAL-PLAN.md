@@ -1,0 +1,161 @@
+# Zoom removal — `html { zoom: 0.9 }` off our owned CSS
+
+Opened **2026-11-11**. Living doc: update after every ZOOM gate.
+Companions: [`PGS-PUBLIC-DESIGN-SYSTEM.md`](./PGS-PUBLIC-DESIGN-SYSTEM.md) · [`HEADER-CHROME-PHASE.md`](./HEADER-CHROME-PHASE.md) (decision 27 → reopened by row 59) · scout source: Fable read-only report 2026-11-11 (summarised below).
+
+## Why
+
+The legacy developer set `html { zoom: 0.9 }` (Hostinger `style.css:33267`, copied 1:1 into `src/features/owned-css/split/pgs-owned-00-zoom.css`). Every px renders at 90%, so DevTools numbers never equal on-screen numbers and owner tuning is inaccurate. Goal of the project: fully off Hostinger onto our Next.js / React / Supabase stack — the zoom should not survive into it.
+
+## Facts (verified in source + Fable engine test, Chromium / Firefox / WebKit)
+
+| Fact | Consequence |
+|---|---|
+| Zoom lives in exactly 2 places: Hostinger `public/assets/css/style.css:33265-33268` and owned `pgs-owned-00-zoom.css:11-14` (imported by `pgs-owned-split.css:39`) | Removing the owned copy affects only `OWNED_SPLIT_ROUTES` (+ unknown-URL 404) |
+| `src/app/layout.tsx` links **either** owned split **or** Hostinger CSS per route, chosen on first full load | Soft (client) navigation keeps the first page's sheets → mixed modes (see ZOOM-1) |
+| Media queries / `matchMedia` / `innerWidth` are **not** shifted by root zoom | Breakpoints 600 / 800 / 1366 stay as they are |
+| Layout canvas today = viewport ÷ 0.9 (1440 screen → 1600 CSS canvas) | Without a bake each band loses ~10% of its room |
+| `px`, `rem`, `vw`, `vh`, `dvh`, every `clamp()` term paint at 90% | All of them need ×0.9 to keep layout identical. `em`, `%`, `fr`, `cq*`, unitless do **not** |
+| 16px type paints 14.4 real · Bebas 30 → 27 · GAP 60/80 → 54/72 | This is the look that was QC-locked |
+| Shared CSS (`globals.css`, `src/features/shell/`, `src/features/shared/`, `premium-panel`) is loaded by zoomed **and** owned routes | Can't simply bake them while both modes exist (ZOOM-3) |
+| Counter-zooms `globals.css:1219,1261` (Premium dashboard) and `purple-events-face-lab.css:18` | On Hostinger routes today — untouched until those pages move |
+
+## Owner decisions (2026-11-11)
+
+| # | Decision | Value |
+|---|---|---|
+| D1 | Type when zoom goes | **Option 2** — bake layout ×0.9; type stays **real** `16px` floor / Bebas `≥30px` (text ~11% larger vs today; re-wrap QC per block) |
+| D2 | Reopen decision 27 ("zoom stays, no ×0.9 bake") | **Reopened** — see `HEADER-CHROME-PHASE.md` row 59 |
+| D3 | Fractional values after bake (14.4, 141.3 …) | **Keep exact** — no rounding |
+| D4 | Measuring convention | **CSS px everywhere** (after removal CSS px = on-screen px) |
+| D5 | Ops / Workspace / Studio | **Stay on zoom 0.9 for now** (Hostinger CSS, untouched) — owner OK |
+
+## OPEN (owner to answer before the gate that needs it)
+
+| # | Question | Needed by |
+|---|---|---|
+| O1 | **ANSWERED 2026-11-11: 54/72.** Gaps are baked with the layout — zoom-free routes write hero→first **54px**, section→section **72px** (Scholarship hero→intro 36). Same look as today; no extra air | — |
+| O3 | **ANSWERED 2026-11-11: keep 1px.** Borders/outlines ≤1px are never baked (generator default) | — |
+| O4 | Owner-named exceptions under D1 (country desk Bebas 26, desk stat labels 15, hero titles 24/34/32 …): real px as named, or baked? | ZOOM-4 (countries) |
+
+## Gates (one per GO AHEAD)
+
+| Gate | Scope | Status |
+|---|---|---|
+| **ZOOM-0** | Decisions doc (this file) + DS note + measuring harness `scripts/zoom-measure.mjs` + baseline capture. No CSS | **DONE — owner QC** |
+| **ZOOM-1** | Boundary fix: crossing between Hostinger-CSS and owned routes = full document load (fixes mixed zoom + today's "jacket problem") | **DONE — owner QC** |
+| **ZOOM-2** | Per-route switch `ZOOM_FREE_ROUTES` so one route can go zoom-free alone | **DONE — owner QC** (ships empty) |
+| **ZOOM-3** | Pilot `/preview/header`: html zoom 1, shared chrome keeps `zoom:0.9` on its own wrapper → prove identical with harness; fallback = baked copy of shared sheets | **DONE — owner QC** (wrapper approach proven; fallback not needed) |
+| **ZOOM-4** | Pilot `/preview/error-404`: approach A — scoped bake of the 404 body (`scripts/zoom-bake-block.mjs` → `src/features/error-404/error-404-zoom-baked.css`), type real (D1), option a text columns, numeral kept 432 | **DONE — owner QC passed 2026-11-11** |
+| **ZOOM-5** | Lab `/preview/about`: body baked ×0.9 (approach A), type real (D1), Q1 a = sub-floor type kept as written; generator fix for `var()` shorthands | **DONE — owner QC passed 2026-12-02** (option 1: re-wraps accepted) |
+| ZOOM-6… | Explore / Finance / Scholarship → `purpleusmle-2` (+ PLAB, AMC) → USA country → other 9 → live family by family (owner order A, 2026-12-02: done pages on their labs first, then remaining pages, then H-R / iPad checklist) | proposed |
+
+## Harness — `scripts/zoom-measure.mjs`
+
+Measures **on-screen px**, so zoomed "before" and un-zoomed "after" compare directly.
+
+```bash
+pnpm dev -- -p 7100
+node scripts/zoom-measure.mjs capture --label before --routes /preview/error-404,/preview/header
+# … apply gate …
+node scripts/zoom-measure.mjs capture --label after  --routes /preview/error-404,/preview/header
+node scripts/zoom-measure.mjs compare --before before --after after
+```
+
+- Widths: 1500 · 1440 · 1367 · 1366 · 1100 · 1024 · 750 · 700 · 601 · 600 · 390 (band edges included).
+- Per case: full-page screenshot, every visible element's box (x/y/w/h), real font size (`computed × currentCSSZoom`), doc height, horizontal overflow, root zoom.
+- Compare: pixel diff image + %, elements moved > 0.5px, font changes > 0.05px, overflow. Output `test-results/zoom-qc/` (gitignored) — `REPORT.md` + `report.json` + diff PNGs.
+- Pass rule (layout gates): elements moved ≈ 0 except text blocks re-wrapping from D1 type; no new horizontal overflow; owner checks DevTools px = screen px.
+- Under D1 the **expected** diff is type growth (14.4 → 16) and the re-wraps it causes — those are reviewed by the owner, not auto-failed.
+
+## Phase log
+
+| Date | Gate | Note |
+|---|---|---|
+| 2026-11-11 | Scout | Fable read-only scout + addendum (zoom locations, engine test, counts ≈28k values, shared-CSS + soft-nav problems) |
+| 2026-11-11 | ZOOM-0 | Decisions D1–D5 recorded; O1–O4 open; harness built; baseline captured (see below) |
+| 2026-11-11 | ZOOM-4 | 404 body baked (approach A). O1 = 54/72, O3 = 1px answered. Owner: **option a** + **numeral 432** (see below) |
+| 2026-12-02 | ZOOM-5 | About lab baked. Generator bug fixed (var() shorthands). Owner accepted D1 re-wraps on About (see below) |
+
+### ZOOM-0 baseline (2026-11-11, local `next dev -p 7100`)
+
+- Label `baseline-zoom09` — `/preview/error-404` + `/preview/header` × 11 widths, root zoom 0.9 confirmed on all 22 cases.
+- **Noise check** (same build captured twice): 0 elements moved, 0 font changes, pixel diff ≤ 0.003% → harness is deterministic; any real change will stand out.
+- Real on-screen type today (most common): **14.4px** (16 CSS) · 18 · 16.2 · plus chrome text at 12.6 / 10.8 / 9.9 real. Under D1 the 14.4 body text goes to a real 16; chrome text below the floor is a separate owner call (chrome is LOCKED).
+- Local note: `pnpm dev -- -p 7100` fails on pnpm 11 (passes `--` to Next). Use `pnpm exec next dev -p 7100` (skips the `predev` asset check; run `node scripts/verify-legacy-assets.mjs` first if needed).
+
+### ZOOM-1 boundary fix (2026-11-11) — O2 answered: in scope
+
+- **Bug proven before the fix (live today):** full load `/purplepremiumhome` → client click to `/about` kept Hostinger `style.css` + `main.js` on About; reverse kept owned split with no `main.js` on the legacy page.
+- **Fix:** `src/lib/document-profile.ts` (route list moved from `layout.tsx` unchanged — 37 routes, same order, diff-checked) + `documentProfile()` key `owned|hostinger` × `scripts|noscripts` → `<html data-pgs-doc>`; `src/components/document-profile-guard.tsx` (capture-phase link guard → full load when key differs; route-change safety net reloads once, loop-proof); `global-not-found.tsx` carries `owned|noscripts`.
+- **Skips:** `/logout` (own sign-out handler), `/api/`, `/_next/`, `/assets/`, file links, new-tab / modifier clicks, other origins.
+- **Proof:** browser run — hostinger→owned click = full load, correct sheets ✔ · owned→owned stays client-side ✔ · owned→hostinger = full load, `main.js` back ✔ · Back button → correct sheets ✔. Vitest 506 pass · typecheck + lint clean.
+- **Known limit:** a cross-profile navigation done in code (`router.push`) renders once on the wrong sheets, then the safety net reloads (brief flash). Link clicks never flash.
+
+### ZOOM-2 per-route switch (2026-11-11)
+
+- `ZOOM_FREE_ROUTES` (empty) in `src/lib/document-profile.ts`; only counts for routes also in `OWNED_SPLIT_ROUTES` (Hostinger `style.css` keeps its zoom).
+- Listed route → `<html data-pgs-zoom-free>` + profile key `owned-nozoom|…` (ZOOM-1 guard forces a full load between zoomed and zoom-free owned pages).
+- CSS: new PGS-owned `src/features/owned-css/split/pgs-owned-50-zoom-free.css` → `html[data-pgs-zoom-free] { zoom: 1 }`, imported after the 1:1 zoom file. `pgs-owned-00-zoom.css` untouched — split verifier P1 still **PASS**.
+- **Proof:** harness `baseline-zoom09` → `after-zoom2` on `/preview/error-404` + `/preview/header` × 11 widths: 0 elements moved, 0 font changes, pixels ≤ 0.003% (= noise). Browser: attribute on → `currentCSSZoom` 1, off → 0.9. Vitest 510 pass · typecheck + lint clean.
+- **Adding a route** = ZOOM-3/4 work: put its path in `ZOOM_FREE_ROUTES` only together with its ×0.9 bake, then harness compare.
+
+### ZOOM-3 pilot — block wrappers (2026-11-11)
+
+**Experiments first** (injected via new harness flags `--attr` / `--css`, no product code), vs zoomed baselines, 11 widths each:
+
+| Exp | What | `/preview/header` | `/about` (locked page) |
+|---|---|---|---|
+| E0 | zoom simply off | 100–228 elements moved, page ~10% taller, 25–38% pixels | — |
+| E1 | html 1 + `body{zoom:.9}` | 0 moved · 0 font | 0 moved · 0 font |
+| E2 | html 1 + `main > *, body > div {zoom:.9}` (per block) | 0 moved · 0 font | 0 moved · 0 font |
+| E2 interactions | hamburger drawer · overlay · `#toggleBtn` sidebar · sticky header after scroll, at 1500/1100/700/390 | identical | identical |
+
+Only remaining pixel deltas = the Next.js dev-tools badge (dev-only). Harness fix: pixel diff now counts the **visible area only** (root zoom makes full-page screenshots include off-screen canvas, e.g. 1650px wide at 1500).
+
+**Shipped (lab only):** `/preview/header` in `ZOOM_FREE_ROUTES`; `pgs-owned-50-zoom-free.css` wraps `main > *` and `body > div` at 0.9 unless marked `data-pgs-zoom-baked`. Real-code harness vs ZOOM-0 baseline: root zoom **1**, 0 moved, 0 font, pixels ≤ 0.036% (badge); drawer / sidebar / sticky numbers identical to the zoomed run. Live routes untouched.
+
+**What this unlocks (ZOOM-4):** bake one block ×0.9 (layout) with real type (D1), mark it `data-pgs-zoom-baked` → only that block leaves the wrapper and shows DevTools px = screen px. Shared chrome never needs a duplicate sheet: it stays wrapped until its own bake gate.
+
+### ZOOM-4 — 404 pilot, approach A (2026-11-11)
+
+**Generator** `scripts/zoom-bake-block.mjs --route <r> --block <sel> --out <file> [--keep-width sel] [--bake-type sel]`
+copies every rule that hits the block (all bands, hover/focus) scoped to `html[data-pgs-zoom-free] … [data-pgs-zoom-baked]`, lengths ×0.9,
+type real, ≤1px borders kept, breakpoint vars kept, ancestor `:root` tokens re-declared on the block. Live routes ignore the file.
+
+**Owner rules set here (apply to every later page):**
+- **Option a — text columns keep their pre-bake width** (`--keep-width`). Type grew ×1/0.9, so the column grows ×1/0.9 too → lines wrap exactly as today.
+  Without it (first run) desk "That didn't load!" wrapped to 2 lines and phone "[Back to #PGS home]" split.
+- **Decorative display numerals keep today's on-screen size** (`--bake-type`): 404 = 432 desk / 172.8 phone (Bebas, still ≥30).
+- **Shared `support-hub` always bakes with `--keep-width ".support-hub, .support-hub__blurb"`** (owner 2026-12-02, Explore ZOOM-6). Baked 792 + real type pushed the email link into the blurb. Keep-width = its Figma widths (desk 880 · iPad 523.6 · phone 374), capped, not stretched. Carry to every page that mounts it (USMLE/PLAB/AMC, Premium Home, CV Ready, countries…).
+- **ZOOM-6 LIVE (2026-12-02):** `/explorecountries` added to `ZOOM_FREE_ROUTES` — first live zoom-free route (owner: "make this page live so we can do test pages"). Harness: live = lab at 11 widths (section y/h + doc height identical, no H-overflow). Chrome QC: `#toggleBtn` opens at 1500/1100/390, hamburger drawer opens at 1100/390; click Explore → `/about` = full load, zoom 0.9 again.
+- **Explore desk fixes in this gate (source CSS, all bands checked):** switcher desk chips 70.4/55.8 (written ÷0.9 + `--bake-type`); country title 74; desk country never word-breaks; **BENTO-HUG** desk grid with formula columns `minmax(Figma, max-content)` · copy `1fr` · ticks don't widen their column · shortlist chip inset 6.4.
+- **Explore ZOOM-6 bake flags so far:** `--bake-type ".explore-countries-switcher__chips--desk .explore-countries-switcher__chip"` (desk chips 70.4 / 55.8 on screen in both modes) + the support-hub keep-width above.
+
+**Proof runs** (harness vs `baseline-zoom09`, 11 widths):
+| Run | Result |
+|---|---|
+| type baked too (`--include-type`) | 0 moved · 0 font changes · identical — maths proven |
+| type real, no switches | desk/phone 9 moved, re-wraps (rejected) |
+| **final: type real + `--keep-width .error-404-body__copy` + `--bake-type .error-404-body__bg-404`** | only the copy block's own text boxes grow (×1/0.9); same line count every width; doc height identical at desk + phone; 601–800 +13.5px (in-flow copy, taller type); numeral, dino, chrome 0 moved |
+
+Live `/error_404` + unknown URLs unchanged (html zoom 0.9). Typecheck clean · Vitest 510 pass / 2 skipped.
+
+
+### ZOOM-5 — About lab (2026-12-02)
+
+**Generator fix (affects every later page):** a shorthand written with `var()` (e.g. `padding: var(--pgs-premium-mob-hero-pad-top) 0 28px`, `background: var(…)`, `border: … var(…)`, `border-radius: var(…)`) expands to longhands that read back **empty** in CSSOM. The first About run emitted 129 `prop: ;` lines (phone hero lost 34px top padding). The generator now emits the original shorthand once in the same position (16 on About, 0 unresolved; header line reports both). 404 had 0 such lines — unaffected.
+
+**Owner Q1 = a:** About's pre-DS sub-floor type (14 / 13 / 12.8 / 12 / 11.2 …) kept as written → real on screen (smallest 11.2, was 10.08). Lift to 16 = later floor sweep.
+
+**Runs** (harness vs `about-before`, 11 widths; noise run 0 / 0 / 0.000%):
+| Run | Result |
+|---|---|
+| proof (`--include-type`) | doc height identical desk + iPad; only `.about-founder__connect` +3px (inherits `body` type from outside the block = D1-expected); phone +3px from that line down — maths proven |
+| real type, no switches | ~45 text elements re-wrap across 15 sections, all bands; doc +489 desk · +639 iPad · +684 phone |
+| real type + `--keep-width` on 26 text classes | barely helps (re-wrap rows 49 → 44): About's text width comes from parent cards / grids / rails, so option a would mean widening containers ×1/0.9 (layout change) |
+
+**Owner decision 2026-12-02: option 1** — accept the re-wraps on About (type real, page 6–9% taller), shipped with the keep-width list from the last run. Options not taken: widen containers (≈15 design sub-gates) · bake About type until its floor pass.
+**Heads-up for ZOOM-6+:** text-heavy pages (Explore, Finance, Scholarship, countries) will likely re-wrap the same way — show the harness numbers per page and ask before baking.
+
+**Checks:** FAQ tabs + accordion click OK at 1500 / 1100 / 700 / 390 · no horizontal overflow · root zoom 1 on lab · live `/about` unchanged (zoom 0.9, no `data-pgs-zoom-free`). Typecheck clean · Vitest 510 pass / 2 skipped (zoom-free list guard updated).

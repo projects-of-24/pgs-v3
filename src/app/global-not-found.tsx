@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { StudentSidebarStateProvider } from "@/components/student-sidebar-state-provider";
 import { composeError404Page } from "@/features/error-404/compose-error-404-page";
+import { GLOBAL_NOT_FOUND_PROFILE_KEY } from "@/lib/document-profile";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -21,7 +22,7 @@ export const dynamic = "force-dynamic";
 export default async function GlobalNotFound(): Promise<ReactNode> {
   const page = await composeError404Page({ live: true, page: "error-404", reactChrome: true });
   return (
-    <html lang="en" className="no-js">
+    <html lang="en" className="no-js" data-pgs-doc={GLOBAL_NOT_FOUND_PROFILE_KEY}>
       <head>
         <link rel="icon" href="/favicon.png" />
         <link rel="stylesheet" href="/preview/owned-split" />

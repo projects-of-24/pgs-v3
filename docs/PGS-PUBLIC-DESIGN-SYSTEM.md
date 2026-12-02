@@ -175,6 +175,22 @@ Living map: [`COUNTRIES-DESTINATION-MODULAR.md`](./COUNTRIES-DESTINATION-MODULAR
 
 ---
 
+## Zoom transition (owner 2026-11-11)
+
+Legacy `html { zoom: 0.9 }` is being removed from our owned CSS route by route — plan + gates: [`ZOOM-REMOVAL-PLAN.md`](./ZOOM-REMOVAL-PLAN.md).
+
+- **Measure in CSS px everywhere** (D4). Until a route is zoom-free, its on-screen px = CSS px × 0.9.
+- When a route goes zoom-free: layout is baked ×0.9 so it looks the same; **type stays real** — Roboto floor `16px`, Bebas `≥30px` (D1).
+- **GAP on zoom-free routes = 54 / 72 CSS px** (owner O1, 2026-11-11) — the same on-screen gap as 60/80 under zoom. Scholarship hero→intro 36. Zoomed routes keep writing 60/80.
+- **Hairlines stay 1px** on zoom-free routes (owner O3) — never baked to 0.9px.
+- **Text columns grow with the type** (owner ZOOM-4 option a) — a baked text column keeps its pre-bake width so lines wrap as today. **Decorative display numerals keep today's on-screen size** (404 = 432 desk).
+
+## Cursor (owner CURSOR-1, 2026-11-11)
+
+Amazon pattern: **pointing hand only on real links / buttons**; arrow everywhere else. **No `cursor: grab` / `grabbing`** on public swipe rails (drag-to-scroll still works — cursor is only the picture). Staff surfaces (Ops / Workspace) keep theirs.
+
+---
+
 ## Related
 
 | Doc / skill | Job |

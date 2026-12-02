@@ -711,3 +711,121 @@
     overflow: visible;
   }
 }
+
+/*
+ * BENTO-HUG (owner GO AHEAD 2026-12-02) — desk >1366 only.
+ * Was: every box `position:absolute` at Figma x/y on a fixed 443.2 stage / 280 panel, so the
+ * 16px type floor made copy + ticks overlap (and copy ran under the lilac card).
+ * Now: CSS grid = Figma auto-layout. Columns/offsets are the same Figma numbers; text wraps in its
+ * own column; grey panel hugs content (`height:auto`); lilac still hangs below the panel (in-flow).
+ * Base rules above stay for iPad / phone (they override them in their own bands).
+ * Columns (formulas, owner 2026-12-02): pad 35.2 · shortlist minmax(148.8, max-content) · 19.2 ·
+ *   apps minmax(230.4, max-content) · 28 · copy 1fr (= 216.8 at Figma widths) · 16 · lilac 163.2 · 19.2
+ *   → cards hug their blue chip but never go under Figma; copy takes what is left; stage min(876.8, 100%).
+ * Rows:    pad 18.4 · apps · ticks · pad 36 (Figma 280 − shortlist bottom 244) · lilac hang
+ */
+@media (min-width: 1367px) {
+  .explore-countries-bento .explore-countries-bento__stage {
+    display: grid;
+    grid-template-columns:
+      35.2px minmax(148.8px, max-content) 19.2px minmax(230.4px, max-content)
+      28px minmax(0, 1fr) 16px 163.2px 19.2px;
+    width: min(876.8px, 100%);
+    grid-template-rows: 18.4px auto auto 36px auto;
+    height: auto;
+    overflow: visible;
+  }
+
+  .explore-countries-bento .explore-countries-bento__panel {
+    position: static;
+    grid-column: 1 / -1;
+    grid-row: 1 / 5;
+    width: auto;
+    height: auto;
+  }
+
+  .explore-countries-bento .explore-countries-bento__card {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: auto;
+    height: auto;
+  }
+
+  .explore-countries-bento .explore-countries-bento__card--shortlist {
+    grid-column: 2;
+    grid-row: 2 / 4;
+    min-height: 225.6px;
+    /* chip keeps a white inset like live/Figma (was edge-to-edge at real 16px); = chip's own side pad */
+    padding-inline: 6.4px;
+  }
+
+  .explore-countries-bento .explore-countries-bento__card--apps {
+    grid-column: 4;
+    grid-row: 2;
+    margin-top: 0.8px; /* Figma top 19.2 vs row 18.4 */
+    min-height: 112.8px;
+  }
+
+  /* Ticks: Figma box starts 11.2 left of apps (its 16.8 padding lines the text up with apps) */
+  .explore-countries-bento .explore-countries-bento__checks--desk {
+    position: relative;
+    left: auto;
+    top: auto;
+    grid-column: 4;
+    grid-row: 3;
+    /* width 0 + min-width: ticks never widen the apps column (they wrap inside it) */
+    width: 0;
+    min-width: calc(100% + 11.2px);
+    margin-left: -11.2px;
+    align-self: start;
+  }
+
+  .explore-countries-bento .explore-countries-bento__copy {
+    position: relative;
+    left: auto;
+    top: auto;
+    grid-column: 6;
+    grid-row: 2 / 4;
+    width: auto;
+    margin-top: 3.2px; /* Figma top 21.6 */
+    align-self: start;
+  }
+
+  /* Lilac cluster: in-flow in its column, hangs below the panel into the last row */
+  .explore-countries-bento .explore-countries-bento__explore-cluster {
+    display: block;
+    position: relative;
+    grid-column: 8;
+    grid-row: 1 / 6;
+    margin-top: 103.2px;
+    align-self: start;
+  }
+
+  .explore-countries-bento .explore-countries-bento__explore {
+    position: relative;
+    left: auto;
+    top: auto;
+  }
+
+  .explore-countries-bento .explore-countries-bento__explore-label {
+    left: 47.2px; /* Figma 741.6 − 694.4 */
+    top: 42.4px; /* Figma 145.6 − 103.2 */
+  }
+
+  .explore-countries-bento .explore-countries-bento__explore-arrow {
+    left: 5.6px; /* Figma 700 − 694.4 */
+    top: 126.4px; /* Figma 229.6 − 103.2 */
+  }
+
+  /* E3b — no lilac: copy keeps its Figma 253.6 width */
+  .explore-countries-bento--e3b .explore-countries-bento__stage {
+    height: auto;
+    overflow: visible;
+  }
+
+  .explore-countries-bento--e3b .explore-countries-bento__copy {
+    grid-column: 6 / 9;
+    max-width: 253.6px;
+  }
+}

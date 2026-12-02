@@ -1,0 +1,19 @@
+/* ZOOM-2 / ZOOM-3 (2026-11-11) · PGS-owned addition — NOT part of the 1:1 Hostinger copy.
+   Plan + gates + proof: docs/ZOOM-REMOVAL-PLAN.md
+
+   ZOOM-2 — per-route switch for the legacy html{zoom:0.9} in pgs-owned-00-zoom.css (left verbatim so
+   the split verifier still passes). Routes in ZOOM_FREE_ROUTES (src/lib/document-profile.ts) get
+   <html data-pgs-zoom-free> from the root layout. Specificity (0,1,1) beats the legacy `html` (0,0,1). */
+html[data-pgs-zoom-free] {
+  zoom: 1;
+}
+
+/* ZOOM-3 — block wrappers. On a zoom-free route every top-level block (header, drawer, overlay, strip,
+   page body, footer — the children of <main>, plus body-level divs) keeps zoom 0.9 on its OWN box,
+   so the page looks exactly as before (harness: 0 elements moved at 11 widths; drawer / #toggleBtn /
+   sticky header identical). A block that has been baked ×0.9 (ZOOM-4+) opts out with
+   data-pgs-zoom-baked and then renders at true px — that is where DevTools px = screen px. */
+html[data-pgs-zoom-free] main > *:not([data-pgs-zoom-baked]),
+html[data-pgs-zoom-free] body > div:not([data-pgs-zoom-baked]) {
+  zoom: 0.9;
+}

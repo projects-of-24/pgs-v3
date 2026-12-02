@@ -117,14 +117,12 @@
   overflow-y: hidden;
   overscroll-behavior-x: contain;
   touch-action: pan-x;
-  cursor: grab;
   scrollbar-width: none;
   -ms-overflow-style: none;
   outline: none;
 }
 
 .cvready-program-by-target__rail.is-dragging {
-  cursor: grabbing;
   user-select: none;
 }
 
