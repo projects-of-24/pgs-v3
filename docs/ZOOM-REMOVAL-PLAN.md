@@ -29,6 +29,7 @@ The legacy developer set `html { zoom: 0.9 }` (Hostinger `style.css:33267`, copi
 | D3 | Fractional values after bake (14.4, 141.3 …) | **Keep exact** — no rounding |
 | D4 | Measuring convention | **CSS px everywhere** (after removal CSS px = on-screen px) |
 | D5 | Ops / Workspace / Studio | **Stay on zoom 0.9 for now** (Hostinger CSS, untouched) — owner OK |
+| D6 (2026-12-02, ZOOM-7) | Full-screen-width blocks at 601–720 + phone can't keep the original line breaks (zoom gave ~11% more CSS viewport) | **Accept the extra lines, keep 16px.** Never bake type below the floor to chase original breaks on those bands. Applies to every page |
 
 ## OPEN (owner to answer before the gate that needs it)
 
