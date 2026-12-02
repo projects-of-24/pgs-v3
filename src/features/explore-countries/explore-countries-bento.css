@@ -774,9 +774,11 @@
     top: auto;
     grid-column: 4;
     grid-row: 3;
-    /* width 0 + min-width: ticks never widen the apps column (they wrap inside it) */
+    /* ZOOM-6a: Figma width 357.8 (= apps 230.4 + 11.2 left + 116.2 overhang) so lines break as on
+       the original (zoom 0.9) page. A % min-width is ignored when the grid sizes the column, so the
+       ticks still never widen the apps column or squeeze the copy. */
     width: 0;
-    min-width: calc(100% + 11.2px);
+    min-width: calc(100% + 127.4px);
     margin-left: -11.2px;
     align-self: start;
   }
@@ -786,8 +788,13 @@
     left: auto;
     top: auto;
     grid-column: 6;
-    grid-row: 2 / 4;
-    width: auto;
+    /* ZOOM-6a hug: copy owns row 2 only, so the ticks (row 3) start below it — the original page let
+       "review books." run into the copy's last line; owner asked for that overlap fixed */
+    grid-row: 2;
+    /* ZOOM-6a: Figma width 253.6 = its 1fr column (217) + 36.6 overhang toward the lilac column,
+       as on the original page; % min-width keeps the grid columns unchanged */
+    width: 0;
+    min-width: calc(100% + 36.6px);
     margin-top: 3.2px; /* Figma top 21.6 */
     align-self: start;
   }
