@@ -169,3 +169,12 @@ Live `/error_404` + unknown URLs unchanged (html zoom 0.9). Typecheck clean · V
 - Unknown URLs (`global-not-found.tsx`) now use `owned-nozoom|noscripts` + `data-pgs-zoom-free`, same as `/error_404`.
 - Harness live vs lab at 1728 · 1366 · 1100 · 800 · 750 · 601 · 390: page height +0 on all 7. About carousel "cut" flags = slide timing, not layout.
 - Owner QC fix: 404 iPad (601–1366) now = desk composition scaled by `--e404-u` (`404-IPAD-DESK` in `error-404-body.css`); text floor 16px kept.
+
+### ZOOM-10 — Countries ×10 zoom-free, lab + live together (2026-12-02, USA owner QC passed)
+
+- Bake per fork: `scripts/zoom-bake-block.mjs --route /countries<slug> --block '.countries-destination-preview-shell[data-country="<slug>"]' --keep-width '.countries-destination-preview-shell, .countries-destination-preview-shell *' --bake-media '(max-width: 600px) | .countries-destination-choose, .countries-destination-choose *'` → `src/features/countries-destination-<slug>/countries-destination-zoom-baked.css` (499 rules each). Block carries `data-country` so every rule stays inside its own fork; `scripts/lib/css-fork-scope.mjs` audit accepts that bake prefix.
+- Phone fix: "Why Students Choose" cards stacked to one column and the "+" left the card under keep-width → that block alone is baked ×0.9 at ≤600 (`--bake-media`). Matches the original layout; extra lines accepted (D6).
+- USA (zoomed UK as before): desk + iPad 1728–750 **0 re-wraps**, page +188 (desk) / +237 (iPad) from real-size text only; 601 +304 / 390 +623 with D6 extra lines; 0 new cuts or overlaps. Hidden tabs not machine-checked (owner click QC).
+- Other 9 vs QC-passed USA: page height **+0** at 1728 · 1366 · 1100 · 750 · 601 · 390; 0 new cuts/overlaps.
+- Routes: `/preview/countries-2` + all 10 `/countries*` in `ZOOM_FREE_ROUTES`. `/preview/countries` (narrow lab) stays zoomed.
+- Same branch: 404 iPad = 80% of desk (`--e404-u: min(0.8px, …)`), centred — owner QC passed.

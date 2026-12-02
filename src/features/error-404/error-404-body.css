@@ -203,10 +203,10 @@
   }
 
   /* 404-IPAD-DESK (2026-12-02, owner QC "make like desktop"): iPad = the zoom-free desk composition
-     (651.6 × 446.4) scaled by --e404-u (1px at ≥724px of room, shrinks below). Text never under 16px.
+     (651.6 × 446.4) scaled by --e404-u (80% of desk = 0.8px; shrinks further below 593px of room). Text never under 16px.
      :is(...) lifts specificity above the generated zoom bake without hand-editing it. */
   :is(html[data-pgs-zoom-free] .error-404-preview-shell[data-pgs-zoom-baked], html) .error-404-body {
-    --e404-u: min(1px, calc((100vw - 72px) / 651.6));
+    --e404-u: min(0.8px, calc((100vw - 72px) / 651.6)); /* owner 2026-12-02: iPad = 80% of desk */
   }
 
   :is(html[data-pgs-zoom-free] .error-404-preview-shell[data-pgs-zoom-baked], html) .error-404-body .error-404-body__composition {

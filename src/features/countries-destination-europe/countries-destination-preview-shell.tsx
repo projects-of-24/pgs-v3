@@ -12,6 +12,8 @@ import { getCountryContent } from "./desk/content";
 import { CountriesDestinationBody } from "./countries-destination-body";
 import { CountriesDestinationHero } from "./countries-destination-hero";
 import "./countries-destination-preview-shell.css";
+/* ZOOM-10 (2026-12-02): generated ×0.9 bake — only active on zoom-free routes (docs/ZOOM-REMOVAL-PLAN.md) */
+import "./countries-destination-zoom-baked.css";
 
 /** This fork = `europe` only (full template copy). */
 export type CountriesDestinationCountrySlug = "europe";
@@ -46,6 +48,7 @@ export function CountriesDestinationPreviewShell({
       data-pgs-module="countries-destination-preview"
       data-countries-destination-family="public"
       data-country={country}
+      data-pgs-zoom-baked=""
       data-rail={rail}
       data-figma-ipad={figmaIpad}
       data-shell-gate="p0"
