@@ -57,9 +57,10 @@ describe("needsFullDocumentLoad", () => {
 });
 
 describe("ZOOM-2 zoom-free switch", () => {
-  it("only the ZOOM-3/4 pilot labs are zoom-free; live routes are untouched", () => {
-    expect([...ZOOM_FREE_ROUTES]).toEqual(["/preview/header", "/preview/error-404"]);
+  it("only the ZOOM-3/4/5 labs are zoom-free; live routes are untouched", () => {
+    expect([...ZOOM_FREE_ROUTES]).toEqual(["/preview/header", "/preview/error-404", "/preview/about"]);
     expect(documentProfile("/preview/header")).toMatchObject({ isZoomFree: true, key: "owned-nozoom|noscripts" });
+    expect(documentProfile("/preview/about")).toMatchObject({ isZoomFree: true, key: "owned-nozoom|noscripts" });
     expect(documentProfile("/about")).toMatchObject({ isZoomFree: false, key: "owned|noscripts" });
     expect(documentProfile("/error_404")).toMatchObject({ isZoomFree: false, key: "owned|noscripts" });
   });

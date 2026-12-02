@@ -20,6 +20,8 @@ import { AboutUsp } from "./about-usp";
 import { AboutWhy } from "./about-why";
 import "./about-preview-shell.css";
 import "./about-ipad-type.css";
+/* ZOOM-5 (2026-12-02): generated ×0.9 bake — only active on zoom-free routes (docs/ZOOM-REMOVAL-PLAN.md) */
+import "./about-zoom-baked.css";
 
 type AboutPreviewShellProps = {
   /** Live route — same body as preview; marks `data-cutover=LIVE`. */
@@ -37,6 +39,7 @@ export function AboutPreviewShell({ live = false }: AboutPreviewShellProps) {
       data-shell-gate="p0"
       data-block-gate="a13"
       data-cutover={live ? "LIVE" : "preview"}
+      data-pgs-zoom-baked=""
     >
       <div className="about-preview-shell__body">
         <div className="about-preview-shell__univ-gap" aria-hidden="true" />

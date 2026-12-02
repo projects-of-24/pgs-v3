@@ -47,7 +47,8 @@ The legacy developer set `html { zoom: 0.9 }` (Hostinger `style.css:33267`, copi
 | **ZOOM-2** | Per-route switch `ZOOM_FREE_ROUTES` so one route can go zoom-free alone | **DONE — owner QC** (ships empty) |
 | **ZOOM-3** | Pilot `/preview/header`: html zoom 1, shared chrome keeps `zoom:0.9` on its own wrapper → prove identical with harness; fallback = baked copy of shared sheets | **DONE — owner QC** (wrapper approach proven; fallback not needed) |
 | **ZOOM-4** | Pilot `/preview/error-404`: approach A — scoped bake of the 404 body (`scripts/zoom-bake-block.mjs` → `src/features/error-404/error-404-zoom-baked.css`), type real (D1), option a text columns, numeral kept 432 | **DONE — owner QC passed 2026-11-11** |
-| ZOOM-5… | About → Explore / Finance / Scholarship → `purpleusmle-2` (+ PLAB, AMC) → USA country → other 9 → live family by family | proposed |
+| **ZOOM-5** | Lab `/preview/about`: body baked ×0.9 (approach A), type real (D1), Q1 a = sub-floor type kept as written; generator fix for `var()` shorthands | **DONE — owner QC passed 2026-12-02** (option 1: re-wraps accepted) |
+| ZOOM-6… | Explore / Finance / Scholarship → `purpleusmle-2` (+ PLAB, AMC) → USA country → other 9 → live family by family (owner order A, 2026-12-02: done pages on their labs first, then remaining pages, then H-R / iPad checklist) | proposed |
 
 ## Harness — `scripts/zoom-measure.mjs`
 
@@ -74,6 +75,7 @@ node scripts/zoom-measure.mjs compare --before before --after after
 | 2026-11-11 | Scout | Fable read-only scout + addendum (zoom locations, engine test, counts ≈28k values, shared-CSS + soft-nav problems) |
 | 2026-11-11 | ZOOM-0 | Decisions D1–D5 recorded; O1–O4 open; harness built; baseline captured (see below) |
 | 2026-11-11 | ZOOM-4 | 404 body baked (approach A). O1 = 54/72, O3 = 1px answered. Owner: **option a** + **numeral 432** (see below) |
+| 2026-12-02 | ZOOM-5 | About lab baked. Generator bug fixed (var() shorthands). Owner accepted D1 re-wraps on About (see below) |
 
 ### ZOOM-0 baseline (2026-11-11, local `next dev -p 7100`)
 
@@ -135,3 +137,21 @@ type real, ≤1px borders kept, breakpoint vars kept, ancestor `:root` tokens re
 
 Live `/error_404` + unknown URLs unchanged (html zoom 0.9). Typecheck clean · Vitest 510 pass / 2 skipped.
 
+
+### ZOOM-5 — About lab (2026-12-02)
+
+**Generator fix (affects every later page):** a shorthand written with `var()` (e.g. `padding: var(--pgs-premium-mob-hero-pad-top) 0 28px`, `background: var(…)`, `border: … var(…)`, `border-radius: var(…)`) expands to longhands that read back **empty** in CSSOM. The first About run emitted 129 `prop: ;` lines (phone hero lost 34px top padding). The generator now emits the original shorthand once in the same position (16 on About, 0 unresolved; header line reports both). 404 had 0 such lines — unaffected.
+
+**Owner Q1 = a:** About's pre-DS sub-floor type (14 / 13 / 12.8 / 12 / 11.2 …) kept as written → real on screen (smallest 11.2, was 10.08). Lift to 16 = later floor sweep.
+
+**Runs** (harness vs `about-before`, 11 widths; noise run 0 / 0 / 0.000%):
+| Run | Result |
+|---|---|
+| proof (`--include-type`) | doc height identical desk + iPad; only `.about-founder__connect` +3px (inherits `body` type from outside the block = D1-expected); phone +3px from that line down — maths proven |
+| real type, no switches | ~45 text elements re-wrap across 15 sections, all bands; doc +489 desk · +639 iPad · +684 phone |
+| real type + `--keep-width` on 26 text classes | barely helps (re-wrap rows 49 → 44): About's text width comes from parent cards / grids / rails, so option a would mean widening containers ×1/0.9 (layout change) |
+
+**Owner decision 2026-12-02: option 1** — accept the re-wraps on About (type real, page 6–9% taller), shipped with the keep-width list from the last run. Options not taken: widen containers (≈15 design sub-gates) · bake About type until its floor pass.
+**Heads-up for ZOOM-6+:** text-heavy pages (Explore, Finance, Scholarship, countries) will likely re-wrap the same way — show the harness numbers per page and ask before baking.
+
+**Checks:** FAQ tabs + accordion click OK at 1500 / 1100 / 700 / 390 · no horizontal overflow · root zoom 1 on lab · live `/about` unchanged (zoom 0.9, no `data-pgs-zoom-free`). Typecheck clean · Vitest 510 pass / 2 skipped (zoom-free list guard updated).
