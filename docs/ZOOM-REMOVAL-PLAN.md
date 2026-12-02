@@ -187,3 +187,10 @@ Live `/error_404` + unknown URLs unchanged (html zoom 0.9). Typecheck clean · V
 - Generator fix: inherited width tokens (e.g. `--pgs-premium-mob-opening-w` from `premium-panel-lock.css`) now follow keep-width — they were baked ×0.9 and broke "Structured" mid-word on phone.
 - Result: desk + wide iPad (900–1728) 0 re-wraps in every block (+356…+476 from real-size text); phone hero 0 re-wraps; remaining flags checked by eye = by design (YES label over card, tight "Masters, STEM" lines).
 - **Open → Phase 3 (iPad):** compact iPad 601–800 hero title/subtitle now run into the sidebar tab (subtitle was 14.4px on screen under zoom; floor 16 makes it wider). Live `/purplepremiumhome` untouched (Hostinger + zoom) until Phase 3 + owner QC.
+
+### ZOOM-12 — Non-medical lab-2 zoom-free (2026-12-02, owner GO "go ahead non-medical")
+
+- Lab `/preview/purplenonmedical-2` (already React chrome + owned split) added to `ZOOM_FREE_ROUTES`; live `/purplenonmedical` untouched.
+- Bake: `--keep-width` whole shell · `--keep-all '.premium-questions__meet, …'` (photo is positioned against the meet card; scaled it covered "Schedule Now") · `--keep-all-media '(min-width: 1367px) | .premium-nonmedical-explain, …'` (desk Explain is an absolute stage; baked, card 3 text ran out of its grey card) · `--bake-type .premium-nonmedical-aim__seats-label` (fixed-height black "WE OPEN LIMITED SLOTS" box; text at its original on-screen size, 34.6 desk / 36.3 iPad — Bebas ≥30).
+- QC tool: `zoom-qc.mjs --before-zoomed 1` compares the same URL zoomed vs zoom-free.
+- Result: desk 1728 + iPad 900–1366 0 new defects (remaining flags = same as OG: Questions title tight, guide badge over card). Phone 390 / 601 extra lines (D6). **Open:** 721–800 Why body gets extra lines (same as Premium Home pre-shrink) — shrink only with owner OK.

@@ -47,6 +47,8 @@ async function measure(url, width, side) {
   const page = await browser.newPage({ viewport: { width, height: 1000 } });
   await page.goto(url, { waitUntil: "networkidle", timeout: 180000 });
   // test hook: --after-css <file> injects extra CSS into the after page (prove a check catches a known-bad state)
+  // --before-zoomed: "before" = the same zoom-free page with the switch removed (html zoom 0.9 back, bake off)
+  if (side === "before" && args["before-zoomed"]) { await page.evaluate(() => document.documentElement.removeAttribute("data-pgs-zoom-free")); await page.waitForTimeout(300); }
   if (side === "after" && args["after-css"]) await page.addStyleTag({ content: (await import("node:fs")).readFileSync(args["after-css"], "utf8") });
   await page.evaluate(() => document.fonts?.ready);
   const data = await page.evaluate((blocks) => {
