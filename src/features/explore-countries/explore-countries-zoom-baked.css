@@ -3,7 +3,7 @@
    Applies ONLY on zoom-free routes (html[data-pgs-zoom-free]) to a block marked data-pgs-zoom-baked;
    zoomed routes (live pages) ignore every rule here. Lengths ×0.9; type kept real (D1); ≤1px borders kept (O3).
    --keep-width .explore-countries-preview-shell, .explore-countries-preview-shell * → 339 el / 448 rules · --bake-type .explore-countries-switcher__chips--desk .explore-countries-switcher__chip → 10 el / 2 rules
-   Rules: 448 · var() shorthands kept: 8 · unresolved: 0 · declarations: 3128 · scaled values: 703 · ancestor vars: 52
+   Rules: 448 · var() shorthands kept: 8 · unresolved: 0 · declarations: 3128 · scaled values: 570 · ancestor vars: 52
    Sources: /_next/static/css/app/preview/explorecountries/page.css · /preview/owned-split */
 
 html[data-pgs-zoom-free] .explore-countries-preview-shell[data-pgs-zoom-baked] {
@@ -308,14 +308,14 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 }
 
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-bento__card--shortlist) {
-  left: 31.68px;
+  left: 35.2px;
   top: 16.56px;
   width: 148.8px;
   height: 203.04px;
 }
 
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-bento__card--apps) {
-  left: 182.88px;
+  left: 203.2px;
   top: 17.28px;
   width: 230.4px;
   height: 101.52px;
@@ -324,7 +324,7 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-bento__card-icon) {
   position: absolute;
   top: 15.84px;
-  left: 7.92px;
+  left: 8.8px;
   width: 30.4px;
   height: 27.36px;
   object-fit: contain;
@@ -333,7 +333,7 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-bento__card--apps .explore-countries-bento__card-icon) {
   top: 12.96px;
-  left: 8.64px;
+  left: 9.6px;
   width: 32px;
   height: 28.8px;
 }
@@ -344,9 +344,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   align-items: center;
   justify-content: center;
   padding-top: 2.88px;
-  padding-right: 5.76px;
+  padding-right: 6.4px;
   padding-bottom: 2.88px;
-  padding-left: 5.76px;
+  padding-left: 6.4px;
   border-top-left-radius: 7.2px;
   border-top-right-radius: 7.2px;
   border-bottom-right-radius: 7.2px;
@@ -387,7 +387,7 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-bento__copy) {
   position: absolute;
-  left: 415.44px;
+  left: 461.6px;
   top: 19.44px;
   width: 253.6px;
   display: flex;
@@ -424,7 +424,7 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-bento__checks) {
   position: absolute;
-  left: 172.8px;
+  left: 192px;
   top: 118.8px;
   width: 357.8px;
   margin-top: 0px;
@@ -432,9 +432,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   margin-bottom: 0px;
   margin-left: 0px;
   padding-top: 15.12px;
-  padding-right: 15.12px;
+  padding-right: 16.8px;
   padding-bottom: 15.12px;
-  padding-left: 15.12px;
+  padding-left: 16.8px;
   list-style-position: initial;
   list-style-image: initial;
   list-style-type: none;
@@ -486,7 +486,7 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-bento__explore) {
   position: absolute;
-  left: 624.96px;
+  left: 694.4px;
   top: 92.88px;
   width: 163.2px;
   height: 306px;
@@ -502,7 +502,7 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-bento__explore-photo) {
   position: absolute;
-  left: 30.96px;
+  left: 34.4px;
   top: 116.64px;
   width: 135.277px;
   height: 190.08px;
@@ -518,7 +518,7 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-bento__explore-label) {
   position: absolute;
-  left: 667.44px;
+  left: 741.6px;
   top: 131.04px;
   margin-top: 0px;
   margin-right: 0px;
@@ -545,7 +545,7 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-bento__explore-arrow) {
   position: absolute;
-  left: 630px;
+  left: 700px;
   top: 206.64px;
   width: 57.6px;
   height: 51.84px;
@@ -563,9 +563,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   padding-bottom: 0px;
   padding-left: 0px;
   margin-top: -0.9px;
-  margin-right: -0.9px;
+  margin-right: -1px;
   margin-bottom: -0.9px;
-  margin-left: -0.9px;
+  margin-left: -1px;
   overflow-x: hidden;
   overflow-y: hidden;
   clip: rect(0px, 0px, 0px, 0px);
@@ -686,7 +686,7 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 @media (max-width: 600px) {
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-bento__card-icon) {
   top: 12.672px;
-  left: 6.336px;
+  left: 7.04px;
   width: 24.32px;
   height: 21.888px;
 }
@@ -695,7 +695,7 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 @media (max-width: 600px) {
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-bento__card--apps .explore-countries-bento__card-icon) {
   top: 12.672px;
-  left: 6.336px;
+  left: 7.04px;
   width: 32px;
   height: 28.8px;
 }
@@ -704,9 +704,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 @media (max-width: 600px) {
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-bento__chip) {
   padding-top: 2.304px;
-  padding-right: 4.608px;
+  padding-right: 5.12px;
   padding-bottom: 2.304px;
-  padding-left: 4.608px;
+  padding-left: 5.12px;
   border-top-left-radius: 5.76px;
   border-top-right-radius: 5.76px;
   border-bottom-right-radius: 5.76px;
@@ -845,7 +845,7 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 
 @media (max-width: 600px) {
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-bento__explore-photo) {
-  left: 27.9px;
+  left: 31px;
   top: 92.7px;
   width: 84.548px;
   height: 118.8px;
@@ -854,7 +854,7 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 
 @media (max-width: 600px) {
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-bento__explore-label) {
-  left: 8.1px;
+  left: 9px;
   top: 26.1px;
   font-size: 24px;
   line-height: 0.9;
@@ -863,7 +863,7 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 
 @media (max-width: 600px) {
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-bento__explore-arrow) {
-  left: 4.5px;
+  left: 5px;
   top: 89.1px;
   width: 36px;
   height: 32.4px;
@@ -969,7 +969,7 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 @media (min-width: 601px) and (max-width: 1366px) {
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-bento .explore-countries-bento__card-icon) {
   top: 17.73px;
-  left: 8.91px;
+  left: 9.9px;
   width: 34px;
   height: 30.6px;
 }
@@ -978,7 +978,7 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 @media (min-width: 601px) and (max-width: 1366px) {
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-bento .explore-countries-bento__card--apps .explore-countries-bento__card-icon) {
   top: 17.73px;
-  left: 8.91px;
+  left: 9.9px;
   width: 44.8px;
   height: 40.32px;
 }
@@ -987,9 +987,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 @media (min-width: 601px) and (max-width: 1366px) {
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-bento .explore-countries-bento__chip) {
   padding-top: 3.24px;
-  padding-right: 6.48px;
+  padding-right: 7.2px;
   padding-bottom: 3.24px;
-  padding-left: 6.48px;
+  padding-left: 7.2px;
   border-top-left-radius: 8.1px;
   border-top-right-radius: 8.1px;
   border-bottom-right-radius: 8.1px;
@@ -1107,7 +1107,7 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-bento:not(.explore-countries-bento--e3b) .explore-countries-bento__explore-cluster) {
   display: block;
   position: relative;
-  left: -7.92px;
+  left: -8.8px;
   top: auto;
   flex-grow: 0;
   flex-shrink: 0;
@@ -1134,7 +1134,7 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 
 @media (min-width: 601px) and (max-width: 1366px) {
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-bento:not(.explore-countries-bento--e3b) .explore-countries-bento__explore-photo) {
-  left: 39.06px;
+  left: 43.4px;
   top: 129.78px;
   width: 118.4px;
   height: 166.32px;
@@ -1143,7 +1143,7 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 
 @media (min-width: 601px) and (max-width: 1366px) {
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-bento:not(.explore-countries-bento--e3b) .explore-countries-bento__explore-label) {
-  left: 11.34px;
+  left: 12.6px;
   top: 36.54px;
   font-size: 33.6px;
   line-height: 0.9;
@@ -1152,7 +1152,7 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 
 @media (min-width: 601px) and (max-width: 1366px) {
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-bento:not(.explore-countries-bento--e3b) .explore-countries-bento__explore-arrow) {
-  left: 6.3px;
+  left: 7px;
   top: 124.74px;
   width: 50.4px;
   height: 45.36px;
@@ -1222,8 +1222,8 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   grid-row-start: 2;
   grid-row-end: 4;
   min-height: 203.04px;
-  padding-inline-start: 5.76px;
-  padding-inline-end: 5.76px;
+  padding-inline-start: 6.4px;
+  padding-inline-end: 6.4px;
 }
 }
 
@@ -1249,7 +1249,7 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   grid-row-end: auto;
   width: 0px;
   min-width: calc(100% + 127.4px);
-  margin-left: -10.08px;
+  margin-left: -11.2px;
   align-self: start;
 }
 }
@@ -1293,14 +1293,14 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 
 @media (min-width: 1367px) {
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-bento .explore-countries-bento__explore-label) {
-  left: 42.48px;
+  left: 47.2px;
   top: 38.16px;
 }
 }
 
 @media (min-width: 1367px) {
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-bento .explore-countries-bento__explore-arrow) {
-  left: 5.04px;
+  left: 5.6px;
   top: 113.76px;
 }
 }
@@ -1361,8 +1361,8 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   margin-right: auto;
   margin-bottom: 0px;
   margin-left: auto;
-  padding-inline-start: clamp(14.4px, 1.8vw, 21.6px);
-  padding-inline-end: clamp(14.4px, 1.8vw, 21.6px);
+  padding-inline-start: clamp(16px, 2vw, 24px);
+  padding-inline-end: clamp(16px, 2vw, 24px);
   min-width: 0px;
 }
 
@@ -1433,9 +1433,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   margin-bottom: 0px;
   margin-left: 0px;
   padding-top: 7.2px;
-  padding-right: 10.8px;
+  padding-right: 12px;
   padding-bottom: 7.2px;
-  padding-left: 10.8px;
+  padding-left: 12px;
   border-top-width: 0px;
   border-right-width: 0px;
   border-bottom-width: 0px;
@@ -1578,9 +1578,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   border-bottom-right-radius: 3.6px;
   border-bottom-left-radius: 3.6px;
   padding-top: 5.4px;
-  padding-right: 7.2px;
+  padding-right: 8px;
   padding-bottom: 5.4px;
-  padding-left: 7.2px;
+  padding-left: 8px;
   justify-content: flex-start;
   text-align: left;
 }
@@ -1696,9 +1696,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   border-bottom-right-radius: 5.04px;
   border-bottom-left-radius: 5.04px;
   padding-top: 7.56px;
-  padding-right: 10.08px;
+  padding-right: 11.2px;
   padding-bottom: 7.56px;
-  padding-left: 10.08px;
+  padding-left: 11.2px;
   font-size: var(--pgs-type-floor, 16px);
   font-weight: 600;
   line-height: 1.2;
@@ -1756,8 +1756,8 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   margin-right: auto;
   margin-bottom: 0px;
   margin-left: auto;
-  padding-inline-start: clamp(14.4px, 1.8vw, 21.6px);
-  padding-inline-end: clamp(14.4px, 1.8vw, 21.6px);
+  padding-inline-start: clamp(16px, 2vw, 24px);
+  padding-inline-end: clamp(16px, 2vw, 24px);
   min-width: 0px;
 }
 
@@ -1801,7 +1801,7 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-switcher__media) {
   position: absolute;
   top: 9.36px;
-  left: 7.92px;
+  left: 8.8px;
   width: 503.2px;
   max-width: calc(100% - 17.6px);
   height: 246.96px;
@@ -1823,8 +1823,8 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-switcher__body) {
   position: absolute;
-  left: 18.72px;
-  right: 18.72px;
+  left: 20.8px;
+  right: 20.8px;
   top: 277.92px;
   display: flex;
   flex-direction: row;
@@ -1887,9 +1887,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   justify-content: center;
   margin-top: 7.2px;
   padding-top: 7.2px;
-  padding-right: 7.2px;
+  padding-right: 8px;
   padding-bottom: 7.2px;
-  padding-left: 7.2px;
+  padding-left: 8px;
   border-top-left-radius: 5.76px;
   border-top-right-radius: 5.76px;
   border-bottom-right-radius: 5.76px;
@@ -1918,7 +1918,7 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-switcher__swipe) {
   position: absolute;
-  right: 60.48px;
+  right: 67.2px;
   bottom: 67.68px;
   width: 92.8px;
   height: 83.52px;
@@ -1955,9 +1955,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   margin-bottom: 0px;
   margin-left: 0px;
   padding-top: 15.84px;
-  padding-right: 8.64px;
+  padding-right: 9.6px;
   padding-bottom: 15.84px;
-  padding-left: 8.64px;
+  padding-left: 9.6px;
   border-top-width: 0px;
   border-right-width: 0px;
   border-bottom-width: 0px;
@@ -2072,8 +2072,8 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 @media (min-width: 601px) and (max-width: 1366px) {
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-switcher__media) {
   top: 9px;
-  left: 9px;
-  right: 9px;
+  left: 10px;
+  right: 10px;
   transform: none;
   width: auto;
   max-width: none;
@@ -2149,9 +2149,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   border-bottom-right-radius: 7.92px;
   border-bottom-left-radius: 7.92px;
   padding-top: 7.92px;
-  padding-right: 7.92px;
+  padding-right: 8.8px;
   padding-bottom: 7.92px;
-  padding-left: 7.92px;
+  padding-left: 8.8px;
   z-index: 4;
   font-size: var(--pgs-type-floor, 16px);
   line-height: 1.1;
@@ -2160,7 +2160,7 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 
 @media (min-width: 601px) and (max-width: 1366px) {
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-switcher__swipe) {
-  left: 307.62px;
+  left: 341.8px;
   right: auto;
   top: 367.47px;
   bottom: auto;
@@ -2198,9 +2198,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 @media (min-width: 601px) and (max-width: 1366px) {
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-switcher__chips--mob .explore-countries-switcher__chip) {
   padding-top: 9.72px;
-  padding-right: 5.31px;
+  padding-right: 5.9px;
   padding-bottom: 9.72px;
-  padding-left: 5.31px;
+  padding-left: 5.9px;
   font-size: 59.1px;
   line-height: 0.9;
   min-height: 0px;
@@ -2256,8 +2256,8 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 @media (max-width: 600px) {
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-switcher__media) {
   top: 9px;
-  left: 9px;
-  right: 9px;
+  left: 10px;
+  right: 10px;
   transform: none;
   width: auto;
   max-width: none;
@@ -2333,16 +2333,16 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   border-bottom-right-radius: 7.2px;
   border-bottom-left-radius: 7.2px;
   padding-top: 7.2px;
-  padding-right: 7.2px;
+  padding-right: 8px;
   padding-bottom: 7.2px;
-  padding-left: 7.2px;
+  padding-left: 8px;
   z-index: 4;
 }
 }
 
 @media (max-width: 600px) {
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-switcher__swipe) {
-  left: 81.9px;
+  left: 91px;
   right: auto;
   top: 408.6px;
   bottom: auto;
@@ -2378,9 +2378,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 @media (max-width: 600px) {
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.explore-countries-switcher__chips--mob .explore-countries-switcher__chip) {
   padding-top: 7.92px;
-  padding-right: 4.32px;
+  padding-right: 4.8px;
   padding-bottom: 7.92px;
-  padding-left: 4.32px;
+  padding-left: 4.8px;
   font-size: 34px;
   line-height: 1;
   min-height: 46.44px;
@@ -2414,9 +2414,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   line-height: 32.4px;
   min-height: 0px;
   padding-top: 7.92px;
-  padding-right: 4.32px;
+  padding-right: 4.8px;
   padding-bottom: 7.92px;
-  padding-left: 4.32px;
+  padding-left: 4.8px;
 }
 }
 
@@ -2426,9 +2426,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   max-width: 100%;
   min-width: 0px;
   padding-top: 43.2px;
-  padding-right: 21.6px;
+  padding-right: 24px;
   padding-bottom: 57.6px;
-  padding-left: 21.6px;
+  padding-left: 24px;
   background-image: initial;
   background-position-x: initial;
   background-position-y: initial;
@@ -2461,9 +2461,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   margin-bottom: 0px;
   margin-left: auto;
   padding-top: 47.52px;
-  padding-right: 57.6px;
+  padding-right: 64px;
   padding-bottom: 47.52px;
-  padding-left: 57.6px;
+  padding-left: 64px;
   border-top-left-radius: 11.52px;
   border-top-right-radius: 11.52px;
   border-bottom-right-radius: 11.52px;
@@ -2607,9 +2607,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   width: 60px;
   height: 41.04px;
   padding-top: 7.92px;
-  padding-right: 14.4px;
+  padding-right: 16px;
   padding-bottom: 7.92px;
-  padding-left: 14.4px;
+  padding-left: 16px;
   border-top-left-radius: 15.3px;
   border-top-right-radius: 15.3px;
   border-bottom-right-radius: 15.3px;
@@ -2710,9 +2710,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   margin-bottom: 0px;
   margin-left: auto;
   padding-top: 27px;
-  padding-right: 14.4px;
+  padding-right: 16px;
   padding-bottom: 21.6px;
-  padding-left: 14.4px;
+  padding-left: 16px;
   row-gap: 25.2px;
   column-gap: 28px;
   border-top-left-radius: 10.8px;
@@ -2825,9 +2825,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   width: auto;
   height: auto;
   padding-top: 4.752px;
-  padding-right: 8.64px;
+  padding-right: 9.6px;
   padding-bottom: 4.752px;
-  padding-left: 8.64px;
+  padding-left: 9.6px;
   border-top-left-radius: 7.344px;
   border-top-right-radius: 7.344px;
   border-bottom-right-radius: 7.344px;
@@ -2917,9 +2917,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   margin-bottom: 0px;
   margin-left: auto;
   padding-top: 37.8px;
-  padding-right: 7.2px;
+  padding-right: 8px;
   padding-bottom: 31.5px;
-  padding-left: 7.2px;
+  padding-left: 8px;
   row-gap: 48.6px;
   column-gap: 54px;
   border-top-left-radius: 10.8px;
@@ -3039,9 +3039,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   max-width: 50.4px;
   height: 34.47px;
   padding-top: 6.66px;
-  padding-right: 5.4px;
+  padding-right: 6px;
   padding-bottom: 6.66px;
-  padding-left: 5.4px;
+  padding-left: 6px;
   border-top-left-radius: 10.08px;
   border-top-right-radius: 10.08px;
   border-bottom-right-radius: 10.08px;
@@ -3191,9 +3191,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   min-height: 54px;
   margin-top: 7.2px;
   padding-top: 10.8px;
-  padding-right: 14.4px;
+  padding-right: 16px;
   padding-bottom: 10.8px;
-  padding-left: 14.4px;
+  padding-left: 16px;
   border-top-width: 0px;
   border-right-width: 0px;
   border-bottom-width: 0px;
@@ -3277,9 +3277,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   min-height: 43.2px;
   margin-top: 0px;
   padding-top: 10.8px;
-  padding-right: 14.4px;
+  padding-right: 16px;
   padding-bottom: 10.8px;
-  padding-left: 14.4px;
+  padding-left: 16px;
   border-top-left-radius: 5.4px;
   border-top-right-radius: 5.4px;
   border-bottom-right-radius: 5.4px;
@@ -3298,7 +3298,7 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   padding-top: 0px;
   padding-right: 0px;
   padding-bottom: 0px;
-  padding-left: max(21.6px, -528.3px + 45vw);
+  padding-left: max(24px, -587px + 50vw);
   overflow-x: hidden;
   overflow-y: hidden;
   color: rgb(0, 0, 0);
@@ -3462,9 +3462,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   column-gap: 16px;
   min-height: 221.4px;
   padding-top: 5.4px;
-  padding-right: 5.4px;
+  padding-right: 6px;
   padding-bottom: 5.4px;
-  padding-left: 5.4px;
+  padding-left: 6px;
   border-top-left-radius: 14.4px;
   border-top-right-radius: 14.4px;
   border-bottom-right-radius: 14.4px;
@@ -3528,9 +3528,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   column-gap: 12px;
   min-width: 0px;
   padding-top: 15.3px;
-  padding-right: 3.6px;
+  padding-right: 4px;
   padding-bottom: 15.3px;
-  padding-left: 3.6px;
+  padding-left: 4px;
 }
 
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.pgs-picks__cta) {
@@ -3538,9 +3538,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   align-items: center;
   justify-content: center;
   padding-top: 3.6px;
-  padding-right: 9px;
+  padding-right: 10px;
   padding-bottom: 3.6px;
-  padding-left: 9px;
+  padding-left: 10px;
   border-top-left-radius: 3.6px;
   border-top-right-radius: 3.6px;
   border-bottom-right-radius: 3.6px;
@@ -3674,9 +3674,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   row-gap: 9px;
   column-gap: 10px;
   padding-top: 4.5px;
-  padding-right: 4.5px;
+  padding-right: 5px;
   padding-bottom: 4.5px;
-  padding-left: 4.5px;
+  padding-left: 5px;
   border-top-left-radius: 10.8px;
   border-top-right-radius: 10.8px;
   border-bottom-right-radius: 10.8px;
@@ -3701,18 +3701,18 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   row-gap: 7.2px;
   column-gap: 8px;
   padding-top: 9px;
-  padding-right: 1.8px;
+  padding-right: 2px;
   padding-bottom: 9px;
-  padding-left: 1.8px;
+  padding-left: 2px;
 }
 }
 
 @media (min-width: 601px) and (max-width: 1366px) {
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.pgs-picks__cta) {
   padding-top: 2.7px;
-  padding-right: 7.2px;
+  padding-right: 8px;
   padding-bottom: 2.7px;
-  padding-left: 7.2px;
+  padding-left: 8px;
   border-top-left-radius: 2.7px;
   border-top-right-radius: 2.7px;
   border-bottom-right-radius: 2.7px;
@@ -3820,9 +3820,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   row-gap: 10.8px;
   column-gap: 12px;
   padding-top: 4.5px;
-  padding-right: 4.5px;
+  padding-right: 5px;
   padding-bottom: 4.5px;
-  padding-left: 4.5px;
+  padding-left: 5px;
   border-top-left-radius: 10.8px;
   border-top-right-radius: 10.8px;
   border-bottom-right-radius: 10.8px;
@@ -3847,18 +3847,18 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   row-gap: 8.1px;
   column-gap: 9px;
   padding-top: 11.7px;
-  padding-right: 2.7px;
+  padding-right: 3px;
   padding-bottom: 11.7px;
-  padding-left: 2.7px;
+  padding-left: 3px;
 }
 }
 
 @media (max-width: 600px) {
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(.pgs-picks__cta) {
   padding-top: 2.7px;
-  padding-right: 7.2px;
+  padding-right: 8px;
   padding-bottom: 2.7px;
-  padding-left: 7.2px;
+  padding-left: 8px;
   border-top-left-radius: 2.7px;
   border-top-right-radius: 2.7px;
   border-bottom-right-radius: 2.7px;
@@ -3957,9 +3957,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   left: 15.06%;
   width: 46.75%;
   padding-top: 14.4px;
-  padding-right: 17.1px;
+  padding-right: 19px;
   padding-bottom: 14.4px;
-  padding-left: 17.1px;
+  padding-left: 19px;
   border-top-width: 0px;
   border-right-width: 0px;
   border-bottom-width: 0px;
@@ -4104,9 +4104,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   width: 100%;
   height: auto;
   padding-top: 26.1px;
-  padding-right: 14.4px;
+  padding-right: 16px;
   padding-bottom: 64.8px;
-  padding-left: 14.4px;
+  padding-left: 16px;
   overflow-x: visible;
   overflow-y: visible;
 }
@@ -4139,9 +4139,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   min-width: 118px;
   margin-top: 10.8px;
   padding-top: 7.2px;
-  padding-right: 10.8px;
+  padding-right: 12px;
   padding-bottom: 7.2px;
-  padding-left: 10.8px;
+  padding-left: 12px;
   border-top-left-radius: 2.7px;
   border-top-right-radius: 2.7px;
   border-bottom-right-radius: 2.7px;
@@ -4174,7 +4174,7 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   width: 133px;
   height: 197.1px;
   margin-top: -54px;
-  margin-right: 14.4px;
+  margin-right: 16px;
   margin-bottom: 0px;
   margin-left: 0px;
 }
@@ -4254,9 +4254,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   margin-bottom: 0px;
   margin-left: 0px;
   padding-top: 17.1px;
-  padding-right: 23.4px;
+  padding-right: 26px;
   padding-bottom: 17.1px;
-  padding-left: 23.4px;
+  padding-left: 26px;
   border-top-left-radius: 11.7px;
   border-top-right-radius: 11.7px;
   border-bottom-right-radius: 11.7px;
@@ -4283,7 +4283,7 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   margin-right: 0px;
   margin-bottom: 0px;
   margin-left: 0px;
-  padding-left: 6.3px;
+  padding-left: 7px;
   font-size: 16px;
   font-weight: 400;
   line-height: 1.2;
@@ -4319,9 +4319,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   margin-bottom: 0px;
   margin-left: 0px;
   padding-top: 2.7px;
-  padding-right: 2.7px;
+  padding-right: 3px;
   padding-bottom: 2.7px;
-  padding-left: 2.7px;
+  padding-left: 3px;
   background-image: initial;
   background-position-x: initial;
   background-position-y: initial;
@@ -4439,9 +4439,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   column-gap: 8px;
   width: min(351px, 100%);
   padding-top: 17.1px;
-  padding-right: 14.4px;
+  padding-right: 16px;
   padding-bottom: 17.1px;
-  padding-left: 14.4px;
+  padding-left: 16px;
   border-top-left-radius: 11.7px;
   border-top-right-radius: 11.7px;
   border-bottom-right-radius: 11.7px;
@@ -4496,9 +4496,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   column-gap: 13px;
   width: min(351px, 100%);
   padding-top: 0px;
-  padding-right: 10.8px;
+  padding-right: 12px;
   padding-bottom: 0px;
-  padding-left: 10.8px;
+  padding-left: 12px;
 }
 }
 
@@ -4667,9 +4667,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   column-gap: 11px;
   width: min(491px, 100%);
   padding-top: 24.3px;
-  padding-right: 19.8px;
+  padding-right: 22px;
   padding-bottom: 24.3px;
-  padding-left: 19.8px;
+  padding-left: 22px;
   border-top-left-radius: 11.7px;
   border-top-right-radius: 11.7px;
   border-bottom-right-radius: 11.7px;
@@ -4724,9 +4724,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   column-gap: 18px;
   width: min(491px, 100%);
   padding-top: 0px;
-  padding-right: 15.3px;
+  padding-right: 17px;
   padding-bottom: 0px;
-  padding-left: 15.3px;
+  padding-left: 17px;
 }
 }
 
@@ -4820,9 +4820,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   width: 100%;
   height: auto;
   padding-top: 36.54px;
-  padding-right: 20.16px;
+  padding-right: 22.4px;
   padding-bottom: 90.72px;
-  padding-left: 20.16px;
+  padding-left: 22.4px;
   overflow-x: visible;
   overflow-y: visible;
 }
@@ -4855,9 +4855,9 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   min-width: 165.2px;
   margin-top: 15.12px;
   padding-top: 10.08px;
-  padding-right: 15.12px;
+  padding-right: 16.8px;
   padding-bottom: 10.08px;
-  padding-left: 15.12px;
+  padding-left: 16.8px;
   border-top-left-radius: 3.78px;
   border-top-right-radius: 3.78px;
   border-bottom-right-radius: 3.78px;
@@ -4892,7 +4892,7 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
   width: 186.2px;
   height: 275.94px;
   margin-top: -75.6px;
-  margin-right: 20.16px;
+  margin-right: 22.4px;
   margin-bottom: 0px;
   margin-left: 0px;
 }
@@ -5038,7 +5038,7 @@ html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-bake
 }
 
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(ul) {
-  padding-left: 1.8rem;
+  padding-left: 2rem;
 }
 
 html[data-pgs-zoom-free] :is(.explore-countries-preview-shell[data-pgs-zoom-baked], .explore-countries-preview-shell[data-pgs-zoom-baked] *):is(strong) {

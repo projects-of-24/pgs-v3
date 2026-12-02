@@ -16,7 +16,8 @@
 // O3 (owner): border / outline widths of ≤1px stay as they are.
 //
 // Per-element switches (owner 2026-11-11, ZOOM-4 option a + 404 numeral):
-//   --keep-width "<selector>"  text columns: width / max-width / min-width / flex-basis / grid columns / column-gap NOT baked, so a
+//   --keep-width "<selector>"  the whole horizontal axis NOT baked (widths, grid columns, column gaps, left/right padding,
+//                              margin and offsets; shorthands keep their left/right parts), so a
 //                              column grows ×1/0.9 together with its real-size type and lines wrap as today.
 //   --bake-type "<selector>"   decorative display type (e.g. the big 404): font-size etc. baked ×0.9 so it
 //                              keeps today's on-screen size. Only for Bebas ≥30 display, never body copy.
@@ -69,16 +70,46 @@ const result = await page.evaluate(
     const BREAKPOINT_VAR = /(^--pgs-bp-|breakpoint|-bp-|band)/i;
     // ZOOM-6a: grid column tracks + column gaps are widths too (a hug grid must keep its Figma columns)
     const WIDTH_PROPS = /^(width|min-width|max-width|inline-size|min-inline-size|max-inline-size|flex-basis|grid-template-columns|grid-auto-columns|column-gap)$/;
-    const scaleValue = (prop, value, mode = {}) => {
-      if (prop.startsWith("--") && BREAKPOINT_VAR.test(prop)) return value; // media queries never zoom
-      if (mode.keepWidth && WIDTH_PROPS.test(prop)) return value;
-      if (!includeType && !mode.bakeType && (TYPE_PROPS.test(prop) || (prop.startsWith("--") && TYPE_VAR.test(prop)))) return value;
-      return value.replace(LENGTH, (match, num, unit) => {
+    // ZOOM-7: keep-width = keep the whole HORIZONTAL axis (owner rule: match the original line breaks).
+    // Left/right padding, margin and offsets stay original; top/bottom spacing is still baked x0.9.
+    const HORIZONTAL_PROPS = /^(padding|margin)-(left|right|inline|inline-start|inline-end)$|^(left|right|inset-inline|inset-inline-start|inset-inline-end)$/;
+    const BOX_SHORTHAND = /^(padding|margin|inset)$/;
+    const splitTop = (v) => {
+      const out = []; let depth = 0; let cur = "";
+      for (const ch of v.trim()) {
+        if (ch === "(") depth++;
+        if (ch === ")") depth--;
+        if (/\s/.test(ch) && depth === 0) { if (cur) out.push(cur); cur = ""; } else cur += ch;
+      }
+      if (cur) out.push(cur);
+      return out;
+    };
+    const scaleLengths = (prop, value) =>
+      value.replace(LENGTH, (match, num, unit) => {
         const n = parseFloat(num);
         if (n === 0) return match;
         if (BORDER_WIDTH.test(prop) && unit === "px" && Math.abs(n) <= 1) return match;
         return `${round(n * FACTOR)}${unit}`;
       });
+    const scaleValue = (prop, value, mode = {}) => {
+      if (prop.startsWith("--") && BREAKPOINT_VAR.test(prop)) return value; // media queries never zoom
+      if (mode.keepWidth && WIDTH_PROPS.test(prop)) return value;
+      if (mode.keepWidth && HORIZONTAL_PROPS.test(prop)) return value;
+      if (!includeType && !mode.bakeType && (TYPE_PROPS.test(prop) || (prop.startsWith("--") && TYPE_VAR.test(prop)))) return value;
+      if (mode.keepWidth && !/!important|var\(/.test(value)) {
+        const t = splitTop(value);
+        // box shorthand: top right bottom left — bake only top/bottom
+        if (BOX_SHORTHAND.test(prop) && t.length >= 1 && t.length <= 4) {
+          const [a, b = a, c = a, d = b] = t;
+          return [scaleLengths(prop, a), b, scaleLengths(prop, c), d].join(" ");
+        }
+        // gap: row column — bake only the row gap
+        if (prop === "gap" && t.length >= 1 && t.length <= 2) {
+          const [row, col = row] = t;
+          return `${scaleLengths(prop, row)} ${col}`;
+        }
+      }
+      return scaleLengths(prop, value);
     };
 
     const matchesInside = (selector) => {
