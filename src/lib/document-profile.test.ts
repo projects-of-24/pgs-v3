@@ -19,13 +19,15 @@ describe("documentProfile (ZOOM-1)", () => {
   });
 
   it("carries the full owned-split route list (moved from layout.tsx unchanged)", () => {
-    expect(OWNED_SPLIT_ROUTES.size).toBe(37);
+    expect(OWNED_SPLIT_ROUTES.size).toBe(38); // + /preview/purplepremiumhome (HR-premiumhome-2)
     for (const route of ["/preview/countries", "/preview/cvreadyprogram"]) {
       expect(documentProfileKey(route)).toBe("owned|noscripts");
     }
     // ZOOM-6 LIVE + ZOOM-LIVE-A: owned split, but zoom-free
     for (const route of ["/explorecountries", "/purpleusmle", "/error_404"]) expect(documentProfileKey(route)).toBe("owned-nozoom|noscripts");
     expect(documentProfileKey("/cvreadyprogram")).toBe("hostinger|scripts");
+    expect(documentProfileKey("/purplepremiumhome")).toBe("hostinger|scripts"); // live waits for Phase 3 + owner QC
+    expect(documentProfileKey("/preview/purplepremiumhome")).toBe("owned-nozoom|noscripts");
   });
 
   it("unknown-URL 404 is owned CSS without legacy scripts, zoom-free like live /error_404 (ZOOM-LIVE-A)", () => {
@@ -61,7 +63,7 @@ describe("needsFullDocumentLoad", () => {
 
 describe("ZOOM-2 zoom-free switch", () => {
   it("ZOOM-3…9 labs + live Explore + ZOOM-LIVE-A live pages + ZOOM-10 all countries are zoom-free", () => {
-    expect([...ZOOM_FREE_ROUTES]).toEqual(["/preview/header", "/preview/error-404", "/preview/about", "/preview/explorecountries", "/explorecountries", "/preview/finance", "/preview/scholarship", "/preview/purpleusmle-2", "/preview/purpleplab-2", "/preview/purpleamc-2", "/about", "/finance", "/scholarship", "/error_404", "/purpleusmle", "/purpleplab", "/purpleamc", "/preview/countries-2", "/countriesusa", "/countriesuk", "/countriesaus", "/countriescanada", "/countrieseurope", "/countriesfrance", "/countriesgermany", "/countriesmauritius", "/countriesnz", "/countriesothers"]);
+    expect([...ZOOM_FREE_ROUTES]).toEqual(["/preview/header", "/preview/error-404", "/preview/about", "/preview/explorecountries", "/explorecountries", "/preview/finance", "/preview/scholarship", "/preview/purpleusmle-2", "/preview/purpleplab-2", "/preview/purpleamc-2", "/about", "/finance", "/scholarship", "/error_404", "/purpleusmle", "/purpleplab", "/purpleamc", "/preview/countries-2", "/countriesusa", "/countriesuk", "/countriesaus", "/countriescanada", "/countrieseurope", "/countriesfrance", "/countriesgermany", "/countriesmauritius", "/countriesnz", "/countriesothers", "/preview/purplepremiumhome"]);
     expect(documentProfile("/finance")).toMatchObject({ isZoomFree: true, key: "owned-nozoom|noscripts" });
     expect(documentProfile("/countriesusa")).toMatchObject({ isZoomFree: true, key: "owned-nozoom|noscripts" });
     expect(documentProfile("/countriesuk")).toMatchObject({ isZoomFree: true, key: "owned-nozoom|noscripts" });

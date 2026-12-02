@@ -269,6 +269,9 @@ const result = await page.evaluate(
         .map((part) => (part.includes("&") ? part.replaceAll("&", `:is(${parentSel})`) : `:is(${parentSel}) ${part}`))
         .join(", ");
     };
+    // ZOOM-11: inherited width tokens (e.g. --pgs-premium-mob-opening-w on :root) follow keep-width like local ones
+    let rootKeepWidth = false;
+    try { rootKeepWidth = Boolean(keepWidthSel) && root.matches(keepWidthSel); } catch { rootKeepWidth = false; }
     const walk = (rules, wrappers, sheetName, parentSel = "") => {
       for (const rawRule of rules) {
         const isNestedDecls = typeof CSSNestedDeclarations !== "undefined" && rawRule instanceof CSSNestedDeclarations;
@@ -341,7 +344,7 @@ const result = await page.evaluate(
             // --a: calc(-1 * var(--b)) on :root must be re-declared on the block to pick up a baked --b.
             const hasLength = LENGTH.test(value); LENGTH.lastIndex = 0;
             if (!hasLength && !value.includes("var(")) continue;
-            ancestorVars.set(JSON.stringify([wrappers, prop]), { wrappers, prop, value: scaleValue(prop, value), raw: value });
+            ancestorVars.set(JSON.stringify([wrappers, prop]), { wrappers, prop, value: scaleValue(prop, value, { keepWidth: rootKeepWidth }), raw: value });
           }
         }
         if (nested) { stats.nestedParents = (stats.nestedParents ?? 0) + 1; walk(nested, wrappers, sheetName, fullSel); }

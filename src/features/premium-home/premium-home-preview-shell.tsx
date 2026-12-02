@@ -17,6 +17,8 @@ import { PremiumHomeUniv } from "./premium-home-univ";
 import { PremiumHomeVideo } from "./premium-home-video";
 import { PremiumHomeWhy } from "./premium-home-why";
 import "./premium-home-preview-shell.css";
+/* ZOOM-11 (2026-12-02): generated ×0.9 bake — only active on zoom-free routes (docs/ZOOM-REMOVAL-PLAN.md) */
+import "./premium-home-zoom-baked.css";
 
 type PremiumHomePreviewShellProps = {
   /** Live route — same body as preview; marks `data-cutover=LIVE`. Not used yet. */
@@ -42,6 +44,7 @@ export function PremiumHomePreviewShell({
       data-shell-gate="p0"
       data-block-gate="h12"
       data-cutover={live ? "LIVE" : "preview"}
+      data-pgs-zoom-baked=""
     >
       <div className="premium-home-preview-shell__body">
         <div className="premium-home-preview-shell__univ-gap" aria-hidden="true" />

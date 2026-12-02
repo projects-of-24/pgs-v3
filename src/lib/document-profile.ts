@@ -66,6 +66,8 @@ export const OWNED_SPLIT_ROUTES: ReadonlySet<string> = new Set([
   /* Student feed iPad A/B labs — React chrome + owned split */
   "/preview/student-feed-ipad-figma",
   "/preview/student-feed-ipad-paper",
+  /* Premium Home H-R lab (2026-12-02 HR-premiumhome-2) — React chrome + owned split */
+  "/preview/purplepremiumhome",
   /* Explore Countries H-R pass 2 + LIVE chrome cutover (2026-10-10) */
   "/preview/explorecountries",
   "/explorecountries",
@@ -134,7 +136,9 @@ export const ZOOM_FREE_ROUTES: ReadonlySet<string> = new Set<string>([
   "/countriesgermany",
   "/countriesmauritius",
   "/countriesnz",
-  "/countriesothers"
+  "/countriesothers",
+  /* ZOOM-11 (2026-12-02, owner GO): Premium Home lab */
+  "/preview/purplepremiumhome"
 ]);
 
 export type DocumentProfile = {
