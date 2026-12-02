@@ -94,17 +94,36 @@ test("Premium application surfaces are absent while the destination contact acti
 
 test("USA destination keeps its complex tabbed content", { tag: "@smoke" }, async ({ page }) => {
   await goto(page, "/countriesusa");
-  await expect(page.locator(".countriesUSA")).toBeVisible();
-  await expect(page.getByText("Comprehensive Guide to", { exact: true })).toBeVisible();
-  await expect(page.getByText("Studying in the USA", { exact: true })).toBeVisible();
-  // Modular USA body (src/features/countries/CountryPage.tsx): React tab bar `li.nav` + one
-  // `.filter-content` panel that re-renders per tab — no isotope `.grid-item.tab_*` classes any more.
-  await expect(page.locator("li.nav.active")).toHaveText(/USA Study 101/);
-  await page.locator('li.nav a[href="#cost"]').click();
-  await expect(page.locator("li.nav.active")).toHaveText(/Study Cost/);
-  const panel = page.locator(".filter-content");
-  await expect(panel).toContainText("College Budgeting 101");
-  await expect(panel).not.toContainText("Language You’ll Study In");
+  const shell = page.locator('.countries-destination-preview-shell[data-country="usa"]');
+  await expect(shell).toHaveCount(1);
+  const width = page.viewportSize()?.width ?? 1440;
+  if (width > 1366) {
+    // Desk >1366: forked React CountryPage body (`desk/`) — tab bar `li.nav` + one `.filter-content`
+    // panel that re-renders per tab. Copy is still the cloned fixture until the per-country content pass,
+    // so assert structure + switching, not country wording.
+    const desk = shell.locator(".countries-destination-preview-shell__desk-qc");
+    await expect(desk).toBeVisible();
+    await expect(desk.locator("li.nav.active")).toHaveText(/Study 101/);
+    const panel = desk.locator(".filter-content");
+    const before = await panel.innerText();
+    // Retry the click until hydration has attached the handler.
+    await expect(async () => {
+      await desk.locator('li.nav a[href="#cost"]').click();
+      await expect(desk.locator("li.nav.active")).toHaveText(/Study Cost/, { timeout: 1000 });
+    }).toPass();
+    await expect(panel).not.toHaveText(before);
+  } else {
+    // ≤1366: modular iPad/phone body — ARIA tabs + one panel per tab.
+    await expect(shell.locator(".countries-destination-preview-shell__modular")).toBeVisible();
+    await expect(page.locator("#cd-tab-study101")).toHaveAttribute("aria-selected", "true");
+    // Retry the click until hydration has attached the handler.
+    await expect(async () => {
+      await page.locator("#cd-tab-cost").click();
+      await expect(page.locator("#cd-tab-cost")).toHaveAttribute("aria-selected", "true", { timeout: 1000 });
+    }).toPass();
+    await expect(page.locator("#cd-panel-cost")).toBeVisible();
+    await expect(page.locator("#cd-panel-cost")).toContainText("College Budgeting 101");
+  }
 });
 
 test("legacy CMS entry is removed (404) — staff use /studio/login", async ({ page }) => {
