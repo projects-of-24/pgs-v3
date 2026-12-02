@@ -16,7 +16,7 @@
 // O3 (owner): border / outline widths of ≤1px stay as they are.
 //
 // Per-element switches (owner 2026-11-11, ZOOM-4 option a + 404 numeral):
-//   --keep-width "<selector>"  text columns: width / max-width / min-width / flex-basis NOT baked, so a
+//   --keep-width "<selector>"  text columns: width / max-width / min-width / flex-basis / grid columns / column-gap NOT baked, so a
 //                              column grows ×1/0.9 together with its real-size type and lines wrap as today.
 //   --bake-type "<selector>"   decorative display type (e.g. the big 404): font-size etc. baked ×0.9 so it
 //                              keeps today's on-screen size. Only for Bebas ≥30 display, never body copy.
@@ -67,7 +67,8 @@ const result = await page.evaluate(
 
     const round = (n) => Math.round(n * 10000) / 10000;
     const BREAKPOINT_VAR = /(^--pgs-bp-|breakpoint|-bp-|band)/i;
-    const WIDTH_PROPS = /^(width|min-width|max-width|inline-size|min-inline-size|max-inline-size|flex-basis)$/;
+    // ZOOM-6a: grid column tracks + column gaps are widths too (a hug grid must keep its Figma columns)
+    const WIDTH_PROPS = /^(width|min-width|max-width|inline-size|min-inline-size|max-inline-size|flex-basis|grid-template-columns|grid-auto-columns|column-gap)$/;
     const scaleValue = (prop, value, mode = {}) => {
       if (prop.startsWith("--") && BREAKPOINT_VAR.test(prop)) return value; // media queries never zoom
       if (mode.keepWidth && WIDTH_PROPS.test(prop)) return value;
