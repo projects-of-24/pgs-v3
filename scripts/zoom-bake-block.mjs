@@ -61,6 +61,9 @@ const result = await page.evaluate(
     const SCOPE_PREFIX = `html[data-pgs-zoom-free] :is(${scope}, ${scope} *)`;
     const TYPE_PROPS = /^(font-size|line-height|letter-spacing|word-spacing|font)$/;
     const TYPE_VAR = /(type|font|leading|letter|line-height|text-size)/i;
+    const TYPE_VARS_USED = new Set(); // filled by the usage pre-pass below (ZOOM-8)
+    const WIDTH_VARS_USED = new Set(); // vars feeding widths / grid columns / left-right spacing (ZOOM-8)
+    const BOX_VARS = new Set(); // vars used only as a whole padding/margin value (ZOOM-8)
     const BORDER_WIDTH = /^(border(-(top|right|bottom|left|block|inline)(-(start|end))?)?-width|outline-width|column-rule-width)$/;
     const LENGTH = /(-?(?:\d+\.?\d*|\.\d+))(px|rem|vw|vh|dvh|svh|lvh|vmin|vmax)\b/g;
     const PSEUDO_ELEMENT = /(::?(?:before|after|first-line|first-letter|placeholder|selection|marker|backdrop|file-selector-button|-webkit-[\w-]+|-moz-[\w-]+)(?:\([^)]*\))?)(.*)$/i;
@@ -95,7 +98,13 @@ const result = await page.evaluate(
       if (prop.startsWith("--") && BREAKPOINT_VAR.test(prop)) return value; // media queries never zoom
       if (mode.keepWidth && WIDTH_PROPS.test(prop)) return value;
       if (mode.keepWidth && HORIZONTAL_PROPS.test(prop)) return value;
-      if (!includeType && !mode.bakeType && (TYPE_PROPS.test(prop) || (prop.startsWith("--") && TYPE_VAR.test(prop)))) return value;
+      if (mode.keepWidth && prop.startsWith("--") && WIDTH_VARS_USED.has(prop)) return value;
+      // ZOOM-8: a var used ONLY as a whole padding/margin value (padding: var(--x)) is split like the shorthand
+      if (mode.keepWidth && prop.startsWith("--") && BOX_VARS.has(prop) && !/!important|var\(/.test(value)) {
+        const t = splitTop(value);
+        if (t.length >= 1 && t.length <= 4) { const [a, b = a, c = a, d = b] = t; return [scaleLengths("padding", a), b, scaleLengths("padding", c), d].join(" "); }
+      }
+      if (!includeType && !mode.bakeType && (TYPE_PROPS.test(prop) || (prop.startsWith("--") && (TYPE_VAR.test(prop) || TYPE_VARS_USED.has(prop))))) return value;
       if (mode.keepWidth && !/!important|var\(/.test(value)) {
         const t = splitTop(value);
         // box shorthand: top right bottom left — bake only top/bottom
@@ -270,6 +279,53 @@ const result = await page.evaluate(
       }
     };
 
+    // ZOOM-8: a custom property is type when it FEEDS type — used (directly or through other vars) in
+    // font-size / line-height / letter-spacing / word-spacing / font — whatever its name
+    // (Scholarship: --sch-intro-body, --sch-faq-q-lh). D1: those stay real like named type vars.
+    {
+      const VAR_REF = /var\(\s*(--[\w-]+)/g;
+      const defs = new Map(); // --x -> Set of vars its values reference
+      const typeSeeds = new Set();
+      const widthSeeds = new Set();
+      const boxSeeds = new Set();
+      const otherUse = new Set();
+      const scan = (rules) => {
+        for (const rule of rules) {
+          if (rule instanceof CSSImportRule) { let r = null; try { r = rule.styleSheet?.cssRules ?? null; } catch { r = null; } if (r) scan(r); continue; }
+          if (rule.cssRules && !(rule instanceof CSSStyleRule)) { scan(rule.cssRules); continue; }
+          if (!(rule instanceof CSSStyleRule)) continue;
+          // var() shorthands list as empty longhands — read padding / margin / inset themselves too
+          const boxShort = ["padding", "margin", "inset"].map((sh) => [sh, rule.style.getPropertyValue(sh)]).filter(([, v]) => v.includes("var("));
+          for (const [sh, v] of boxShort) {
+            const refs = [...v.matchAll(VAR_REF)].map((m) => m[1]);
+            if (/^var\(\s*--[\w-]+\s*\)$/.test(v.trim())) boxSeeds.add(refs[0]); else refs.forEach((r) => otherUse.add(r));
+          }
+          for (let i = 0; i < rule.style.length; i++) {
+            const prop = rule.style[i];
+            const value = rule.style.getPropertyValue(prop);
+            const refs = [...value.matchAll(VAR_REF)].map((m) => m[1]);
+            if (!refs.length) continue;
+            if (prop.startsWith("--")) { if (!defs.has(prop)) defs.set(prop, new Set()); refs.forEach((r) => defs.get(prop).add(r)); }
+            else if (TYPE_PROPS.test(prop)) refs.forEach((r) => typeSeeds.add(r));
+            else if (WIDTH_PROPS.test(prop) || HORIZONTAL_PROPS.test(prop)) refs.forEach((r) => widthSeeds.add(r));
+            else if (BOX_SHORTHAND.test(prop) && /^var\(\s*--[\w-]+\s*\)$/.test(value.trim())) boxSeeds.add(refs[0]);
+            else refs.forEach((r) => otherUse.add(r));
+          }
+        }
+      };
+      for (const sheet of document.styleSheets) { let r; try { r = sheet.cssRules; } catch { continue; } scan(r); }
+      const queue = [...typeSeeds];
+      while (queue.length) { const v = queue.pop(); if (TYPE_VARS_USED.has(v)) continue; TYPE_VARS_USED.add(v); (defs.get(v) ?? []).forEach((r) => queue.push(r)); }
+      const wq = [...widthSeeds];
+      while (wq.length) { const v = wq.pop(); if (WIDTH_VARS_USED.has(v)) continue; WIDTH_VARS_USED.add(v); (defs.get(v) ?? []).forEach((r) => wq.push(r)); }
+      for (const v of boxSeeds) if (!otherUse.has(v) && !WIDTH_VARS_USED.has(v) && !TYPE_VARS_USED.has(v)) BOX_VARS.add(v);
+      stats.boxVars = BOX_VARS.size;
+      stats.widthVars = WIDTH_VARS_USED.size;
+      stats.widthVarsAlsoVertical = [...WIDTH_VARS_USED].filter((v) => otherUse.has(v)).length;
+      stats.typeVarsByUse = [...TYPE_VARS_USED].filter((v) => !TYPE_VAR.test(v)).length;
+      stats.typeVarsAlsoLayout = [...TYPE_VARS_USED].filter((v) => otherUse.has(v));
+    }
+
     for (const sheet of document.styleSheets) {
       const name = sheet.href ? new URL(sheet.href).pathname : (sheet.ownerNode?.getAttribute?.("data-vite-dev-id") ?? "(inline)");
       if (name.includes(OUT_MARKER)) continue;
@@ -302,7 +358,7 @@ const header = `/* GENERATED by scripts/zoom-bake-block.mjs — do not hand-edit
    Applies ONLY on zoom-free routes (html[data-pgs-zoom-free]) to a block marked data-pgs-zoom-baked;
    zoomed routes (live pages) ignore every rule here. Lengths ×${FACTOR}; ${includeType ? "type ALSO baked (proof run)" : "type kept real (D1)"}; ≤1px borders kept (O3).
    --keep-width ${keepWidthSel || "(none)"} → ${result.stats.keepWidthEls} el / ${result.stats.keepWidthRules} rules · --bake-type ${bakeTypeSel || "(none)"} → ${result.stats.bakeTypeEls} el / ${result.stats.bakeTypeRules} rules
-   Rules: ${result.stats.rules} · var() shorthands kept: ${result.stats.shorthands ?? 0} · unresolved: ${result.stats.unresolved ?? 0}${result.stats.unresolvedProps ? " (" + [...new Set(result.stats.unresolvedProps)].join(", ") + ")" : ""} · declarations: ${result.stats.decls} · scaled values: ${result.stats.scaled} · ancestor vars: ${result.stats.varsFromAncestors}
+   Rules: ${result.stats.rules} · var() shorthands kept: ${result.stats.shorthands ?? 0} · unresolved: ${result.stats.unresolved ?? 0}${result.stats.unresolvedProps ? " (" + [...new Set(result.stats.unresolvedProps)].join(", ") + ")" : ""} · declarations: ${result.stats.decls} · scaled values: ${result.stats.scaled} · ancestor vars: ${result.stats.varsFromAncestors} · width vars (kept under keep-width): ${result.stats.widthVars ?? 0} (${result.stats.widthVarsAlsoVertical ?? 0} also used elsewhere) · padding/margin vars split: ${result.stats.boxVars ?? 0} · type vars by use: ${result.stats.typeVarsByUse ?? 0}${result.stats.typeVarsAlsoLayout?.length ? " (also used for layout, kept real: " + result.stats.typeVarsAlsoLayout.join(", ") + ")" : ""}
    Sources: ${result.stats.sheets.join(" · ")} */
 `;
 await writeFile(out, header + "\n" + result.css + "\n");

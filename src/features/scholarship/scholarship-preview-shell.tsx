@@ -11,6 +11,8 @@ import { ScholarshipPlan } from "./scholarship-plan";
 import { ScholarshipScenarios } from "./scholarship-scenarios";
 import { ScholarshipSteps } from "./scholarship-steps";
 import "./scholarship-preview-shell.css";
+/* ZOOM-8 (2026-12-02): generated ×0.9 bake — only active on zoom-free routes (docs/ZOOM-REMOVAL-PLAN.md) */
+import "./scholarship-zoom-baked.css";
 
 type ScholarshipPreviewShellProps = {
   /** Live route — same body as preview; marks `data-cutover=LIVE`. */
@@ -30,6 +32,7 @@ export function ScholarshipPreviewShell({
       data-shell-gate="p0"
       data-block-gate="sm"
       data-cutover={live ? "LIVE" : "preview"}
+      data-pgs-zoom-baked=""
     >
       <div className="scholarship-preview-shell__body">
         <div
