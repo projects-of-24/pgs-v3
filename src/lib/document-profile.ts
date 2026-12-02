@@ -99,7 +99,11 @@ export const ZOOM_FREE_ROUTES: ReadonlySet<string> = new Set<string>([
   /* ZOOM-4 pilot (2026-11-11): 404 body baked ×0.9 (approach A), type real (D1) */
   "/preview/error-404",
   /* ZOOM-5 (2026-12-02): About body baked ×0.9 (approach A), type real (D1), sub-floor type kept as written (Q1 a) */
-  "/preview/about"
+  "/preview/about",
+  /* ZOOM-6 (2026-12-02): Explore countries body baked ×0.9 (approach A) */
+  "/preview/explorecountries",
+  /* ZOOM-6 LIVE (2026-12-02, owner "make this page live"): first live zoom-free route — same baked body as the lab */
+  "/explorecountries"
 ]);
 
 export type DocumentProfile = {

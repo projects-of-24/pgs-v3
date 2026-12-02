@@ -20,9 +20,11 @@ describe("documentProfile (ZOOM-1)", () => {
 
   it("carries the full owned-split route list (moved from layout.tsx unchanged)", () => {
     expect(OWNED_SPLIT_ROUTES.size).toBe(37);
-    for (const route of ["/countriesusa", "/countriesothers", "/purpleusmle", "/explorecountries", "/error_404", "/preview/cvreadyprogram"]) {
+    for (const route of ["/countriesusa", "/countriesothers", "/purpleusmle", "/error_404", "/preview/cvreadyprogram"]) {
       expect(documentProfileKey(route)).toBe("owned|noscripts");
     }
+    // ZOOM-6 LIVE: owned split, but zoom-free
+    expect(documentProfileKey("/explorecountries")).toBe("owned-nozoom|noscripts");
     expect(documentProfileKey("/cvreadyprogram")).toBe("hostinger|scripts");
   });
 
@@ -57,8 +59,9 @@ describe("needsFullDocumentLoad", () => {
 });
 
 describe("ZOOM-2 zoom-free switch", () => {
-  it("only the ZOOM-3/4/5 labs are zoom-free; live routes are untouched", () => {
-    expect([...ZOOM_FREE_ROUTES]).toEqual(["/preview/header", "/preview/error-404", "/preview/about"]);
+  it("ZOOM-3…6 labs + live Explore are zoom-free; other live routes are untouched", () => {
+    expect([...ZOOM_FREE_ROUTES]).toEqual(["/preview/header", "/preview/error-404", "/preview/about", "/preview/explorecountries", "/explorecountries"]);
+    expect(documentProfile("/explorecountries")).toMatchObject({ isZoomFree: true, key: "owned-nozoom|noscripts" });
     expect(documentProfile("/preview/header")).toMatchObject({ isZoomFree: true, key: "owned-nozoom|noscripts" });
     expect(documentProfile("/preview/about")).toMatchObject({ isZoomFree: true, key: "owned-nozoom|noscripts" });
     expect(documentProfile("/about")).toMatchObject({ isZoomFree: false, key: "owned|noscripts" });

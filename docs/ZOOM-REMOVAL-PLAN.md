@@ -127,6 +127,10 @@ type real, ≤1px borders kept, breakpoint vars kept, ancestor `:root` tokens re
 - **Option a — text columns keep their pre-bake width** (`--keep-width`). Type grew ×1/0.9, so the column grows ×1/0.9 too → lines wrap exactly as today.
   Without it (first run) desk "That didn't load!" wrapped to 2 lines and phone "[Back to #PGS home]" split.
 - **Decorative display numerals keep today's on-screen size** (`--bake-type`): 404 = 432 desk / 172.8 phone (Bebas, still ≥30).
+- **Shared `support-hub` always bakes with `--keep-width ".support-hub, .support-hub__blurb"`** (owner 2026-12-02, Explore ZOOM-6). Baked 792 + real type pushed the email link into the blurb. Keep-width = its Figma widths (desk 880 · iPad 523.6 · phone 374), capped, not stretched. Carry to every page that mounts it (USMLE/PLAB/AMC, Premium Home, CV Ready, countries…).
+- **ZOOM-6 LIVE (2026-12-02):** `/explorecountries` added to `ZOOM_FREE_ROUTES` — first live zoom-free route (owner: "make this page live so we can do test pages"). Harness: live = lab at 11 widths (section y/h + doc height identical, no H-overflow). Chrome QC: `#toggleBtn` opens at 1500/1100/390, hamburger drawer opens at 1100/390; click Explore → `/about` = full load, zoom 0.9 again.
+- **Explore desk fixes in this gate (source CSS, all bands checked):** switcher desk chips 70.4/55.8 (written ÷0.9 + `--bake-type`); country title 74; desk country never word-breaks; **BENTO-HUG** desk grid with formula columns `minmax(Figma, max-content)` · copy `1fr` · ticks don't widen their column · shortlist chip inset 6.4.
+- **Explore ZOOM-6 bake flags so far:** `--bake-type ".explore-countries-switcher__chips--desk .explore-countries-switcher__chip"` (desk chips 70.4 / 55.8 on screen in both modes) + the support-hub keep-width above.
 
 **Proof runs** (harness vs `baseline-zoom09`, 11 widths):
 | Run | Result |

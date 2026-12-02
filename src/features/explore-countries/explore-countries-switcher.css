@@ -118,7 +118,9 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  font-size: 76.8px;
+  /* Desk country title — owner nudge 2026-12-02 (option B): 74 real on zoom-free lab (was 76.8).
+   * Zoomed live paints 66.6 until Explore goes zoom-free. iPad/phone override below. */
+  font-size: 74px;
   line-height: 64.8px;
   text-transform: lowercase;
 }
@@ -192,12 +194,18 @@
   background: transparent;
   color: #000;
   font-family: "Bebas Neue", Impact, Haettenschweiler, sans-serif;
-  font-size: 86.4px;
   font-weight: 400;
-  line-height: 64.8px;
   text-transform: none;
   cursor: pointer;
   text-align: center;
+}
+
+/* Desk chips — owner DevTools nudge 2026-12-02: 70.4 / 55.8 on screen (was 86.4 / 64.8).
+ * Written ÷0.9 so zoomed live paints 70.4 / 55.8; zoom-free bake uses --bake-type on
+ * `.explore-countries-switcher__chips--desk` (×0.9 back to 70.4 / 55.8). iPad/phone chips set their own size. */
+.explore-countries-switcher__chips--desk .explore-countries-switcher__chip {
+  font-size: calc(70.4px / 0.9);
+  line-height: 62px;
 }
 
 .explore-countries-switcher__chip.is-selected {
@@ -212,6 +220,14 @@
 @media (min-width: 1367px) {
   .explore-countries-switcher {
     padding: 0 0 48px;
+  }
+
+  /* Owner 2026-12-02: at 74px "mauritius" (242) > title column (231) and inherited
+   * word-break split it "MAURITIU / S". Never split a country word; it runs into the
+   * empty space under the CTA instead. */
+  .explore-countries-switcher__country {
+    word-break: normal;
+    overflow-wrap: normal;
   }
 }
 
