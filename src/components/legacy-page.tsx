@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ViewportWidthOverlay } from "@/features/countries/viewport-width-overlay";
+import { openJoinTeamPopup } from "@/features/join-team/join-team-popup";
 import { signOutAndNavigate } from "@/lib/logout-navigation";
 
 type Props = {
@@ -835,12 +836,11 @@ export function LegacyPage({ html, page, studentState="anonymous", children }: P
         return;
       }
 
-      if (target.closest(".btn-join")) {
-        const modal = root.querySelector<HTMLElement>("#joinPremiumModal");
-        if (modal) {
-          event.preventDefault();
-          setOpen(modal, true);
-        }
+      // Footer "Join The Team!" → owned Join the Team popup (2026-12-02).
+      // Investor Access (#joinPremiumModal) is parked: markup kept, no trigger.
+      if (target.closest(".btn-join, [data-join-team-open]")) {
+        event.preventDefault();
+        openJoinTeamPopup();
         return;
       }
 

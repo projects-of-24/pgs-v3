@@ -1,7 +1,8 @@
 /**
  * Shared public footer (.footer-bg + copyright strip).
  *
- * Edit `public-footer.html`.
+ * Edit `public-footer.html`. The result is cached per server process (restart dev to see HTML edits).
+ * "Join The Team!" carries `data-join-team-open`; LegacyPage opens the owned Join the Team popup.
  * Hostinger source: `application/views/footer.php` (visual chrome only — not modals/scripts).
  */
 import { readFileSync } from "node:fs";

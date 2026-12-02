@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   /** 404 for unknown addresses: own page with owned CSS (src/app/global-not-found.tsx). */
   experimental: { globalNotFound: true },
   /** Dev only: lets http://127.0.0.1:7100 load page scripts (Playwright baseURL + manual QC). */
-  allowedDevOrigins: ["127.0.0.1"],
+  allowedDevOrigins: ["127.0.0.1", "*.localhost"],
   async rewrites() {
     return [
       { source: "/ops", destination: "/admin" },
@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
       { source: "/ops/team", destination: "/admin/staff" },
       { source: "/ops/team/:path*", destination: "/admin/staff/:path*" },
       { source: "/ops/notifications", destination: "/admin/notifications" },
+      { source: "/ops/leads", destination: "/admin/leads" },
       { source: "/ops/activity", destination: "/admin/audit" },
       { source: "/ops/admin-panel", destination: "/admin/stubs/admin-panel" },
       { source: "/ops/admin/permissions", destination: "/admin/stubs/permissions" },

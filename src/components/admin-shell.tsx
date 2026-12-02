@@ -15,6 +15,7 @@ import {
   FolderKanban,
   GraduationCap,
   Home,
+  Inbox,
   Lock,
   MessagesSquare,
   School,
@@ -107,6 +108,16 @@ const liveItems: LiveNavItem[] = [
   },
   {
     kind: "live",
+    href: "/ops/leads",
+    label: "Leads",
+    permission: "leads.read",
+    icon: Inbox,
+    superAdminOnly: true,
+    group: "admin",
+    adminTone: "users"
+  },
+  {
+    kind: "live",
     href: "/studio/profile",
     label: "Edit Profile",
     permission: "overview.read",
@@ -173,6 +184,7 @@ const sectionTitles: Record<string, string> = {
   "/ops/team": "Team",
   "/ops/team/invite": "Invite staff",
   "/ops/admin/users": "User Management",
+  "/ops/leads": "Leads",
   "/ops/notifications": "Notifications",
   "/ops/activity": "Activity",
   "/ops/admin-panel": "Admin Panel",
@@ -329,7 +341,8 @@ export function AdminShell({
           showActive && "ops-nav-link--active",
           item.adminTone === "panel" && "ops-nav-link--admin-panel",
           item.adminTone === "users" && "ops-nav-link--admin-users",
-          showActive && item.adminTone === "panel" && "ops-nav-link--admin-panel-active"
+          // Admin-group links are always tinted, so the current one goes solid to stand out.
+          showActive && (item.adminTone === "panel" || item.adminTone === "users") && "ops-nav-link--admin-panel-active"
         )}
       >
         <Icon aria-hidden="true" className="ops-nav-icon" />

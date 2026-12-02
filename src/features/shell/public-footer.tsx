@@ -7,7 +7,10 @@
  * OWN-F CSS (`pgs-owned-footer.css`) = UNLINKED workshop (OWN-UNLINK). Do not import here.
  * "use client": the Join / mentor buttons carry click handlers (legacy modal hooks).
  * Mounted on /preview/header 2026-09-27 (F-R); live pages swap in at H-R.
+ * "Join The Team!" opens the owned Join the Team popup (2026-12-02). The legacy
+ * Investor Access popup (joinPremiumModal) is parked: markup kept, no trigger.
  */
+import { openJoinTeamPopup } from "@/features/join-team/join-team-popup";
 
 declare global {
   interface Window {
@@ -41,11 +44,8 @@ export function PublicFooter(_props: PublicFooterProps = {}) {
                 <button
                   type="button"
                   className="btn btn-join"
-                  onClick={() => {
-                    if (typeof window !== "undefined" && window.joinPremiumOpen) {
-                      return window.joinPremiumOpen();
-                    }
-                  }}
+                  data-join-team-open=""
+                  onClick={openJoinTeamPopup}
                 >
                   Join The
                   <br className="pgs-join-br" />

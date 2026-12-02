@@ -175,6 +175,14 @@ Living map: [`COUNTRIES-DESTINATION-MODULAR.md`](./COUNTRIES-DESTINATION-MODULAR
 
 ---
 
+## Owner-named exceptions
+
+| Block | Exception | Owner decision |
+|---|---|---|
+| Join the Team popup (`src/features/join-team/`) — footer "Join The Team!" | Text sizes follow Figma (referral popup `20081:11249`): labels/dropdown 13px, hints 12px, "REFERRAL ACCESS" Bebas 20px (16px phone), CTA 16px on iPad/phone. Desktop (>1366) box scaled ×1.25 (1000px card; labels 16px, "REFERRAL ACCESS" 25px) — owner "for desktop increase box size". Below the 16px Roboto / 30px Bebas floors on purpose. | 2026-12-02 — "based on Figma design do text size". Do not raise to the floor in a later pass. |
+
+---
+
 ## Related
 
 | Doc / skill | Job |

@@ -56,6 +56,7 @@ function canonicalOperationsPath(pathname: string): string | null {
     return pathname.replace(/^\/admin\/staff/, "/ops/team");
   }
   if (pathname === "/admin/notifications") return "/ops/notifications";
+  if (pathname === "/admin/leads") return "/ops/leads";
   if (pathname === "/admin/audit") return "/ops/activity";
   if (pathname === "/admin/users" || pathname.startsWith("/admin/users/")) {
     return pathname.replace(/^\/admin\/users/, "/ops/admin/users");

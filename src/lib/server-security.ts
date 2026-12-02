@@ -4,7 +4,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export type RateLimitScope =
   | "auth.login" | "auth.register" | "auth.recovery" | "auth.password"
-  | "public.enquiry" | "public.lead" | "public.study-journey" | "public.deadline-subscription"
+  | "public.enquiry" | "public.lead" | "public.study-journey" | "public.deadline-subscription" | "public.join-team"
   | "public.search" | "upload.avatar" | "upload.document" | "upload.media"
   | "ai.ops" | "ai.student";
 
