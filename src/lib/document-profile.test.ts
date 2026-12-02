@@ -60,7 +60,7 @@ describe("needsFullDocumentLoad", () => {
 
 describe("ZOOM-2 zoom-free switch", () => {
   it("ZOOM-3…6 labs + live Explore are zoom-free; other live routes are untouched", () => {
-    expect([...ZOOM_FREE_ROUTES]).toEqual(["/preview/header", "/preview/error-404", "/preview/about", "/preview/explorecountries", "/explorecountries", "/preview/finance", "/preview/scholarship"]);
+    expect([...ZOOM_FREE_ROUTES]).toEqual(["/preview/header", "/preview/error-404", "/preview/about", "/preview/explorecountries", "/explorecountries", "/preview/finance", "/preview/scholarship", "/preview/purpleusmle-2", "/preview/purpleplab-2", "/preview/purpleamc-2"]);
     expect(documentProfile("/finance")).toMatchObject({ isZoomFree: false, key: "owned|noscripts" });
     expect(documentProfile("/explorecountries")).toMatchObject({ isZoomFree: true, key: "owned-nozoom|noscripts" });
     expect(documentProfile("/preview/header")).toMatchObject({ isZoomFree: true, key: "owned-nozoom|noscripts" });

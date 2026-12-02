@@ -27,6 +27,8 @@ import { OutroCta } from "../shared/outro-cta/outro-cta";
 import { SupportHub } from "../shared/support-hub/support-hub";
 import { PgsPicks, type PgsPicksCard } from "../shared/pgs-picks/pgs-picks";
 import "./premium-usmle-2-shell.css";
+/* ZOOM-9 (2026-12-02): generated ×0.9 bake — only active on zoom-free routes (docs/ZOOM-REMOVAL-PLAN.md) */
+import "./premium-usmle-2-zoom-baked.css";
 
 type PremiumUsmle2ShellProps = {
   /** Live route — same body as lab-2; marks `data-cutover=LIVE`. */
@@ -47,6 +49,7 @@ export function PremiumUsmle2Shell({ live = false, picks = [] }: PremiumUsmle2Sh
       data-shell-gate="g30"
       data-block-gate="u32"
       data-cutover={live ? "LIVE" : "preview"}
+      data-pgs-zoom-baked=""
     >
       <div className="premium-usmle-2-shell__body">
         <div className="premium-usmle-2-shell__univ-gap" aria-hidden="true" />

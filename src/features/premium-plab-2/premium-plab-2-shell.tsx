@@ -25,6 +25,8 @@ import { OutroCta } from "../shared/outro-cta/outro-cta";
 import { SupportHub } from "../shared/support-hub/support-hub";
 import { PgsPicks, type PgsPicksCard } from "../shared/pgs-picks/pgs-picks";
 import "./premium-plab-2-shell.css";
+/* ZOOM-9 (2026-12-02): generated ×0.9 bake — only active on zoom-free routes (docs/ZOOM-REMOVAL-PLAN.md) */
+import "./premium-plab-2-zoom-baked.css";
 
 type PremiumPlab2ShellProps = {
   /** Live route — same body as lab-2; marks `data-cutover=LIVE`. */
@@ -36,6 +38,7 @@ export function PremiumPlab2Shell({ live = false, picks = [] }: PremiumPlab2Shel
   return (
     <div
       className="premium-plab-2-shell"
+      data-pgs-zoom-baked=""
       data-pgs-module="premium-plab-2"
       data-premium-family="medical"
       data-premium-track="plab"
