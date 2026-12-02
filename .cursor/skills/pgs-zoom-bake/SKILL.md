@@ -35,8 +35,11 @@ node scripts/zoom-qc.mjs --job ZOOM-7-finance \
 
 - Output: `.zoom-qc/<job>/` (gitignored). **Never** `test-results/` — Playwright wipes it.
 - Report per width: page height, each block's top/height/width (bleed = an untouched block moved
-  or resized), NEW text overlaps (keyed by text pair; fixed/sticky bars and `-sr` labels skipped),
-  re-wraps (line count changed).
+  or resized), NEW text overlaps (keyed by text pair; fixed/sticky bars, `-sr` labels and text clipped
+  away by its container, e.g. closed accordions, skipped), re-wraps (line count OR the first word of
+  any line changed — "breaks moved").
+- After the script, a Sonnet QC agent reviews the before/after PNG pairs and reports differences; it
+  caught "same count, different breaks" that the first script missed.
 - "Before" for a shipped gate = an older commit: `git worktree add --detach <scratch>/before <sha>`,
   symlink `node_modules` + `.env.local`, `next dev -p 7200 --webpack`.
 - An overlap the scan reports is a lead, not a verdict: check the picture (box overlap of 3px
@@ -50,7 +53,9 @@ node scripts/zoom-qc.mjs --job ZOOM-7-finance \
 | Owner wants a text size kept exactly | `--bake-type "<the text element itself>"` — matching is per element; a container selector bakes nothing |
 | One element shared by all bands | bake-type would change every band → owner picks one fixed value (Explore country title 74) |
 | Support hub | always `--keep-width ".support-hub, .support-hub__blurb"` (Figma desk 880 · iPad 523.6 · phone 374) |
-| Text blocks that re-wrap after the bake | `--keep-width` on their inner wrapper (Finance hero/funding/talk/FAQ) — then QC again |
+| **Default (owner rule: match the original)** | `--keep-width "<block>, <block> *"` on the whole block: the horizontal axis stays original (widths, grid columns, column gaps, left/right padding/margin/offsets), vertical spacing baked, type real → same line breaks as the zoom 0.9 page wherever boxes are narrower than the screen |
+| Full-screen-width blocks (601–720, phone) | cannot match: zoom 0.9 gave ~11% more CSS room than the screen has; 16px text needs more lines there. Report it, owner decides |
+| Hand rules that are zoom-free only (`html[data-pgs-zoom-free] …`) | the bake does not copy them and its copies are stronger (0,4,1): scope under the baked shell + doubled class (0,5,1) |
 | Stat numerals | `white-space: nowrap` (₹50L+ split on Finance) |
 
 ## 4. Hug like Figma (absolute stages that overlap at real type)

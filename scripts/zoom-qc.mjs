@@ -57,12 +57,28 @@ async function measure(url, width, side) {
       const m = {};
       let i = 0;
       for (const el of root.querySelectorAll("h1,h2,h3,h4,h5,p,li,span,a,button,dt,dd,strong,summary")) {
-        if (!el.getClientRects().length || [...el.children].some((c) => /^(P|LI|H\d|DIV|UL)$/.test(c.tagName))) continue;
+        // count only text boxes: skip an element that holds block / flex / inline-block children (a button or
+        // icon sitting a few px lower in a flex row is not an extra line of text)
+        if (!el.getClientRects().length || [...el.children].some((c) => /^(P|LI|H\d|DIV|UL)$/.test(c.tagName) || getComputedStyle(c).display !== "inline")) continue;
         const t = el.textContent.replace(/\s+/g, " ").trim();
         if (!t) continue;
-        const rg = document.createRange();
-        rg.selectNodeContents(el);
-        m[`${t.slice(0, 48)}#${i++}`] = new Set([...rg.getClientRects()].filter((r) => r.width > 1).map((r) => Math.round(r.top))).size;
+        // line-break signature: the first word of every line (same count but different breaks = a re-wrap too)
+        const starts = [];
+        let lastTop = null;
+        const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let n; (n = tw.nextNode()); ) {
+          const re = /\S+/g;
+          for (let mm; (mm = re.exec(n.textContent)); ) {
+            const wr = document.createRange();
+            wr.setStart(n, mm.index);
+            wr.setEnd(n, mm.index + mm[0].length);
+            const rc = wr.getClientRects()[0];
+            if (!rc || rc.width < 1) continue;
+            if (lastTop === null || rc.top - lastTop > rc.height / 2) starts.push(mm[0]);
+            lastTop = lastTop === null || rc.top - lastTop > rc.height / 2 ? rc.top : lastTop;
+          }
+        }
+        m[`${t.slice(0, 48)}#${i++}`] = `${starts.length}|${starts.join(" ")}`;
       }
       return m;
     };
@@ -80,10 +96,21 @@ async function measure(url, width, side) {
         let fixed = false;
         for (let a = el; a && a !== root; a = a.parentElement) if (/fixed|sticky/.test(getComputedStyle(a).position)) { fixed = true; break; }
         if (fixed) continue;
+        // clip each line box by every overflow-clipping ancestor (closed accordions, scrollers): text clipped
+        // away to nothing is not visible, so it cannot overlap anything
+        const clips = [];
+        for (let a = el; a && a !== document.documentElement; a = a.parentElement) {
+          const cs2 = getComputedStyle(a);
+          if (cs2.overflowX !== "visible" || cs2.overflowY !== "visible") clips.push(a.getBoundingClientRect());
+        }
         const rg = document.createRange();
         rg.selectNodeContents(n);
-        for (const rc of rg.getClientRects())
+        for (const raw of rg.getClientRects()) {
+          let x = raw.left, y = raw.top, r = raw.right, bt = raw.bottom;
+          for (const c of clips) { x = Math.max(x, c.left); y = Math.max(y, c.top); r = Math.min(r, c.right); bt = Math.min(bt, c.bottom); }
+          const rc = { left: x, top: y, right: r, bottom: bt, width: r - x, height: bt - y };
           if (rc.width > 1 && rc.height > 1) boxes.push({ el, t: n.textContent.trim().slice(0, 30), x: rc.left, y: rc.top + scrollY, r: rc.right, b: rc.bottom + scrollY });
+        }
       }
       const hits = new Set();
       for (let i = 0; i < boxes.length; i++)
@@ -134,7 +161,11 @@ for (const w of widths) {
     }
     const rewraps = Object.keys(a.lines)
       .filter((k) => b.lines[k] !== undefined && b.lines[k] !== a.lines[k])
-      .map((k) => `${k.replace(/#\d+$/, "")} (${b.lines[k]}→${a.lines[k]} lines)`)
+      .map((k) => {
+        const [bn] = String(b.lines[k]).split("|");
+        const [an] = String(a.lines[k]).split("|");
+        return `${k.replace(/#\d+$/, "")} (${bn}→${an} lines${bn === an ? ", breaks moved" : ""})`;
+      })
       .filter((v, i, all) => all.indexOf(v) === i);
     row.blocks[name] = { before: { top: b.top, height: b.height, width: b.width }, after: { top: a.top, height: a.height, width: a.width }, rewraps };
     md.push(`- ${name}: h ${b.height} → ${a.height} · w ${b.width} → ${a.width} · top ${b.top} → ${a.top} · re-wraps ${rewraps.length}${rewraps.length ? `\n  - ${rewraps.slice(0, 10).join("\n  - ")}` : ""}`);
