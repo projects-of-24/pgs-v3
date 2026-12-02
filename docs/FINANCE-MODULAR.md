@@ -68,7 +68,7 @@ Chrome = LOCKED. Do not rebuild.
 | **Check Your Eligibility** | Hostinger opened `#applicantPremiumModal` (loan-check form). **Do not wire in backend gates.** Ship in dedicated **popup pass**. Button stays visual-only until then. |
 | Talk CTA deep wire | Still visual `button` (was `href="#"`). Optional later — not a modal in Figma. |
 | Logo click URLs | Owner: image swap only (W1). |
-| iPad band | 601–1366 deferred. |
+| iPad band | 601–1366 — owner QC passed 2026-12-02 (ZOOM-7/8 labs; live zoom-free via ZOOM-LIVE-A). |
 | CMS copy slots | `cms_pages` finance string slots exist; modular body still uses fixtures for text. |
 
 ---

@@ -1,6 +1,6 @@
 /**
  * Error 404 body — desk `18153:10870` · mob `1285:7640`.
- * Gates: desk (>1366) · mob (≤600). iPad 601–1366 deferred.
+ * Gates: desk (>1366) · mob (≤600) · iPad 601–1366 = desk composition scaled (404-IPAD-DESK).
  */
 import Link from "next/link";
 import { error404Content } from "./content";

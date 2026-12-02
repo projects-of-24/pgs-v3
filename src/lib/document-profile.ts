@@ -113,7 +113,15 @@ export const ZOOM_FREE_ROUTES: ReadonlySet<string> = new Set<string>([
   /* ZOOM-9b (2026-12-02): PLAB lab-2 body baked ×0.9 (approach A) — live /purpleplab stays zoomed until owner QC */
   "/preview/purpleplab-2",
   /* ZOOM-9c (2026-12-02): AMC lab-2 body baked ×0.9 (approach A) — live /purpleamc stays zoomed until owner QC */
-  "/preview/purpleamc-2"
+  "/preview/purpleamc-2",
+  /* ZOOM-LIVE-A (2026-12-02, owner GO): live pages switch to their QC-passed zoom-free labs (same body components) */
+  "/about",
+  "/finance",
+  "/scholarship",
+  "/error_404",
+  "/purpleusmle",
+  "/purpleplab",
+  "/purpleamc"
 ]);
 
 export type DocumentProfile = {
@@ -134,7 +142,8 @@ export type DocumentProfile = {
 export type DocumentProfileKey = `${"owned" | "owned-nozoom" | "hostinger"}|${"scripts" | "noscripts"}`;
 
 /** Key for the unknown-URL 404 (src/app/global-not-found.tsx builds its own owned-only <html>). */
-export const GLOBAL_NOT_FOUND_PROFILE_KEY: DocumentProfileKey = "owned|noscripts";
+/** ZOOM-LIVE-A: unknown URLs render the same zoom-free 404 as live /error_404. */
+export const GLOBAL_NOT_FOUND_PROFILE_KEY: DocumentProfileKey = "owned-nozoom|noscripts";
 
 export function documentProfile(pathname: string, zoomFreeRoutes: ReadonlySet<string> = ZOOM_FREE_ROUTES): DocumentProfile {
   const isPreviewLab = pathname.startsWith("/preview");

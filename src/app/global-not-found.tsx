@@ -22,7 +22,7 @@ export const dynamic = "force-dynamic";
 export default async function GlobalNotFound(): Promise<ReactNode> {
   const page = await composeError404Page({ live: true, page: "error-404", reactChrome: true });
   return (
-    <html lang="en" className="no-js" data-pgs-doc={GLOBAL_NOT_FOUND_PROFILE_KEY}>
+    <html lang="en" className="no-js" data-pgs-doc={GLOBAL_NOT_FOUND_PROFILE_KEY} data-pgs-zoom-free="">
       <head>
         <link rel="icon" href="/favicon.png" />
         <link rel="stylesheet" href="/preview/owned-split" />

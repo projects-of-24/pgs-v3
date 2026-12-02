@@ -73,7 +73,7 @@ Hero photo: `public/assets/img/scholarship/hero-premium.jpg`
 | Item | Note |
 |---|---|
 | **Book Your Free Scholarship Call** / apply CTAs | Legacy `SCHOapplicantPremiumModal*`. **Do not wire now.** Buttons visual-only until popup pass. |
-| iPad band | 601–1366 deferred. |
+| iPad band | 601–1366 — owner QC passed 2026-12-02 (ZOOM-7/8 labs; live zoom-free via ZOOM-LIVE-A). |
 | Type floor | Final-draft only. Minimum text now at 13/14 lifts to 16 on phone, iPad, desktop. 20px+ left alone unless visual QC. Do not sweep during fast QC. |
 | CMS copy slots | Later content wire if needed. |
 

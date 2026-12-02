@@ -162,3 +162,10 @@ Live `/error_404` + unknown URLs unchanged (html zoom 0.9). Typecheck clean · V
 **Heads-up for ZOOM-6+:** text-heavy pages (Explore, Finance, Scholarship, countries) will likely re-wrap the same way — show the harness numbers per page and ask before baking.
 
 **Checks:** FAQ tabs + accordion click OK at 1500 / 1100 / 700 / 390 · no horizontal overflow · root zoom 1 on lab · live `/about` unchanged (zoom 0.9, no `data-pgs-zoom-free`). Typecheck clean · Vitest 510 pass / 2 skipped (zoom-free list guard updated).
+
+### ZOOM-LIVE-A — live switch for 7 pages (2026-12-02, owner QC passed)
+
+- Live `/about` `/finance` `/scholarship` `/error_404` `/purpleusmle` `/purpleplab` `/purpleamc` added to `ZOOM_FREE_ROUTES` (`src/lib/document-profile.ts`). Same shells as their QC-passed labs.
+- Unknown URLs (`global-not-found.tsx`) now use `owned-nozoom|noscripts` + `data-pgs-zoom-free`, same as `/error_404`.
+- Harness live vs lab at 1728 · 1366 · 1100 · 800 · 750 · 601 · 390: page height +0 on all 7. About carousel "cut" flags = slide timing, not layout.
+- Owner QC fix: 404 iPad (601–1366) now = desk composition scaled by `--e404-u` (`404-IPAD-DESK` in `error-404-body.css`); text floor 16px kept.
