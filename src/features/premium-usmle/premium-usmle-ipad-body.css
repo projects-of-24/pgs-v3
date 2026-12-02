@@ -2844,13 +2844,11 @@
     overflow-y: hidden;
     overscroll-behavior-x: contain;
     touch-action: pan-x;
-    cursor: grab;
     scrollbar-width: none;
     -ms-overflow-style: none;
   }
 
   .premium-usmle-preview-shell .premium-highlights__photos--desk.is-dragging {
-    cursor: grabbing;
     user-select: none;
   }
 
@@ -2962,13 +2960,11 @@
     overflow-y: hidden;
     overscroll-behavior-x: contain;
     touch-action: pan-x;
-    cursor: grab;
     scrollbar-width: none;
     -ms-overflow-style: none;
   }
 
   .premium-usmle-preview-shell .premium-highlights__scroller.is-dragging {
-    cursor: grabbing;
     user-select: none;
   }
 

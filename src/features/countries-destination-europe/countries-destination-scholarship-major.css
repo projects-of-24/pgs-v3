@@ -68,7 +68,6 @@
   overflow-y: hidden;
   overscroll-behavior-x: contain;
   touch-action: pan-x;
-  cursor: grab;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -76,7 +75,6 @@
 }
 
 :where([data-country="europe"]) .countries-destination-scholarship-major__scroll.is-dragging {
-  cursor: grabbing;
   user-select: none;
 }
 

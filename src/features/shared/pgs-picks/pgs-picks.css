@@ -108,7 +108,6 @@
   /* No mandatory snap — free wheel/drag like premium-highlights. Arrows still step by card. */
   overscroll-behavior-x: contain;
   scrollbar-width: none;
-  cursor: grab;
 }
 
 /* Horizontal pan only on desk/iPad — phone cards are full-width; vertical scroll must win. */
@@ -119,7 +118,6 @@
 }
 
 .pgs-picks__track.is-dragging {
-  cursor: grabbing;
   user-select: none;
 }
 

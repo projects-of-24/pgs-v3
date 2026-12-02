@@ -185,6 +185,10 @@ Legacy `html { zoom: 0.9 }` is being removed from our owned CSS route by route �
 - **Hairlines stay 1px** on zoom-free routes (owner O3) — never baked to 0.9px.
 - **Text columns grow with the type** (owner ZOOM-4 option a) — a baked text column keeps its pre-bake width so lines wrap as today. **Decorative display numerals keep today's on-screen size** (404 = 432 desk).
 
+## Cursor (owner CURSOR-1, 2026-11-11)
+
+Amazon pattern: **pointing hand only on real links / buttons**; arrow everywhere else. **No `cursor: grab` / `grabbing`** on public swipe rails (drag-to-scroll still works — cursor is only the picture). Staff surfaces (Ops / Workspace) keep theirs.
+
 ---
 
 ## Related
