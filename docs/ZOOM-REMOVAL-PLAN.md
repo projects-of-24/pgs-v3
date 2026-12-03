@@ -275,3 +275,11 @@ Routes `/preview/purpleevents-lite` · `/preview/purpleevents-face` → React ch
   - QC 1728 → 390: 0 new overlaps; 0 re-wraps above 800. Remaining "cut" items = Upcoming row edge (bigger cards → a different card clipped at the scroller edge; screenshots checked). FAQ +1 line at 601–750 and Facilitators/FAQ at 390 (D6 range).
 - Face lab: no bake. Its CSS undoes the legacy zoom (`zoom: calc(1/0.9)`) to paint true Figma px; zoom-free now resets it to `zoom: 1`, and the root carries `data-pgs-zoom-baked` so the ZOOM-3 wrapper (`main > *:not([data-pgs-zoom-baked])` zoom 0.9) skips it. QC 1728 · 1100 · 750 · 390: identical (same page height, card 383×593 both).
 Live `/purpleevents` unchanged (cutover later).
+
+## LIVE-8 — 8 live pages on React chrome + zoom-free (2026-12-03, owner: "do above to main")
+
+Live routes `/purplepremiumhome` · `/purplenonmedical` · `/usmlerotation` · `/cvreadyprogram` · `/unitieup` · `/student/dashboard` · `/feed_track_progress` · `/upload_your_doc` → added to `OWNED_SPLIT_ROUTES` + `ZOOM_FREE_ROUTES` (57 owned routes).
+- Chrome: string chrome (getPublicHeaderHtml · strip · sidebar · hello-aspirant · applyAuthenticatedShell · applyPremiumBusinessRule) removed. New `src/features/shell/live-public-chrome-top.tsx` = `<PublicHeader/>` + `<PublicStrip/>` from the student state (null = anonymous); `<PublicFooter/>` at the end. Same locked chrome as the 18 already-live pages (no Premium CTA in the React sidebar — locked design).
+- Bodies + data loaders untouched (doormen anonymous / standard / Premium, staff View-as-Student banner, `readOnly` docs). `/purplenonmedical` body → lab-2 `PremiumNonmedical2Shell` (QC #57); old `premium-nonmedical` shell no longer served live.
+- Aliases (`/dashboard`, `/home/user_dashboard`, …) 308-redirect to these paths, so only canonical paths are listed.
+- Known: Premium Home compact iPad (601–800) hero overlap = Phase 3 (owner Figma) — owner chose live now.

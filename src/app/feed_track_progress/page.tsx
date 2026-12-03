@@ -9,8 +9,9 @@
  */
 import type { Metadata } from "next";
 import { LegacyPage } from "@/components/legacy-page";
+import { LivePublicChromeTop } from "@/features/shell/live-public-chrome-top";
+import { PublicFooter } from "@/features/shell/public-footer";
 import { NoStudentContextPage } from "@/components/no-student-context-page";
-import { applyStudentIdentity } from "@/components/recovered-student-legacy-page";
 import { StaffPreviewBanner } from "@/components/staff-preview-banner";
 import { FeedTrackProgressPremiumShell } from "@/features/feed-track-progress/feed-track-progress-premium-shell";
 import { FeedTrackProgressPreviewShell } from "@/features/feed-track-progress/feed-track-progress-preview-shell";
@@ -23,23 +24,12 @@ import {
   loadProgressTips
 } from "@/features/feed-track-progress/load-progress-tips-resources";
 import "@/features/shell/legacy-header-breakpoints.css";
-import { applyAuthenticatedShell } from "@/lib/account-shell";
-import { applyPremiumBusinessRule } from "@/lib/premium-business-rule";
 import { requirePremiumActor } from "@/lib/premium-workspace";
 import {
   resolveStudentExperience,
-  studentExperienceAvatarUrl,
   studentSubjectId,
   type AuthenticatedStudentExperience
 } from "@/lib/student-experience";
-import {
-  applySharedHelloAspirant,
-  HELLO_ASPIRANT_DEFAULT_AVATAR
-} from "@/legacy/pages/hello-aspirant";
-import { countriesUkStripHtml } from "@/legacy/pages/countriesuk";
-import { getPublicFooterHtml } from "@/legacy/pages/public-footer";
-import { getPublicHeaderHtml } from "@/legacy/pages/public-header";
-import { applySharedPublicSidebar } from "@/legacy/pages/public-sidebar";
 
 export const metadata: Metadata = { title: "Track Your Progress" };
 export const dynamic = "force-dynamic";
@@ -58,22 +48,12 @@ function PreviewBanner({ state }: { state: AuthenticatedStudentExperience }) {
 async function AnonymousFamilyA() {
   const studentState = "anonymous" as const;
 
-  let topHtml = [getPublicHeaderHtml(), countriesUkStripHtml()].join("");
-  topHtml = applySharedPublicSidebar(topHtml, studentState, { name: "User" });
-  topHtml = applySharedHelloAspirant(topHtml, studentState, {
-    name: "Aspirant",
-    avatarUrl: HELLO_ASPIRANT_DEFAULT_AVATAR
-  });
-
-  let footerHtml = getPublicFooterHtml();
-  topHtml = applyPremiumBusinessRule(topHtml);
-  footerHtml = applyPremiumBusinessRule(footerHtml);
 
   return (
     <LegacyPage page="progress" studentState={studentState}>
-      <div dangerouslySetInnerHTML={{ __html: topHtml }} />
+      <LivePublicChromeTop state={null} />
       <FeedTrackProgressPreviewShell />
-      <div dangerouslySetInnerHTML={{ __html: footerHtml }} />
+      <PublicFooter />
     </LegacyPage>
   );
 }
@@ -84,39 +64,14 @@ async function StandardFamilyA({
   state: AuthenticatedStudentExperience;
 }) {
   const studentState = "authenticated_standard" as const;
-  const helloAvatar = await studentExperienceAvatarUrl(state);
 
-  let topHtml = [getPublicHeaderHtml(), countriesUkStripHtml()].join("");
-  topHtml = applySharedPublicSidebar(topHtml, studentState, {
-    name: state.name
-  });
-  topHtml = applySharedHelloAspirant(topHtml, studentState, {
-    name: state.name,
-    avatarUrl: helloAvatar
-  });
-
-  const shellFields = {
-    name: state.name,
-    unreadCount: state.unreadCount,
-    premium: false,
-    notifications: state.notifications,
-    notificationReadOnly: Boolean(state.preview)
-  };
-  topHtml = applyAuthenticatedShell(topHtml, shellFields);
-  topHtml = applyStudentIdentity(topHtml, state, helloAvatar);
-
-  let footerHtml = getPublicFooterHtml();
-  footerHtml = applyAuthenticatedShell(footerHtml, shellFields);
-
-  topHtml = applyPremiumBusinessRule(topHtml);
-  footerHtml = applyPremiumBusinessRule(footerHtml);
 
   return (
     <LegacyPage page="progress" studentState={studentState}>
       <PreviewBanner state={state} />
-      <div dangerouslySetInnerHTML={{ __html: topHtml }} />
+      <LivePublicChromeTop state={state} />
       <FeedTrackProgressPreviewShell />
-      <div dangerouslySetInnerHTML={{ __html: footerHtml }} />
+      <PublicFooter />
     </LegacyPage>
   );
 }
@@ -129,7 +84,6 @@ async function PremiumFamilyB({
   await requirePremiumActor();
 
   const studentState = "authenticated_premium" as const;
-  const helloAvatar = await studentExperienceAvatarUrl(state);
   const studentId = studentSubjectId(state);
   const [{ items: alertItems }, meter, reviews, notes, tips, resources] =
     await Promise.all([
@@ -141,35 +95,11 @@ async function PremiumFamilyB({
       loadProgressResources()
     ]);
 
-  let topHtml = [getPublicHeaderHtml(), countriesUkStripHtml()].join("");
-  topHtml = applySharedPublicSidebar(topHtml, studentState, {
-    name: state.name
-  });
-  topHtml = applySharedHelloAspirant(topHtml, studentState, {
-    name: state.name,
-    avatarUrl: helloAvatar
-  });
-
-  const shellFields = {
-    name: state.name,
-    unreadCount: state.unreadCount,
-    premium: true,
-    notifications: state.notifications,
-    notificationReadOnly: Boolean(state.preview)
-  };
-  topHtml = applyAuthenticatedShell(topHtml, shellFields);
-  topHtml = applyStudentIdentity(topHtml, state, helloAvatar);
-
-  let footerHtml = getPublicFooterHtml();
-  footerHtml = applyAuthenticatedShell(footerHtml, shellFields);
-
-  topHtml = applyPremiumBusinessRule(topHtml);
-  footerHtml = applyPremiumBusinessRule(footerHtml);
 
   return (
     <LegacyPage page="progress" studentState={studentState}>
       <PreviewBanner state={state} />
-      <div dangerouslySetInnerHTML={{ __html: topHtml }} />
+      <LivePublicChromeTop state={state} />
       <FeedTrackProgressPremiumShell
         alertItems={alertItems}
         meterRows={meter.rows}
@@ -181,7 +111,7 @@ async function PremiumFamilyB({
         tipSlides={tips.wired ? tips.slides : undefined}
         resourceItems={resources.wired ? resources.items : undefined}
       />
-      <div dangerouslySetInnerHTML={{ __html: footerHtml }} />
+      <PublicFooter />
     </LegacyPage>
   );
 }
