@@ -1,28 +1,20 @@
 /**
  * Preview QC — Uni Tie-up modular body lab (through UT4 #higlights).
- * Locked chrome. Partner CTA removed from Figma (no mob equivalent).
- * Live cutover done — `/unitieup` serves the same shell (`live`).
+ * Partner CTA removed from Figma (no mob equivalent).
  * Desk Figma `17067:11021` · Mob `524:6634`.
+ * HR-unitieup-1 (2026-12-03): React chrome = <PublicHeader/> · <PublicStrip/> · body · <PublicFooter/>
+ * (same tree as /preview/usmlerotation-body). No chrome HTML strings (DSIH).
+ * HR-unitieup-2: CSS = owned split (OWNED_SPLIT_ROUTES) — no Hostinger style.css / responsive.css.
+ * ZOOM-15: zoom-free (ZOOM_FREE_ROUTES) + generated bake on the shell.
+ * Live `/unitieup` unchanged until its own cutover.
  */
 import { LegacyPage } from "@/components/legacy-page";
-import { applyStudentIdentity } from "@/components/recovered-student-legacy-page";
-import { UniTieupPreviewShell } from "@/features/uni-tieup/uni-tieup-preview-shell";
-import {
-  applyUnivMeetToHeaderHtml,
-  buildPublicStripHtml
-} from "@/features/shell/public-strip";
+import { PublicFooter } from "@/features/shell/public-footer";
+import { PublicHeader } from "@/features/shell/public-header";
+import { PublicStrip } from "@/features/shell/public-strip-react";
 import { getPublishedUnivMeet } from "@/features/shell/univmeet-slots";
+import { UniTieupPreviewShell } from "@/features/uni-tieup/uni-tieup-preview-shell";
 import "@/features/shell/legacy-header-breakpoints.css";
-import { applyAuthenticatedShell } from "@/lib/account-shell";
-import { applyPremiumBusinessRule } from "@/lib/premium-business-rule";
-import { withPreviewLoginReturn } from "@/lib/preview-login-return";
-import {
-  applySharedHelloAspirant,
-  HELLO_ASPIRANT_DEFAULT_AVATAR
-} from "@/legacy/pages/hello-aspirant";
-import { getPublicFooterHtml } from "@/legacy/pages/public-footer";
-import { getPublicHeaderHtml } from "@/legacy/pages/public-header";
-import { applySharedPublicSidebar } from "@/legacy/pages/public-sidebar";
 import {
   resolveStudentExperience,
   studentExperienceAvatarUrl
@@ -35,51 +27,29 @@ export default async function UniTieupPreviewPage() {
     resolveStudentExperience(),
     getPublishedUnivMeet()
   ]);
+  const signed = state && state.kind !== "anonymous" ? state : null;
   const studentState = state?.kind ?? "anonymous";
-  const helloAvatar =
-    state && state.kind !== "anonymous"
-      ? await studentExperienceAvatarUrl(state)
-      : HELLO_ASPIRANT_DEFAULT_AVATAR;
-
-  const previewPath = "/preview/unitieup";
-
-  let topHtml = [
-    applyUnivMeetToHeaderHtml(getPublicHeaderHtml(), univMeet),
-    buildPublicStripHtml(univMeet)
-  ].join("");
-  topHtml = applySharedPublicSidebar(topHtml, studentState, {
-    name: state && state.kind !== "anonymous" ? state.name : "User"
-  });
-  topHtml = applySharedHelloAspirant(topHtml, studentState, {
-    name: state && state.kind !== "anonymous" ? state.name : "Aspirant",
-    avatarUrl: helloAvatar
-  });
-
-  let footerHtml = getPublicFooterHtml();
-
-  if (state && state.kind !== "anonymous") {
-    const shellFields = {
-      name: state.name,
-      unreadCount: state.unreadCount,
-      premium: state.kind === "authenticated_premium",
-      notifications: state.notifications,
-      notificationReadOnly: Boolean(state.preview)
-    };
-    topHtml = applyAuthenticatedShell(topHtml, shellFields);
-    topHtml = applyStudentIdentity(topHtml, state, helloAvatar);
-    footerHtml = applyAuthenticatedShell(footerHtml, shellFields);
-  }
-
-  topHtml = applyPremiumBusinessRule(topHtml);
-  footerHtml = applyPremiumBusinessRule(footerHtml);
-  topHtml = withPreviewLoginReturn(topHtml, previewPath);
-  footerHtml = withPreviewLoginReturn(footerHtml, previewPath);
+  const avatarUrl = signed ? await studentExperienceAvatarUrl(signed) : null;
+  const loginHref = `/login?redirect=${encodeURIComponent("/preview/unitieup")}`;
 
   return (
     <LegacyPage page="preview-unitieup" studentState={studentState}>
-      <div dangerouslySetInnerHTML={{ __html: topHtml }} />
+      <PublicHeader
+        loginHref={loginHref}
+        avatarUrl={avatarUrl}
+        unreadCount={signed ? signed.unreadCount : 0}
+        signedIn={Boolean(signed)}
+        notifications={signed ? signed.notifications : []}
+        univMeet={univMeet}
+      />
+      <PublicStrip
+        univMeet={univMeet}
+        signedIn={Boolean(signed)}
+        name={signed ? signed.name : "User"}
+        loginHref={loginHref}
+      />
       <UniTieupPreviewShell />
-      <div dangerouslySetInnerHTML={{ __html: footerHtml }} />
+      <PublicFooter />
     </LegacyPage>
   );
 }
