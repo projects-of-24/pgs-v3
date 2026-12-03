@@ -21,6 +21,7 @@ import { PROGRAMS_COURSES_FIXTURE } from "./content";
 import type { ProgramsCoursesFixture } from "./content";
 import { buildProgramsCoursesView } from "./courses-template-view";
 import "./programs-courses-preview-shell.css";
+import "./programs-courses-zoom-baked.css";
 
 type ProgramsCoursesPreviewShellProps = {
   live?: boolean;
@@ -95,6 +96,7 @@ export function ProgramsCoursesPreviewShell({
     <div
       className="programs-courses-preview-shell"
       data-pgs-module="programs-courses-preview"
+      data-pgs-zoom-baked=""
       data-detail-template="courses"
       data-figma-desktop="17071:15293"
       data-figma-mobile="551:9015"

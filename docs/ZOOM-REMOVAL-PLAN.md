@@ -275,3 +275,12 @@ Routes `/preview/purpleevents-lite` · `/preview/purpleevents-face` → React ch
   - QC 1728 → 390: 0 new overlaps; 0 re-wraps above 800. Remaining "cut" items = Upcoming row edge (bigger cards → a different card clipped at the scroller edge; screenshots checked). FAQ +1 line at 601–750 and Facilitators/FAQ at 390 (D6 range).
 - Face lab: no bake. Its CSS undoes the legacy zoom (`zoom: calc(1/0.9)`) to paint true Figma px; zoom-free now resets it to `zoom: 1`, and the root carries `data-pgs-zoom-baked` so the ZOOM-3 wrapper (`main > *:not([data-pgs-zoom-baked])` zoom 0.9) skips it. QC 1728 · 1100 · 750 · 390: identical (same page height, card 383×593 both).
 Live `/purpleevents` unchanged (cutover later).
+
+## ZOOM-20 — Courses lab (2026-12-03)
+
+Route `/preview/programs-courses` → React chrome (HR-courses-1), owned split (HR-courses-2), zoom-free. Test example for "lab still on Hostinger" moved to `/preview/purpleevents-session` (redirect-only path).
+Bake: `node scripts/zoom-bake-block.mjs --route /preview/programs-courses --block '[data-pgs-module="programs-courses-preview"]' --out src/features/programs-courses/programs-courses-zoom-baked.css --keep-width '<M>, <M> *' --keep-all '.pc-hero__dates, .pc-hero__dates *, .pc-award__frame, .pc-award__frame *, .pc-desc__band--desk .pc-desc__chip, .pc-desc__band--desk .pc-desc__chip *'`.
+- `--keep-all` (unscaled, zoomed proportions, 11% bigger): hero date boxes ("31" ran over "Dec 25" when baked) · award frame (rankings text ran into the photo) · desk description chips (text escaped the fixed chip; `--bake-type` was tried and dropped — chip width kept + type ×0.9 gave 5→4 lines).
+- QC 1728 → 390: 0 new overlaps, 0 re-wraps 750–1728. Desk chips flagged "escapes its card" = bigger chip vs column box; screenshots line-for-line same. 601: learner-words row-edge clip (`__track` overflow auto) + learners/words +1 line; 390: +1 line in prog-desc / FAQ (D6 range).
+- Note (pre-existing, zoomed too): at 601–1366 the lab renders only part of the body (desk-only blocks absent) — iPad body deferred.
+Live `/programsfull/program/:id` unchanged (COURSE2g cutover later).
