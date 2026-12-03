@@ -227,3 +227,16 @@ Bake: `node scripts/zoom-bake-block.mjs --route /preview/unitieup --block .uni-t
 - `--bake-media` Hero + Intro at 601–1366: without it, at 750–800 the hero impact card dropped below the text (row needs 624px, had 609) and the intro column (40rem) slid under the fixed #toggleBtn tab.
 QC: 1728 clean. 601–1366: same line counts everywhere (hero body + intro breaks move, no extra lines). 0 new cuts. 390 clean.
 Live `/unitieup` unchanged until its live switch.
+
+## ZOOM-16 — Student feed labs (2026-12-03)
+
+Routes `/preview/student-feed` · `/preview/student-feed-anonymous` · `/preview/student-feed-premium` → React chrome (HR-feed-1), owned split (HR-feed-2), zoom-free.
+Two bakes, each scoped to its own body (both bodies share the class `.student-feed-preview-shell`, so the block is the module attribute):
+- `--block '[data-pgs-module="student-feed-preview"]'` → `src/features/student-feed/student-feed-zoom-baked.css` (standard + anonymous)
+- `--block '[data-pgs-module="student-feed-premium-preview"]'` → `src/features/student-feed/premium/student-feed-premium-zoom-baked.css`
+Both: `--keep-width '<M>, <M> *:not(.student-feed-identity__desktop):not(.student-feed-identity__desktop *)' --clone-class '.student-feed-top-picks|is-open|is-collapsed'`
+- New script option `--clone-class`: phone-only state classes (Top picks collapsed) never occur at the 1500px scan, so the bake's stronger copy of the list rule kept the list open on phone. A hidden copy with the class swapped gets its rules baked.
+- Desk identity card (fixed 729×215 composition) keeps the zoomed width: at real width its corner ran under #univMeet.
+- Premium lab without a session keeps the signed-in look (`labFakeAuth` + default Hello Aspirant avatar), as before. Its lab Logout goes to /preview/header?loggedOut=1 (lab fixture behaviour).
+QC: 1728 0 re-wraps, 0 new cuts on all 3 labs. 750: +1 line in one Upcoming event; Comments breaks move. 601/390: extra lines (D6); Where You Stand has fewer lines at 601. Top picks "runs into box" at 601–1366 = rows scrolled out of view inside the list (invisible, same in zoomed).
+Live `/student/dashboard` unchanged.
