@@ -16,8 +16,8 @@ describe("public site SEO rules (SEO-1)", () => {
   });
 
   it("never lists a private or lab path in the sitemap", () => {
-    for (const route of SITEMAP_ROUTES) {
-      for (const blocked of ROBOTS_DISALLOW) {
+    for (const route of SITEMAP_ROUTES as readonly string[]) {
+      for (const blocked of ROBOTS_DISALLOW as readonly string[]) {
         expect(route === blocked || route.startsWith(`${blocked}/`)).toBe(false);
       }
     }
