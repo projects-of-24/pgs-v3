@@ -18,6 +18,12 @@
   zoom: calc(1 / 0.9);
 }
 
+/* ZOOM-19: zoom-free routes have no html{zoom:0.9} to undo — paint at 1:1 (same true Figma px).
+   The root carries data-pgs-zoom-baked so the ZOOM-3 block wrapper (zoom 0.9) skips it; no bake file needed. */
+html[data-pgs-zoom-free] .pe-face-lab {
+  zoom: 1;
+}
+
 .pe-face-lab *,
 .pe-face-lab *::before,
 .pe-face-lab *::after {

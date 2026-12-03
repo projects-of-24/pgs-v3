@@ -266,3 +266,12 @@ Live `/upload_your_doc` unchanged.
 Owner: table text 24px looked big → Roboto names/dates **18px**; Bebas heads 36 → **30px** (DS Bebas floor; a straight ×0.75 = 27 would break it). Line heights are ratios (1.35 / 1) so they shrink with the text. Badges/buttons already 18 — unchanged. Phone (≤600, own 14px band) unchanged (390: same sizes, same table height).
 601–800 table shrink dropped (18/30 fits by itself); kept for `.uyd-table-stub__btn` only — Premium "re-upload" spilled 4px at 601–649 at 18px. Bakes: `--keep-width '<M>, <M> *' --bake-type-media '(min-width: 601px) and (max-width: 800px) | .uyd-table-stub__btn'`.
 Check 601 · 800 · 1100 · 1728, both labs: no sideways spill, no mid-word head breaks, no dates under badges.
+
+## ZOOM-19 — Purple Events labs (2026-12-03)
+
+Routes `/preview/purpleevents-lite` · `/preview/purpleevents-face` → React chrome (HR-events-1), owned split (HR-events-2), zoom-free. Test example for "lab still on Hostinger" moved to `/preview/programs-courses`.
+- Lite bake: `node scripts/zoom-bake-block.mjs --route /preview/purpleevents-lite --block '[data-pgs-module="purple-events-lite-preview"]' --out src/features/purple-events/purple-events-zoom-baked.css --keep-width '<M>, <M> *' --keep-all '.pe-face, .pe-face *, .pe-invite, .pe-invite *'`.
+  - `--keep-all` face cards + invite card (same as CV Ready): baked, the fixed date boxes collided ("31" over "Dec 25") and badges/speaker clipped; unbaked they keep zoomed proportions, 11% bigger, nothing collides.
+  - QC 1728 → 390: 0 new overlaps; 0 re-wraps above 800. Remaining "cut" items = Upcoming row edge (bigger cards → a different card clipped at the scroller edge; screenshots checked). FAQ +1 line at 601–750 and Facilitators/FAQ at 390 (D6 range).
+- Face lab: no bake. Its CSS undoes the legacy zoom (`zoom: calc(1/0.9)`) to paint true Figma px; zoom-free now resets it to `zoom: 1`, and the root carries `data-pgs-zoom-baked` so the ZOOM-3 wrapper (`main > *:not([data-pgs-zoom-baked])` zoom 0.9) skips it. QC 1728 · 1100 · 750 · 390: identical (same page height, card 383×593 both).
+Live `/purpleevents` unchanged (cutover later).
