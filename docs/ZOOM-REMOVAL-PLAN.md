@@ -253,3 +253,11 @@ Premium also: `--clone-from '/preview/feed-track-progress|[data-pgs-module="feed
 - New script options: `--clone-from` (Tips / Resource Drop render empty on this env — no rows — so their rules are scanned from Family A's fixtures) and `--bake-media` now takes several `media|sel` specs separated by `;` (regression: Uni Tie-up bake regenerates byte-identical).
 QC: 1728 desk: 0 extra lines, 0 new cuts (Alerts line breaks move). 601–1366: Board +1 line in 2 cards, rest clean. 390: Loopboard intro / notes +1 line (D6); Board "cut" = 2nd column at the scroll edge, same as zoomed.
 Live `/feed_track_progress` unchanged.
+
+## ZOOM-18 — Upload Your Docs labs (2026-12-03)
+
+Routes `/preview/upload-your-docs` (Family A) · `/preview/upload-your-docs-premium` (Family B) → React chrome (HR-uyd-1), owned split (HR-uyd-2), zoom-free.
+Two bakes (shared `.uyd-preview-shell`, block = module attribute): `--keep-width '<M>, <M> *'`.
+QC: 1728 · 1366 · 1100 · 390 clean (0 extra lines, 0 new cuts) on both labs.
+Open (owner decision): the docs table has no iPad band — desk type (Bebas heads 36px, Roboto dates 18px nowrap) at 601–1366. At 601 the table no longer fits: "UPLOADED ON" breaks mid-word and dates run under the status badges. 750–800: doc names +1 line (no overlap).
+Live `/upload_your_doc` unchanged.
