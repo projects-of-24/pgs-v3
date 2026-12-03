@@ -85,6 +85,30 @@ for (const state of tabStates) {
 }
 if (tabStates.length) console.log(`tab-states: ${tabClones} panel copies scanned`);
 
+// ZOOM-16 (feed Top picks): state classes that never occur at the 1500px scan width (e.g. collapsed on phone only)
+// had no copy in the bake, so the bake's stronger copy of the base rule beat the state rule (list stayed open).
+// --clone-class "<cloneSel>|<fromClass>|<toClass>;…" keeps a hidden copy of <cloneSel> with the class swapped.
+const classStates = (args["clone-class"] ?? "").split(";").map((s) => s.trim()).filter(Boolean);
+let classClones = 0;
+for (const state of classStates) {
+  const [cloneSel, fromClass, toClass] = state.split("|").map((x) => x.trim());
+  classClones += await page.evaluate(({ block, cloneSel, fromClass, toClass }) => {
+    const root = document.querySelector(block);
+    let n = 0;
+    for (const src of root?.querySelectorAll(cloneSel) ?? []) {
+      const copy = src.cloneNode(true);
+      if (fromClass) copy.classList.remove(fromClass);
+      if (toClass) copy.classList.add(toClass);
+      copy.hidden = true;
+      copy.setAttribute("data-zoom-scan-clone", "");
+      src.parentElement.appendChild(copy);
+      n++;
+    }
+    return n;
+  }, { block, cloneSel, fromClass, toClass });
+}
+if (classStates.length) console.log(`clone-class: ${classClones} state copies scanned`);
+
 const result = await page.evaluate(
   ({ block, includeType, keepWidthSel, keepAllSel, keepAllMedia, keepAllMediaSel, bakeMedia, bakeMediaSel, bakeTypeSel, FACTOR, OUT_MARKER }) => {
     const root = document.querySelector(block);

@@ -9,6 +9,8 @@ import type { FeedUpcomingEvent } from "../feed-upcoming-event";
 import type { FeedWhereYouStandData } from "../load-feed-where-you-stand";
 import type { StudentFeedTopPick } from "../student-feed-top-picks";
 import "../student-feed-preview-shell.css";
+/* ZOOM-16 (2026-12-03): generated ×0.9 bake — only active on zoom-free routes (docs/ZOOM-REMOVAL-PLAN.md) */
+import "./student-feed-premium-zoom-baked.css";
 import { StudentFeedPremiumComments } from "./student-feed-premium-comments";
 import {
   StudentFeedPremiumIdentity,
@@ -47,6 +49,7 @@ export function StudentFeedPremiumShell({
     <div
       className="student-feed-preview-shell"
       data-pgs-module="student-feed-premium-preview"
+      data-pgs-zoom-baked=""
       data-feed-family="premium"
       data-feed-state="authenticated_premium"
       data-figma-desktop="17041:10191"

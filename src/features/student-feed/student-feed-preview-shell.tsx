@@ -14,6 +14,8 @@ import { StudentFeedUnlockPitch } from "./student-feed-unlock-pitch";
 import { StudentFeedUpcomingEvents } from "./student-feed-upcoming-events";
 import { StudentFeedWhereYouStand } from "./student-feed-where-you-stand";
 import "./student-feed-preview-shell.css";
+/* ZOOM-16 (2026-12-03): generated ×0.9 bake — only active on zoom-free routes (docs/ZOOM-REMOVAL-PLAN.md) */
+import "./student-feed-zoom-baked.css";
 
 type Props = {
   upcomingEvents?: FeedUpcomingEvent[];
@@ -29,6 +31,7 @@ export function StudentFeedPreviewShell({
     <div
       className="student-feed-preview-shell"
       data-pgs-module="student-feed-preview"
+      data-pgs-zoom-baked=""
       data-feed-family="locked"
       data-feed-state={anonymous ? "anonymous" : "authenticated_standard"}
     >
