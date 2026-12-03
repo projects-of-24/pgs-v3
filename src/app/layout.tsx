@@ -5,12 +5,40 @@ import type { ReactNode } from "react";
 import { DocumentProfileGuard } from "@/components/document-profile-guard";
 import { StudentSidebarStateProvider } from "@/components/student-sidebar-state-provider";
 import { documentProfile } from "@/lib/document-profile";
+import { PUBLIC_SITE_ORIGIN } from "@/lib/public-site";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  /* SEO-1: absolute og:url / canonical on every page (was relative "/finance"). */
+  metadataBase: new URL(PUBLIC_SITE_ORIGIN),
   title: { default: "#PGS", template: "%s | #PGS" },
   description: "PurpleGuide parity-proof migration"
 };
+
+/**
+ * SEO-1: Organization + WebSite structured data (search engines + AI answers).
+ * Only facts already in the product: name "PurpleGuide" (CMS fallbacks), "#PGS" (site title), the www address.
+ * No logo / social links / contact here until the owner supplies them (never invent).
+ */
+const SITE_JSON_LD = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${PUBLIC_SITE_ORIGIN}/#organization`,
+      name: "PurpleGuide",
+      alternateName: "#PGS",
+      url: `${PUBLIC_SITE_ORIGIN}/`
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${PUBLIC_SITE_ORIGIN}/#website`,
+      name: "PurpleGuide",
+      url: `${PUBLIC_SITE_ORIGIN}/`,
+      publisher: { "@id": `${PUBLIC_SITE_ORIGIN}/#organization` }
+    }
+  ]
+}).replace(/</g, "\\u003c");
 
 export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   const pathname = (await headers()).get("x-pathname") ?? "";
@@ -27,6 +55,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     >
       <head>
         <link rel="icon" href="/favicon.png" />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: SITE_JSON_LD }} />
         {/* V-1: Bootstrap + icon font only where string chrome still lives. */}
         {!isOwnedSplitRoute ? (
           <link rel="stylesheet" href="/assets/css/vendors.min.css" />

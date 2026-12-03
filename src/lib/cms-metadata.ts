@@ -86,6 +86,8 @@ export function mergeCmsSeo(
   return { title, description, openGraph: { title: ogTitle, description: ogDescription } };
 }
 
+const PER_ID_SLUGS = new Set(["program-detail", "purpleevents-session"]);
+
 export async function cmsMetadata(slug: string): Promise<Metadata> {
   const fallback = fallbackSeo(slug);
   const config = getSupabasePublicConfig();
@@ -101,6 +103,9 @@ export async function cmsMetadata(slug: string): Promise<Metadata> {
   const path = cmsRouteForSlug(slug);
   return {
     ...metadata,
+    /* SEO-1: canonical = the page's own clean URL (no query strings / legacy aliases). Per-id templates
+       (program-detail, purpleevents-session) share one slug, so they get no canonical here. */
+    ...(PER_ID_SLUGS.has(slug) ? {} : { alternates: { canonical: path } }),
     openGraph: { ...metadata.openGraph, url: path }
   };
 }
