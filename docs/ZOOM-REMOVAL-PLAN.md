@@ -284,3 +284,11 @@ Bake: `node scripts/zoom-bake-block.mjs --route /preview/programs-courses --bloc
 - QC 1728 → 390: 0 new overlaps, 0 re-wraps 750–1728. Desk chips flagged "escapes its card" = bigger chip vs column box; screenshots line-for-line same. 601: learner-words row-edge clip (`__track` overflow auto) + learners/words +1 line; 390: +1 line in prog-desc / FAQ (D6 range).
 - Note (pre-existing, zoomed too): at 601–1366 the lab renders only part of the body (desk-only blocks absent) — iPad body deferred.
 Live `/programsfull/program/:id` unchanged (COURSE2g cutover later).
+
+## LIVE-8 — 8 live pages on React chrome + zoom-free (2026-12-03, owner: "do above to main")
+
+Live routes `/purplepremiumhome` · `/purplenonmedical` · `/usmlerotation` · `/cvreadyprogram` · `/unitieup` · `/student/dashboard` · `/feed_track_progress` · `/upload_your_doc` → added to `OWNED_SPLIT_ROUTES` + `ZOOM_FREE_ROUTES` (57 owned routes).
+- Chrome: string chrome (getPublicHeaderHtml · strip · sidebar · hello-aspirant · applyAuthenticatedShell · applyPremiumBusinessRule) removed. New `src/features/shell/live-public-chrome-top.tsx` = `<PublicHeader/>` + `<PublicStrip/>` from the student state (null = anonymous); `<PublicFooter/>` at the end. Same locked chrome as the 18 already-live pages (no Premium CTA in the React sidebar — locked design).
+- Bodies + data loaders untouched (doormen anonymous / standard / Premium, staff View-as-Student banner, `readOnly` docs). `/purplenonmedical` body → lab-2 `PremiumNonmedical2Shell` (QC #57); old `premium-nonmedical` shell no longer served live.
+- Aliases (`/dashboard`, `/home/user_dashboard`, …) 308-redirect to these paths, so only canonical paths are listed.
+- Known: Premium Home compact iPad (601–800) hero overlap = Phase 3 (owner Figma) — owner chose live now.

@@ -87,6 +87,15 @@ export const OWNED_SPLIT_ROUTES: ReadonlySet<string> = new Set([
   "/preview/purpleevents-face",
   /* Courses H-R lab (2026-12-03 HR-courses-2) — React chrome + owned split */
   "/preview/programs-courses",
+  /* LIVE-8 (2026-12-03, owner GO "do above to main"): React chrome live cutover */
+  "/purplepremiumhome",
+  "/purplenonmedical",
+  "/usmlerotation",
+  "/cvreadyprogram",
+  "/unitieup",
+  "/student/dashboard",
+  "/feed_track_progress",
+  "/upload_your_doc",
   /* Explore Countries H-R pass 2 + LIVE chrome cutover (2026-10-10) */
   "/preview/explorecountries",
   "/explorecountries",
@@ -180,7 +189,16 @@ export const ZOOM_FREE_ROUTES: ReadonlySet<string> = new Set<string>([
   "/preview/purpleevents-lite",
   "/preview/purpleevents-face",
   /* ZOOM-20 (2026-12-03, owner GO): Courses lab */
-  "/preview/programs-courses"
+  "/preview/programs-courses",
+  /* LIVE-8 (2026-12-03, owner GO): live pages whose labs passed QC */
+  "/purplepremiumhome",
+  "/purplenonmedical",
+  "/usmlerotation",
+  "/cvreadyprogram",
+  "/unitieup",
+  "/student/dashboard",
+  "/feed_track_progress",
+  "/upload_your_doc"
 ]);
 
 export type DocumentProfile = {

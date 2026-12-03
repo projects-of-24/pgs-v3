@@ -10,8 +10,9 @@
  */
 import type { Metadata } from "next";
 import { LegacyPage } from "@/components/legacy-page";
+import { LivePublicChromeTop } from "@/features/shell/live-public-chrome-top";
+import { PublicFooter } from "@/features/shell/public-footer";
 import { NoStudentContextPage } from "@/components/no-student-context-page";
-import { applyStudentIdentity } from "@/components/recovered-student-legacy-page";
 import { StaffPreviewBanner } from "@/components/staff-preview-banner";
 import { loadFeedComments } from "@/features/student-feed/load-feed-comments";
 import { loadFeedNotesBody } from "@/features/student-feed/load-feed-notes";
@@ -22,22 +23,12 @@ import { listFeedUpcomingEvents } from "@/features/student-feed/list-feed-upcomi
 import { StudentFeedPremiumShell } from "@/features/student-feed/premium/student-feed-premium-shell";
 import { StudentFeedPreviewShell } from "@/features/student-feed/student-feed-preview-shell";
 import "@/features/shell/legacy-header-breakpoints.css";
-import { applyAuthenticatedShell } from "@/lib/account-shell";
-import { applyPremiumBusinessRule } from "@/lib/premium-business-rule";
 import { requirePremiumActor } from "@/lib/premium-workspace";
 import {
   resolveStudentExperience,
   studentExperienceAvatarUrl,
   type AuthenticatedStudentExperience
 } from "@/lib/student-experience";
-import {
-  applySharedHelloAspirant,
-  HELLO_ASPIRANT_DEFAULT_AVATAR
-} from "@/legacy/pages/hello-aspirant";
-import { countriesUkStripHtml } from "@/legacy/pages/countriesuk";
-import { getPublicFooterHtml } from "@/legacy/pages/public-footer";
-import { getPublicHeaderHtml } from "@/legacy/pages/public-header";
-import { applySharedPublicSidebar } from "@/legacy/pages/public-sidebar";
 
 export const metadata: Metadata = { title: "Student Dashboard" };
 export const dynamic = "force-dynamic";
@@ -64,22 +55,12 @@ async function AnonymousModularFeed() {
   const studentState = "anonymous" as const;
   const upcomingEvents = await listFeedUpcomingEvents();
 
-  let topHtml = [getPublicHeaderHtml(), countriesUkStripHtml()].join("");
-  topHtml = applySharedPublicSidebar(topHtml, studentState, { name: "User" });
-  topHtml = applySharedHelloAspirant(topHtml, studentState, {
-    name: "Aspirant",
-    avatarUrl: HELLO_ASPIRANT_DEFAULT_AVATAR
-  });
-
-  let footerHtml = getPublicFooterHtml();
-  topHtml = applyPremiumBusinessRule(topHtml);
-  footerHtml = applyPremiumBusinessRule(footerHtml);
 
   return (
     <LegacyPage page="student-dashboard" studentState={studentState}>
-      <div dangerouslySetInnerHTML={{ __html: topHtml }} />
+      <LivePublicChromeTop state={null} />
       <StudentFeedPreviewShell upcomingEvents={upcomingEvents} anonymous />
-      <div dangerouslySetInnerHTML={{ __html: footerHtml }} />
+      <PublicFooter />
     </LegacyPage>
   );
 }
@@ -90,40 +71,15 @@ async function StandardModularFeed({
   state: AuthenticatedStudentExperience;
 }) {
   const studentState = "authenticated_standard" as const;
-  const helloAvatar = await studentExperienceAvatarUrl(state);
   const upcomingEvents = await listFeedUpcomingEvents();
 
-  let topHtml = [getPublicHeaderHtml(), countriesUkStripHtml()].join("");
-  topHtml = applySharedPublicSidebar(topHtml, studentState, {
-    name: state.name
-  });
-  topHtml = applySharedHelloAspirant(topHtml, studentState, {
-    name: state.name,
-    avatarUrl: helloAvatar
-  });
-
-  const shellFields = {
-    name: state.name,
-    unreadCount: state.unreadCount,
-    premium: false,
-    notifications: state.notifications,
-    notificationReadOnly: Boolean(state.preview)
-  };
-  topHtml = applyAuthenticatedShell(topHtml, shellFields);
-  topHtml = applyStudentIdentity(topHtml, state, helloAvatar);
-
-  let footerHtml = getPublicFooterHtml();
-  footerHtml = applyAuthenticatedShell(footerHtml, shellFields);
-
-  topHtml = applyPremiumBusinessRule(topHtml);
-  footerHtml = applyPremiumBusinessRule(footerHtml);
 
   return (
     <LegacyPage page="student-dashboard" studentState={studentState}>
       <PreviewBanner state={state} />
-      <div dangerouslySetInnerHTML={{ __html: topHtml }} />
+      <LivePublicChromeTop state={state} />
       <StudentFeedPreviewShell upcomingEvents={upcomingEvents} />
-      <div dangerouslySetInnerHTML={{ __html: footerHtml }} />
+      <PublicFooter />
     </LegacyPage>
   );
 }
@@ -148,35 +104,11 @@ async function PremiumModularFeed({
     loadFeedComments(studentId, state.name)
   ]);
 
-  let topHtml = [getPublicHeaderHtml(), countriesUkStripHtml()].join("");
-  topHtml = applySharedPublicSidebar(topHtml, studentState, {
-    name: state.name
-  });
-  topHtml = applySharedHelloAspirant(topHtml, studentState, {
-    name: state.name,
-    avatarUrl: helloAvatar
-  });
-
-  const shellFields = {
-    name: state.name,
-    unreadCount: state.unreadCount,
-    premium: true,
-    notifications: state.notifications,
-    notificationReadOnly: Boolean(state.preview)
-  };
-  topHtml = applyAuthenticatedShell(topHtml, shellFields);
-  topHtml = applyStudentIdentity(topHtml, state, helloAvatar);
-
-  let footerHtml = getPublicFooterHtml();
-  footerHtml = applyAuthenticatedShell(footerHtml, shellFields);
-
-  topHtml = applyPremiumBusinessRule(topHtml);
-  footerHtml = applyPremiumBusinessRule(footerHtml);
 
   return (
     <LegacyPage page="student-dashboard" studentState={studentState}>
       <PreviewBanner state={state} />
-      <div dangerouslySetInnerHTML={{ __html: topHtml }} />
+      <LivePublicChromeTop state={state} />
       <StudentFeedPremiumShell
         quickDashboard={quickDashboard}
         notesBody={notes.body}
@@ -192,7 +124,7 @@ async function PremiumModularFeed({
           avatarUrl: helloAvatar
         }}
       />
-      <div dangerouslySetInnerHTML={{ __html: footerHtml }} />
+      <PublicFooter />
     </LegacyPage>
   );
 }

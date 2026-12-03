@@ -9,29 +9,19 @@
  */
 import type { Metadata } from "next";
 import { LegacyPage } from "@/components/legacy-page";
+import { LivePublicChromeTop } from "@/features/shell/live-public-chrome-top";
+import { PublicFooter } from "@/features/shell/public-footer";
 import { NoStudentContextPage } from "@/components/no-student-context-page";
-import { applyStudentIdentity } from "@/components/recovered-student-legacy-page";
 import { mapRequiredRequirementsToRowsWithViewHrefs } from "@/features/upload-your-docs/attach-view-hrefs";
 import { UploadYourDocsPremiumShell } from "@/features/upload-your-docs/upload-your-docs-premium-shell";
 import { UploadYourDocsPreviewShell } from "@/features/upload-your-docs/upload-your-docs-preview-shell";
 import "@/features/shell/legacy-header-breakpoints.css";
-import { applyAuthenticatedShell } from "@/lib/account-shell";
-import { applyPremiumBusinessRule } from "@/lib/premium-business-rule";
 import { loadPremiumWorkspace, requirePremiumActor } from "@/lib/premium-workspace";
 import {
   resolveStudentExperience,
-  studentExperienceAvatarUrl,
   studentSubjectId,
   type AuthenticatedStudentExperience
 } from "@/lib/student-experience";
-import {
-  applySharedHelloAspirant,
-  HELLO_ASPIRANT_DEFAULT_AVATAR
-} from "@/legacy/pages/hello-aspirant";
-import { countriesUkStripHtml } from "@/legacy/pages/countriesuk";
-import { getPublicFooterHtml } from "@/legacy/pages/public-footer";
-import { getPublicHeaderHtml } from "@/legacy/pages/public-header";
-import { applySharedPublicSidebar } from "@/legacy/pages/public-sidebar";
 
 export const metadata: Metadata = { title: "Upload Your Documents" };
 export const dynamic = "force-dynamic";
@@ -39,22 +29,12 @@ export const dynamic = "force-dynamic";
 async function AnonymousFamilyA() {
   const studentState = "anonymous" as const;
 
-  let topHtml = [getPublicHeaderHtml(), countriesUkStripHtml()].join("");
-  topHtml = applySharedPublicSidebar(topHtml, studentState, { name: "User" });
-  topHtml = applySharedHelloAspirant(topHtml, studentState, {
-    name: "Aspirant",
-    avatarUrl: HELLO_ASPIRANT_DEFAULT_AVATAR
-  });
-
-  let footerHtml = getPublicFooterHtml();
-  topHtml = applyPremiumBusinessRule(topHtml);
-  footerHtml = applyPremiumBusinessRule(footerHtml);
 
   return (
     <LegacyPage page="documents" studentState={studentState}>
-      <div dangerouslySetInnerHTML={{ __html: topHtml }} />
+      <LivePublicChromeTop state={null} />
       <UploadYourDocsPreviewShell />
-      <div dangerouslySetInnerHTML={{ __html: footerHtml }} />
+      <PublicFooter />
     </LegacyPage>
   );
 }
@@ -65,38 +45,13 @@ async function StandardFamilyA({
   state: AuthenticatedStudentExperience;
 }) {
   const studentState = "authenticated_standard" as const;
-  const helloAvatar = await studentExperienceAvatarUrl(state);
 
-  let topHtml = [getPublicHeaderHtml(), countriesUkStripHtml()].join("");
-  topHtml = applySharedPublicSidebar(topHtml, studentState, {
-    name: state.name
-  });
-  topHtml = applySharedHelloAspirant(topHtml, studentState, {
-    name: state.name,
-    avatarUrl: helloAvatar
-  });
-
-  const shellFields = {
-    name: state.name,
-    unreadCount: state.unreadCount,
-    premium: false,
-    notifications: state.notifications,
-    notificationReadOnly: Boolean(state.preview)
-  };
-  topHtml = applyAuthenticatedShell(topHtml, shellFields);
-  topHtml = applyStudentIdentity(topHtml, state, helloAvatar);
-
-  let footerHtml = getPublicFooterHtml();
-  footerHtml = applyAuthenticatedShell(footerHtml, shellFields);
-
-  topHtml = applyPremiumBusinessRule(topHtml);
-  footerHtml = applyPremiumBusinessRule(footerHtml);
 
   return (
     <LegacyPage page="documents" studentState={studentState}>
-      <div dangerouslySetInnerHTML={{ __html: topHtml }} />
+      <LivePublicChromeTop state={state} />
       <UploadYourDocsPreviewShell />
-      <div dangerouslySetInnerHTML={{ __html: footerHtml }} />
+      <PublicFooter />
     </LegacyPage>
   );
 }
@@ -109,7 +64,6 @@ async function PremiumFamilyB({
   await requirePremiumActor();
 
   const studentState = "authenticated_premium" as const;
-  const helloAvatar = await studentExperienceAvatarUrl(state);
   const studentId = studentSubjectId(state);
 
   let alertItems: string[] = [];
@@ -123,40 +77,16 @@ async function PremiumFamilyB({
     liveRows = [];
   }
 
-  let topHtml = [getPublicHeaderHtml(), countriesUkStripHtml()].join("");
-  topHtml = applySharedPublicSidebar(topHtml, studentState, {
-    name: state.name
-  });
-  topHtml = applySharedHelloAspirant(topHtml, studentState, {
-    name: state.name,
-    avatarUrl: helloAvatar
-  });
-
-  const shellFields = {
-    name: state.name,
-    unreadCount: state.unreadCount,
-    premium: true,
-    notifications: state.notifications,
-    notificationReadOnly: Boolean(state.preview)
-  };
-  topHtml = applyAuthenticatedShell(topHtml, shellFields);
-  topHtml = applyStudentIdentity(topHtml, state, helloAvatar);
-
-  let footerHtml = getPublicFooterHtml();
-  footerHtml = applyAuthenticatedShell(footerHtml, shellFields);
-
-  topHtml = applyPremiumBusinessRule(topHtml);
-  footerHtml = applyPremiumBusinessRule(footerHtml);
 
   return (
     <LegacyPage page="documents" studentState={studentState}>
-      <div dangerouslySetInnerHTML={{ __html: topHtml }} />
+      <LivePublicChromeTop state={state} />
       <UploadYourDocsPremiumShell
         alertItems={alertItems}
         liveRows={liveRows}
         readOnly={Boolean(state.preview)}
       />
-      <div dangerouslySetInnerHTML={{ __html: footerHtml }} />
+      <PublicFooter />
     </LegacyPage>
   );
 }
