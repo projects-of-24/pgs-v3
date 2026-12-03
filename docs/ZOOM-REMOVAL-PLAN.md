@@ -219,3 +219,11 @@ QC: 1728 clean (0 re-wraps, 0 cuts). Open, not fixed here:
 - Support Hub (shared module) at 750–800: contact column is nowrap; at real size the phone/email run into the blurb. Needs ~840px, screen gives 752. Tried baking it → worse at 1366. Owner decision.
 - "Our Programs" badge flagged 1–2px over its box at ≤1366; not visible in screenshots.
 - 601 / 390: extra lines (D6).
+
+## ZOOM-15 — Uni Tie-up lab (2026-12-03)
+
+Route `/preview/unitieup` → React chrome (HR-unitieup-1), owned split (HR-unitieup-2), zoom-free.
+Bake: `node scripts/zoom-bake-block.mjs --route /preview/unitieup --block .uni-tieup-preview-shell --out src/features/uni-tieup/uni-tieup-zoom-baked.css --keep-width '.uni-tieup-preview-shell, .uni-tieup-preview-shell *' --bake-media '(min-width: 601px) and (max-width: 1366px) | .uni-tieup-hero, .uni-tieup-hero *, .uni-tieup-intro, .uni-tieup-intro *'`
+- `--bake-media` Hero + Intro at 601–1366: without it, at 750–800 the hero impact card dropped below the text (row needs 624px, had 609) and the intro column (40rem) slid under the fixed #toggleBtn tab.
+QC: 1728 clean. 601–1366: same line counts everywhere (hero body + intro breaks move, no extra lines). 0 new cuts. 390 clean.
+Live `/unitieup` unchanged until its live switch.

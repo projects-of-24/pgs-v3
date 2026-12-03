@@ -19,7 +19,7 @@ describe("documentProfile (ZOOM-1)", () => {
   });
 
   it("carries the full owned-split route list (moved from layout.tsx unchanged)", () => {
-    expect(OWNED_SPLIT_ROUTES.size).toBe(39); // + /preview/purplepremiumhome (HR-premiumhome-2) + /preview/usmlerotation-body (HR-usmlerotation-2)
+    expect(OWNED_SPLIT_ROUTES.size).toBe(40); // + /preview/unitieup (HR-unitieup-2) · + /preview/purplepremiumhome (HR-premiumhome-2) + /preview/usmlerotation-body (HR-usmlerotation-2)
     for (const route of ["/preview/countries"]) {
       expect(documentProfileKey(route)).toBe("owned|noscripts");
     }
@@ -63,7 +63,7 @@ describe("needsFullDocumentLoad", () => {
 
 describe("ZOOM-2 zoom-free switch", () => {
   it("ZOOM-3…9 labs + live Explore + ZOOM-LIVE-A live pages + ZOOM-10 all countries are zoom-free", () => {
-    expect([...ZOOM_FREE_ROUTES]).toEqual(["/preview/header", "/preview/error-404", "/preview/about", "/preview/explorecountries", "/explorecountries", "/preview/finance", "/preview/scholarship", "/preview/purpleusmle-2", "/preview/purpleplab-2", "/preview/purpleamc-2", "/about", "/finance", "/scholarship", "/error_404", "/purpleusmle", "/purpleplab", "/purpleamc", "/preview/countries-2", "/countriesusa", "/countriesuk", "/countriesaus", "/countriescanada", "/countrieseurope", "/countriesfrance", "/countriesgermany", "/countriesmauritius", "/countriesnz", "/countriesothers", "/preview/purplepremiumhome", "/preview/purplenonmedical-2", "/preview/usmlerotation-body", "/preview/cvreadyprogram"]);
+    expect([...ZOOM_FREE_ROUTES]).toEqual(["/preview/header", "/preview/error-404", "/preview/about", "/preview/explorecountries", "/explorecountries", "/preview/finance", "/preview/scholarship", "/preview/purpleusmle-2", "/preview/purpleplab-2", "/preview/purpleamc-2", "/about", "/finance", "/scholarship", "/error_404", "/purpleusmle", "/purpleplab", "/purpleamc", "/preview/countries-2", "/countriesusa", "/countriesuk", "/countriesaus", "/countriescanada", "/countrieseurope", "/countriesfrance", "/countriesgermany", "/countriesmauritius", "/countriesnz", "/countriesothers", "/preview/purplepremiumhome", "/preview/purplenonmedical-2", "/preview/usmlerotation-body", "/preview/cvreadyprogram", "/preview/unitieup"]);
     expect(documentProfile("/finance")).toMatchObject({ isZoomFree: true, key: "owned-nozoom|noscripts" });
     expect(documentProfile("/countriesusa")).toMatchObject({ isZoomFree: true, key: "owned-nozoom|noscripts" });
     expect(documentProfile("/countriesuk")).toMatchObject({ isZoomFree: true, key: "owned-nozoom|noscripts" });

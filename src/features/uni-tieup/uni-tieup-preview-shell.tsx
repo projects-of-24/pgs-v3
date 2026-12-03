@@ -10,6 +10,8 @@ import { UniTieupHighlights } from "./uni-tieup-highlights";
 import { UniTieupInitiatives } from "./uni-tieup-initiatives";
 import { UniTieupIntro } from "./uni-tieup-intro";
 import "./uni-tieup-preview-shell.css";
+/* ZOOM-15 (2026-12-03): generated ×0.9 bake — only active on zoom-free routes (docs/ZOOM-REMOVAL-PLAN.md) */
+import "./uni-tieup-zoom-baked.css";
 
 type UniTieupPreviewShellProps = {
   /** Live route — same body as preview; marks `data-cutover=LIVE`. */
@@ -27,6 +29,7 @@ export function UniTieupPreviewShell({ live = false }: UniTieupPreviewShellProps
       data-shell-gate="p0"
       data-block-gate="ut4"
       data-cutover={live ? "LIVE" : "preview"}
+      data-pgs-zoom-baked=""
     >
       <div className="uni-tieup-preview-shell__body">
         <div
