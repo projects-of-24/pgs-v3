@@ -4,7 +4,7 @@ import { cmsPreviewRouteForSlug, cmsRouteForSlug, fallbackSeo, mergeCmsSeo } fro
 describe("CMS route metadata", () => {
   it("falls back to the approved public SEO slots", () => {
     expect(fallbackSeo("about").title).toContain("About");
-    expect(fallbackSeo("home").title).toBe("Get your details here");
+    expect(fallbackSeo("home").title).toBe("PurpleGuide — Your one-stop guide to studying abroad"); // SEO-2 owner brief 2026-12-03
     expect(fallbackSeo("countriesusa").title).toBe("Study in the USA");
   });
   it("uses cms_pages SEO and OG with empty-field fallbacks", () => {
