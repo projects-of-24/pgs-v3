@@ -144,7 +144,9 @@ export const ZOOM_FREE_ROUTES: ReadonlySet<string> = new Set<string>([
   /* ZOOM-12 (2026-12-02, owner GO): Non-medical lab-2 */
   "/preview/purplenonmedical-2",
   /* ZOOM-13 (2026-12-03, owner GO): USMLE Rotation lab */
-  "/preview/usmlerotation-body"
+  "/preview/usmlerotation-body",
+  /* ZOOM-14 (2026-12-03, owner GO): CV Ready lab */
+  "/preview/cvreadyprogram"
 ]);
 
 export type DocumentProfile = {
