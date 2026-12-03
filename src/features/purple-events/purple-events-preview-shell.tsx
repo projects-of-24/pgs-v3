@@ -19,6 +19,7 @@ import { PurpleEventsTestimonials } from "./purple-events-testimonials";
 import { PurpleEventsOutro } from "./purple-events-outro";
 import { PurpleEventsFaq } from "./purple-events-faq";
 import "./purple-events-preview-shell.css";
+import "./purple-events-zoom-baked.css";
 
 type PurpleEventsPreviewShellProps = {
   /** Live route — same body as preview; marks `data-cutover=LIVE`. */
@@ -32,6 +33,7 @@ export function PurpleEventsPreviewShell({
     <div
       className="purple-events-preview-shell"
       data-pgs-module="purple-events-lite-preview"
+      data-pgs-zoom-baked=""
       data-purple-events-family="public"
       data-detail-template="lite"
       data-figma-desktop="17071:11752"

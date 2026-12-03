@@ -92,6 +92,7 @@ export function PurpleEventsFaceLab() {
     <div
       className="pe-face-lab"
       data-pgs-module="purple-events-face-lab"
+      data-pgs-zoom-baked="" /* ZOOM-19: no bake needed — face artboards are authored at true Figma px */
       data-face-gate="face-pair-build"
       data-cutover="preview"
       data-figma-file={PGS_FACECARDS_FIGMA.fileKey}
