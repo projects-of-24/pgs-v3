@@ -29,7 +29,10 @@ describe("Premium frontend recovery contract", () => {
     expect(dashboard).not.toContain("Documents<br />Ready");
     expect(dashboard).not.toContain("canonical-prep-grid");
     expect(dashboard).not.toContain("dashboard-lower-callout");
-    expect(dashboard).toContain("getPublicFooterHtml");
+    // LIVE-8 (2026-12-03): React chrome replaces the string footer/header on the live feed.
+    expect(dashboard).toContain("<PublicFooter />");
+    expect(dashboard).toContain("LivePublicChromeTop");
+    expect(dashboard).not.toContain("getPublicFooterHtml");
     expect(dashboardAlias).toContain('redirect("/student/dashboard")');
   });
 

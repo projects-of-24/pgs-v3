@@ -1,33 +1,19 @@
 /**
  * Live `/purplenonmedical` — modular body (Hostinger-free cutover).
- * Same shell as `/preview/purplenonmedical` with `live`.
+ * LIVE-8 (2026-12-03): body = lab-2 `PremiumNonmedical2Shell` (owner QC #57, zoom-free bake) +
+ * React chrome (<LivePublicChromeTop/> · <PublicFooter/>). Old `premium-nonmedical` shell no longer served here.
  * Hostinger `purpleNonMedicalHtml` is not served.
- * This page owns `src/features/premium-nonmedical`. Medical folders must not import it.
  */
 import { LegacyPage } from "@/components/legacy-page";
-import { applyStudentIdentity } from "@/components/recovered-student-legacy-page";
-import { PremiumNonmedicalPreviewShell } from "@/features/premium-nonmedical/premium-nonmedical-preview-shell";
+import { LivePublicChromeTop } from "@/features/shell/live-public-chrome-top";
+import { PublicFooter } from "@/features/shell/public-footer";
+import { PremiumNonmedical2Shell } from "@/features/premium-nonmedical-2/premium-nonmedical-2-shell";
 import { getUsmleRotationPicksCourses } from "@/features/usmlerotation/get-usmle-rotation-picks-courses";
-import {
-  applyUnivMeetToHeaderHtml,
-  buildPublicStripHtml
-} from "@/features/shell/public-strip";
-import { getPublishedUnivMeet } from "@/features/shell/univmeet-slots";
 import "@/features/shell/legacy-header-breakpoints.css";
-import { applyAuthenticatedShell } from "@/lib/account-shell";
 import { cmsMetadata } from "@/lib/cms-metadata";
-import { applyPremiumBusinessRule } from "@/lib/premium-business-rule";
 import {
-  resolveStudentExperience,
-  studentExperienceAvatarUrl
+  resolveStudentExperience
 } from "@/lib/student-experience";
-import {
-  applySharedHelloAspirant,
-  HELLO_ASPIRANT_DEFAULT_AVATAR
-} from "@/legacy/pages/hello-aspirant";
-import { getPublicFooterHtml } from "@/legacy/pages/public-footer";
-import { getPublicHeaderHtml } from "@/legacy/pages/public-header";
-import { applySharedPublicSidebar } from "@/legacy/pages/public-sidebar";
 
 export async function generateMetadata() {
   return cmsMetadata("purplenonmedical");
@@ -36,52 +22,16 @@ export async function generateMetadata() {
 export const dynamic = "force-dynamic";
 
 export default async function PurpleNonMedicalPage() {
-  const [state, univMeet, picksCourses] = await Promise.all([
+  const [state, picksCourses] = await Promise.all([
     resolveStudentExperience(),
-    getPublishedUnivMeet(),
     getUsmleRotationPicksCourses()
   ]);
   const studentState = state?.kind ?? "anonymous";
-  const helloAvatar =
-    state && state.kind !== "anonymous"
-      ? await studentExperienceAvatarUrl(state)
-      : HELLO_ASPIRANT_DEFAULT_AVATAR;
-
-  let topHtml = [
-    applyUnivMeetToHeaderHtml(getPublicHeaderHtml(), univMeet),
-    buildPublicStripHtml(univMeet)
-  ].join("");
-  topHtml = applySharedPublicSidebar(topHtml, studentState, {
-    name: state && state.kind !== "anonymous" ? state.name : "User"
-  });
-  topHtml = applySharedHelloAspirant(topHtml, studentState, {
-    name: state && state.kind !== "anonymous" ? state.name : "Aspirant",
-    avatarUrl: helloAvatar
-  });
-
-  let footerHtml = getPublicFooterHtml();
-
-  if (state && state.kind !== "anonymous") {
-    const shellFields = {
-      name: state.name,
-      unreadCount: state.unreadCount,
-      premium: state.kind === "authenticated_premium",
-      notifications: state.notifications,
-      notificationReadOnly: Boolean(state.preview)
-    };
-    topHtml = applyAuthenticatedShell(topHtml, shellFields);
-    topHtml = applyStudentIdentity(topHtml, state, helloAvatar);
-    footerHtml = applyAuthenticatedShell(footerHtml, shellFields);
-  }
-
-  topHtml = applyPremiumBusinessRule(topHtml);
-  footerHtml = applyPremiumBusinessRule(footerHtml);
 
   return (
     <LegacyPage page="purplenonmedical" studentState={studentState}>
-      <div dangerouslySetInnerHTML={{ __html: topHtml }} />
-      <PremiumNonmedicalPreviewShell
-        live
+      <LivePublicChromeTop state={state && state.kind !== "anonymous" ? state : null} />
+      <PremiumNonmedical2Shell
         picks={picksCourses.map((row) => ({
           id: row.card.id,
           href: row.card.href,
@@ -92,7 +42,7 @@ export default async function PurpleNonMedicalPage() {
           imageAlt: row.card.imageAlt
         }))}
       />
-      <div dangerouslySetInnerHTML={{ __html: footerHtml }} />
+      <PublicFooter />
     </LegacyPage>
   );
 }

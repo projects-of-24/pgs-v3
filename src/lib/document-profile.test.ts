@@ -11,7 +11,7 @@ import {
 describe("documentProfile (ZOOM-1)", () => {
   it("keeps the root layout's previous rules", () => {
     expect(documentProfile("/about")).toMatchObject({ isOwnedSplitRoute: true, skipLegacyChromeScripts: true, key: "owned-nozoom|noscripts" });
-    expect(documentProfile("/purplepremiumhome")).toMatchObject({ isOwnedSplitRoute: false, skipLegacyChromeScripts: false, key: "hostinger|scripts" });
+    expect(documentProfile("/purpleevents")).toMatchObject({ isOwnedSplitRoute: false, skipLegacyChromeScripts: false, key: "hostinger|scripts" });
     expect(documentProfile("/preview/programs-courses")).toMatchObject({ isPreviewLab: true, isOwnedSplitRoute: false, key: "hostinger|noscripts" });
     expect(documentProfile("/workspace/students")).toMatchObject({ isWorkspaceSurface: true, key: "hostinger|noscripts" });
     expect(documentProfile("/ops")).toMatchObject({ key: "hostinger|scripts" });
@@ -19,14 +19,14 @@ describe("documentProfile (ZOOM-1)", () => {
   });
 
   it("carries the full owned-split route list (moved from layout.tsx unchanged)", () => {
-    expect(OWNED_SPLIT_ROUTES.size).toBe(49); // + 2 purple-events labs (HR-events-2) · + 2 upload-your-docs labs (HR-uyd-2) · + 2 track-progress labs (HR-ftp-2) · + 3 student-feed labs (HR-feed-2) · + /preview/unitieup (HR-unitieup-2) · + /preview/purplepremiumhome (HR-premiumhome-2) + /preview/usmlerotation-body (HR-usmlerotation-2)
+    expect(OWNED_SPLIT_ROUTES.size).toBe(57); // + 8 live pages (LIVE-8) · + 2 purple-events labs (HR-events-2) · + 2 upload-your-docs labs (HR-uyd-2) · + 2 track-progress labs (HR-ftp-2) · + 3 student-feed labs (HR-feed-2) · + /preview/unitieup (HR-unitieup-2) · + /preview/purplepremiumhome (HR-premiumhome-2) + /preview/usmlerotation-body (HR-usmlerotation-2)
     for (const route of ["/preview/countries"]) {
       expect(documentProfileKey(route)).toBe("owned|noscripts");
     }
     // ZOOM-6 LIVE + ZOOM-LIVE-A: owned split, but zoom-free
     for (const route of ["/explorecountries", "/purpleusmle", "/error_404", "/preview/cvreadyprogram" /* ZOOM-14 */, "/preview/purpleevents-lite", "/preview/purpleevents-face" /* ZOOM-19 */]) expect(documentProfileKey(route)).toBe("owned-nozoom|noscripts");
-    expect(documentProfileKey("/cvreadyprogram")).toBe("hostinger|scripts");
-    expect(documentProfileKey("/purplepremiumhome")).toBe("hostinger|scripts"); // live waits for Phase 3 + owner QC
+    expect(documentProfileKey("/programsfull")).toBe("hostinger|scripts");
+    for (const route of ["/purplepremiumhome", "/cvreadyprogram", "/student/dashboard", "/upload_your_doc" /* LIVE-8 */]) expect(documentProfileKey(route)).toBe("owned-nozoom|noscripts");
     expect(documentProfileKey("/preview/purplepremiumhome")).toBe("owned-nozoom|noscripts");
   });
 
@@ -39,7 +39,7 @@ describe("documentProfile (ZOOM-1)", () => {
 describe("needsFullDocumentLoad", () => {
   it("forces a full load when crossing Hostinger ↔ owned", () => {
     expect(needsFullDocumentLoad("hostinger|scripts", "/about")).toBe(true);
-    expect(needsFullDocumentLoad("owned|noscripts", "/purplepremiumhome")).toBe(true);
+    expect(needsFullDocumentLoad("owned|noscripts", "/purpleevents")).toBe(true);
   });
 
   it("forces a full load when only the legacy-script side differs", () => {
@@ -49,7 +49,7 @@ describe("needsFullDocumentLoad", () => {
 
   it("keeps fast client navigation inside the same profile", () => {
     expect(needsFullDocumentLoad("owned|noscripts", "/preview/countries")).toBe(false);
-    expect(needsFullDocumentLoad("hostinger|scripts", "/purplepremiumhome")).toBe(false);
+    expect(needsFullDocumentLoad("hostinger|scripts", "/purpleevents")).toBe(false);
   });
 
   it("never touches logout, API, asset or file links, or an unknown document", () => {
@@ -63,7 +63,7 @@ describe("needsFullDocumentLoad", () => {
 
 describe("ZOOM-2 zoom-free switch", () => {
   it("ZOOM-3…9 labs + live Explore + ZOOM-LIVE-A live pages + ZOOM-10 all countries are zoom-free", () => {
-    expect([...ZOOM_FREE_ROUTES]).toEqual(["/preview/header", "/preview/error-404", "/preview/about", "/preview/explorecountries", "/explorecountries", "/preview/finance", "/preview/scholarship", "/preview/purpleusmle-2", "/preview/purpleplab-2", "/preview/purpleamc-2", "/about", "/finance", "/scholarship", "/error_404", "/purpleusmle", "/purpleplab", "/purpleamc", "/preview/countries-2", "/countriesusa", "/countriesuk", "/countriesaus", "/countriescanada", "/countrieseurope", "/countriesfrance", "/countriesgermany", "/countriesmauritius", "/countriesnz", "/countriesothers", "/preview/purplepremiumhome", "/preview/purplenonmedical-2", "/preview/usmlerotation-body", "/preview/cvreadyprogram", "/preview/unitieup", "/preview/student-feed", "/preview/student-feed-anonymous", "/preview/student-feed-premium", "/preview/feed-track-progress", "/preview/feed-track-progress-premium", "/preview/upload-your-docs", "/preview/upload-your-docs-premium", "/preview/purpleevents-lite", "/preview/purpleevents-face"]);
+    expect([...ZOOM_FREE_ROUTES]).toEqual(["/preview/header", "/preview/error-404", "/preview/about", "/preview/explorecountries", "/explorecountries", "/preview/finance", "/preview/scholarship", "/preview/purpleusmle-2", "/preview/purpleplab-2", "/preview/purpleamc-2", "/about", "/finance", "/scholarship", "/error_404", "/purpleusmle", "/purpleplab", "/purpleamc", "/preview/countries-2", "/countriesusa", "/countriesuk", "/countriesaus", "/countriescanada", "/countrieseurope", "/countriesfrance", "/countriesgermany", "/countriesmauritius", "/countriesnz", "/countriesothers", "/preview/purplepremiumhome", "/preview/purplenonmedical-2", "/preview/usmlerotation-body", "/preview/cvreadyprogram", "/preview/unitieup", "/preview/student-feed", "/preview/student-feed-anonymous", "/preview/student-feed-premium", "/preview/feed-track-progress", "/preview/feed-track-progress-premium", "/preview/upload-your-docs", "/preview/upload-your-docs-premium", "/preview/purpleevents-lite", "/preview/purpleevents-face", "/purplepremiumhome", "/purplenonmedical", "/usmlerotation", "/cvreadyprogram", "/unitieup", "/student/dashboard", "/feed_track_progress", "/upload_your_doc"]);
     expect(documentProfile("/finance")).toMatchObject({ isZoomFree: true, key: "owned-nozoom|noscripts" });
     expect(documentProfile("/countriesusa")).toMatchObject({ isZoomFree: true, key: "owned-nozoom|noscripts" });
     expect(documentProfile("/countriesuk")).toMatchObject({ isZoomFree: true, key: "owned-nozoom|noscripts" });
@@ -81,7 +81,7 @@ describe("ZOOM-2 zoom-free switch", () => {
   });
 
   it("never applies to Hostinger-CSS routes (their style.css keeps the zoom)", () => {
-    expect(documentProfile("/purplepremiumhome", new Set(["/purplepremiumhome"]))).toMatchObject({ isZoomFree: false, key: "hostinger|scripts" });
+    expect(documentProfile("/purpleevents", new Set(["/purpleevents"]))).toMatchObject({ isZoomFree: false, key: "hostinger|scripts" });
   });
 
   it("crossing zoomed ↔ zoom-free owned pages forces a full load", () => {
