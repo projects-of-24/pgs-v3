@@ -261,3 +261,8 @@ Two bakes (shared `.uyd-preview-shell`, block = module attribute): `--keep-width
 Table fix (owner pick "shrink table text 601–800"): the docs table has no iPad band, so at 601–800 zoom-free it ran desk type at real size ("UPLOADED ON" split mid-word at 601, dates under the badges, names +1 line at 750–800). New generator flag `--bake-type-media "media|sel"` emits the ×0.9 type for the table only inside that band — same as the zoomed OG (Bebas heads 32.4, names/dates 21.6, badge/btn 16.2; nothing live under 16). Phone-only <16 rules land inside `max-width:600` and never fire. 801–1366 left as is (fits).
 QC: 1728 · 1366 · 1100 · 800 · 750 · 601 · 390 — table height equal, 0 re-wraps, 0 overlaps on both labs. Family A 601 "runs into .uyd-table-stub__forlocked" = QC false positive (overlay `inset:0` edge moves ~5px because the zoomed OG table spilled sideways 543→603; zoom-free fits); screenshots identical line for line.
 Live `/upload_your_doc` unchanged.
+
+### UYD-TYPE-1 — docs table type (2026-12-03, owner GO AHEAD option A)
+Owner: table text 24px looked big → Roboto names/dates **18px**; Bebas heads 36 → **30px** (DS Bebas floor; a straight ×0.75 = 27 would break it). Line heights are ratios (1.35 / 1) so they shrink with the text. Badges/buttons already 18 — unchanged. Phone (≤600, own 14px band) unchanged (390: same sizes, same table height).
+601–800 table shrink dropped (18/30 fits by itself); kept for `.uyd-table-stub__btn` only — Premium "re-upload" spilled 4px at 601–649 at 18px. Bakes: `--keep-width '<M>, <M> *' --bake-type-media '(min-width: 601px) and (max-width: 800px) | .uyd-table-stub__btn'`.
+Check 601 · 800 · 1100 · 1728, both labs: no sideways spill, no mid-word head breaks, no dates under badges.
