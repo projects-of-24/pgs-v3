@@ -31,7 +31,9 @@
 4. **Phone** `+91 95665 66298` — already shown on live Support Hub blocks; used in JSON-LD + llms.txt. Owner to confirm it is the public line.
 5. **Policy pages** — footer "Privacy Policy / Terms & Conditions / Refund Policy" link to `#`. Razorpay and Stripe both require these (plus a contact page) to be live before payments are approved. Needs the owner's real rules — never invented.
 
-## SEO-3 draft — "About PurpleGuide" FAQ (OWNER APPROVAL NEEDED before it goes on any page)
+## SEO-3 — site FAQ (owner APPROVED 2026-12-03 · built on `feat/seo-3`)
+
+Source of truth: `src/lib/site-faq.ts`. About tabs: Programme Details = Q1, Q2, Q3, Q7, Q8 · Programme Learning Experience = Q4, Q5, Q6 · Refund = empty. Premium FAQs (USMLE/PLAB/AMC shared + Non-medical) = Q1, Q2, Q5, Q7, Q8. FAQPage JSON-LD on `/about` only (one page per Q&A set). `/llms.txt` gets a `## FAQ` section. About closed rows: padding/visibility fix (closed answers peeked once rows had real text).
 
 Written only from the owner brief + what live pages already say. Proposed home: About page FAQ tabs (empty today) + replace the shared Premium FAQ "Lorem ipsum", then FAQPage JSON-LD from the same data.
 
@@ -40,15 +42,16 @@ Written only from the owner brief + what live pages already say. Proposed home: 
 3. **Which countries do you cover?** — The USA, UK, Canada, Australia, Europe, Germany, France, New Zealand, Mauritius and more. Each country page covers admissions, costs, visas and scholarships.
 4. **What are PurpleGuide webinars?** — Live sessions with leaders from the field. See upcoming topics and facilitators and book a seat on Purple Events.
 5. **How does the document portal work?** — With Purple Premium you get a private workspace: upload your documents, see what is still needed, and your PurpleGuide mentor reviews them and guides you on the next step.
-6. **Why do you teach studying with AI?** — AI tools are now part of how students learn. We guide you on how to use them well — to study, plan and prepare — while building your own skills. *(owner to confirm wording)*
+6. **Why do you teach studying with AI?** — AI tools are now part of how students learn. We guide you on how to use them well — to study, plan and prepare — while building your own skills.
 7. **Do you help with funding and scholarships?** — Yes. See Study Abroad Finance for education-loan guidance and the #PGS Scholarship Guide for scholarships.
 8. **How do I contact PurpleGuide?** — Email hello@purpleguide.study or connect@purpleguide.study, or call +91 95665 66298.
 9. **Refunds and cancellations** — *blank until the owner's refund policy exists (needs: what is refundable — Premium / courses / events; time window; how to request; processing time).*
 
 ## Next (proposals, not approved)
 
-- **SEO-3** About FAQ + Premium FAQ copy (draft above) + FAQPage JSON-LD — after owner approves the copy.
-- **SEO-3** `Course` / `Event` JSON-LD on `/programsfull/program/:id` + `/purpleevents/session/:id` (from CMS catalog rows) + per-id canonicals — with the Events/Courses cutover.
-- **SEO-4** `BreadcrumbList` on country + program pages.
+- **SEO-4** `Course` / `Event` JSON-LD on `/programsfull/program/:id` + `/purpleevents/session/:id` (from CMS catalog rows) + per-id canonicals — with the Events/Courses cutover.
+- **SEO-5** `BreadcrumbList` on country + program pages.
 - **AEO** content: one clear question-and-answer paragraph per key page (owner copy).
 - Search Console: submit `https://www.purpleguide.study/sitemap.xml` after deploy (owner account).
+
+- **POLICY-1** Terms · Privacy · Refund/Cancellation · Delivery pages + footer links (Razorpay/Stripe India) — needs owner refund answers (refundable? · conditions · how to request · timeline) + price list.
