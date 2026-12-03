@@ -92,7 +92,10 @@ const seo = (title: string, description: string): SeoSlots => ({
 });
 
 const destination = (destinationName: string, titleLineTwo: string): DestinationContent => ({
-  ...seo(`Study in ${destinationName}`, `PurpleGuide study, admission, cost, visa and scholarship guidance for ${destinationName}.`),
+  /* SEO-2: "Abroad" (countriesothers) read as "Study in Abroad" — say "Study Abroad" instead. */
+  ...(destinationName === "Abroad"
+    ? seo("Study Abroad: More Countries", "Study abroad beyond our main destinations with PurpleGuide: admissions, costs, visas and scholarships for short- or long-term study.")
+    : seo(`Study in ${destinationName}`, `Study in ${destinationName} with PurpleGuide: admissions, costs, visas and scholarships — a complete guide for students planning short- or long-term study.`)),
   destinationName,
   titleLineOne: "Comprehensive Guide to",
   titleLineTwo,
@@ -101,8 +104,8 @@ const destination = (destinationName: string, titleLineTwo: string): Destination
   contactCta: "Got Questions? Talk to Us"
 });
 
-const pathway = (title: string): PathwayContent => ({
-  ...seo(title, `${title} pathway guidance from PurpleGuide.`),
+const pathway = (title: string, description: string): PathwayContent => ({
+  ...seo(title, description),
   heroHeading: "Get Into Your Dream University Abroad with a Structured Workflow",
   premiumHeading: "Why We Built #PurplePremium (And Why It Matters)",
   pathwayHeading: "#purplePremium MEDICAL PATHWAY",
@@ -110,7 +113,7 @@ const pathway = (title: string): PathwayContent => ({
 });
 
 export const defaultPublicContent: PublicContentMap = {
-  about: { ...seo("About PurpleGuide", "Meet PurpleGuide and the admission experts behind #PGS."), heroHeading: "#PGS Scholarship Guide", acceptanceHeading: "Why 98% of Our Students Get Accepted", audienceHeading: "Who is #PGS for?" },
+  about: { ...seo("About PurpleGuide", "Meet PurpleGuide (#PGS): the mentors and admission experts helping students plan, apply for and study abroad — and learn how to study well in the age of AI."), heroHeading: "#PGS Scholarship Guide", acceptanceHeading: "Why 98% of Our Students Get Accepted", audienceHeading: "Who is #PGS for?" },
   contact: { ...seo("Contact PurpleGuide", "Contact PurpleGuide for study-abroad and admissions guidance."), heroHeading: "Contact us", supportHeading: "Do you need help? Contact with us now!", formHeading: "Get In Touch", submitLabel: "Send message" },
   countriesaus: destination("Australia", "Studying in Australia"),
   countriescanada: destination("Canada", "Studying in Canada"),
@@ -122,26 +125,26 @@ export const defaultPublicContent: PublicContentMap = {
   countriesothers: destination("Abroad", "Studying Abroad"),
   countriesuk: destination("the UK", "Studying in the UK"),
   countriesusa: destination("the USA", "Studying in the USA"),
-  cvreadyprogram: { ...seo("CV-Ready Programs", "Explore PurpleGuide programs and courses that strengthen your profile."), heroHeading: "Courses That Actually Count", filterHeading: "Filter out above or select a pre selected group below.", saveLoginPrompt: "Log in to save this program" },
-  explorecountries: { ...seo("Explore Countries", "Compare PurpleGuide study destinations."), heroHeading: "Get Into Your Dream University Abroad with a Structured Workflow", primaryCta: "Explore Countries" },
-  finance: { ...seo("Study Abroad Finance", "Education loan and study-abroad funding guidance."), heroHeading: "Secure Your Abroad Education Loan starting at 8.33%*", introHeading: "Your study plan’s ready. Is your funding too ?", fundingCta: "Talk to our funding team today!", faqHeading: "FAQ’s" },
+  cvreadyprogram: { ...seo("CV-Ready Programs", "CV-Ready programs from PurpleGuide: short-term courses, internships and sessions that strengthen your profile before you study abroad."), heroHeading: "Courses That Actually Count", filterHeading: "Filter out above or select a pre selected group below.", saveLoginPrompt: "Log in to save this program" },
+  explorecountries: { ...seo("Explore Countries", "Compare study-abroad destinations — USA, UK, Canada, Australia, Europe, Germany, France, New Zealand, Mauritius and more — with a structured PurpleGuide workflow."), heroHeading: "Get Into Your Dream University Abroad with a Structured Workflow", primaryCta: "Explore Countries" },
+  finance: { ...seo("Study Abroad Finance", "Plan how to fund your studies abroad: education-loan and funding guidance from the PurpleGuide funding team."), heroHeading: "Secure Your Abroad Education Loan starting at 8.33%*", introHeading: "Your study plan’s ready. Is your funding too ?", fundingCta: "Talk to our funding team today!", faqHeading: "FAQ’s" },
   "forgot-password": { ...seo("Reset your password", "Secure PurpleGuide account recovery."), heading: "Time for a quick security refresh?", submitLabel: "Send reset link" },
   login: { ...seo("Log in to PurpleGuide", "Secure access to your PurpleGuide student account."), heading: "Welcome back", submitLabel: "Login" },
   "program-detail": { ...seo("Program Details", "PurpleGuide program details, highlights, eligibility and fees."), heroHeading: "Program details", filterHeading: "explore Program Highlights", saveLoginPrompt: "Log in to save this program" },
-  purpleamc: pathway("AMC Pathway"),
+  purpleamc: pathway("AMC Pathway", "AMC pathway for doctors aiming to practise in Australia: a structured #PurplePremium workflow with PurpleGuide mentors."),
   purpleboard: { ...seo("Purple Board", "PurpleGuide courses and weekly wall."), heroHeading: "#purpleboard", filterHeading: "#weeklywall", saveLoginPrompt: "Log in to save this course" },
-  purpleevents: { ...seo("Purple Events", "Discover upcoming PurpleGuide sessions and facilitators."), sessionsHeading: "Upcoming Sessions", topicsHeading: "What We’ll Cover in This Session:", bookingCta: "Book Now" },
+  purpleevents: { ...seo("Purple Events", "Upcoming PurpleGuide webinars and sessions with field leaders: topics, facilitators and booking."), sessionsHeading: "Upcoming Sessions", topicsHeading: "What We’ll Cover in This Session:", bookingCta: "Book Now" },
   "purpleevents-session": { ...seo("Purple Event Session", "PurpleGuide event session details and booking."), sessionsHeading: "Upcoming Sessions", topicsHeading: "What We’ll Cover in This Session", bookingCta: "Book Now" },
-  purplenonmedical: pathway("Non-Medical Pathway"),
-  purpleplab: pathway("PLAB Pathway"),
-  purplepremiumhome: { ...seo("Purple Premium", "Explore PurpleGuide Premium guidance and workflows."), heroHeading: "Explore #PGS", overviewLabel: "OVERVIEW", applicationCta: "Join Purple Premium", videoCta: "Watch Video" },
-  purpleusme: pathway("USMLE Pathway"),
-  scholarship: { ...seo("PurpleGuide Scholarship Guide", "Find and prepare for study-abroad scholarships."), heroHeading: "#PGS Scholarship Guide", scenariosHeading: "We’ve added a few common student scenarios below", applicationCta: "Apply Now" },
+  purplenonmedical: pathway("Non-Medical Pathway", "Non-medical study-abroad pathway — Master’s, STEM and other programs — with a structured #PurplePremium workflow and PurpleGuide mentors."),
+  purpleplab: pathway("PLAB Pathway", "PLAB pathway for doctors aiming to practise in the UK: a structured #PurplePremium workflow with PurpleGuide mentors."),
+  purplepremiumhome: { ...seo("Purple Premium", "Purple Premium: your own study-abroad workspace — upload documents, track progress and get guidance from your PurpleGuide mentor."), heroHeading: "Explore #PGS", overviewLabel: "OVERVIEW", applicationCta: "Join Purple Premium", videoCta: "Watch Video" },
+  purpleusme: pathway("USMLE Pathway", "USMLE pathway for doctors aiming at the USA: a structured #PurplePremium workflow with PurpleGuide mentors."),
+  scholarship: { ...seo("PurpleGuide Scholarship Guide", "The #PGS Scholarship Guide: find study-abroad scholarships and see how to prepare, with common student scenarios."), heroHeading: "#PGS Scholarship Guide", scenariosHeading: "We’ve added a few common student scenarios below", applicationCta: "Apply Now" },
   simplehome: { ...seo("PurpleGuide", "PurpleGuide study-abroad admissions guidance."), heroHeading: "#pgs", overviewLabel: "OVERVIEW", applicationCta: "Join Purple Premium", videoCta: "Watch Video" },
   signup: { ...seo("Complete your PurpleGuide profile", "Complete your secure PurpleGuide student profile."), heading: "Complete your profile", submitLabel: "Continue" },
   studentresources: { ...seo("Student Resources", "Key dates, deadlines, facts and events for study-abroad applicants."), datesHeading: "Upcoming Key Dates", deadlinesHeading: "Deadlines & Updates", factsHeading: "Study Abroad Facts You Probably Didn’t Know", subscribeCta: "Subscribe" },
-  unitieup: { ...seo("University Partnerships", "Partner with PurpleGuide on university initiatives."), heroHeading: "with university partnerships", initiativesHeading: "Co-Developed Initiatives", partnershipCta: "Ready to Partner With Us?" },
-  usmlerotation: { ...seo("USA Clinical Rotations", "Clinical rotation guidance for international medical graduates."), heroHeading: "USA Clinical Rotations", benefitHeading: "For International Medical Graduates (IMGs) going to the USA, clinical rotations are your chance to:", applicationCta: "START YOUR USA CLINICAL EXPERIENCE THE RIGHT WAY." },
+  unitieup: { ...seo("University Partnerships", "University partnerships with PurpleGuide: co-developed initiatives with universities that welcome study-abroad students."), heroHeading: "with university partnerships", initiativesHeading: "Co-Developed Initiatives", partnershipCta: "Ready to Partner With Us?" },
+  usmlerotation: { ...seo("USA Clinical Rotations", "USA clinical rotations for international medical graduates (IMGs): how rotations help, and how PurpleGuide helps you start your US clinical experience the right way."), heroHeading: "USA Clinical Rotations", benefitHeading: "For International Medical Graduates (IMGs) going to the USA, clinical rotations are your chance to:", applicationCta: "START YOUR USA CLINICAL EXPERIENCE THE RIGHT WAY." },
   "reset-password": { ...seo("Choose a new password", "Secure PurpleGuide password reset."), heading: "Create a new password", submitLabel: "Reset password" },
   "change-password": { ...seo("Change your password", "Secure PurpleGuide password change."), heading: "Change password", submitLabel: "Update password" },
   "error-404": { ...seo("Page not found", "The requested PurpleGuide page could not be found."), heading: "That didn’t load!", homeCta: "Back to home" }

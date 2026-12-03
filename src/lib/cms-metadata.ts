@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { getCmsPreviewRevision } from "@/lib/content-preview";
 import { defaultPageContent } from "@/lib/content";
 import { defaultPublicContent, type PublicContentSlug } from "@/lib/public-content";
+import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/public-site";
 import { getSupabasePublicConfig } from "@/lib/supabase/config";
 
 const slugRoutes: Record<string, string> = {
@@ -44,6 +45,12 @@ const slugRoutes: Record<string, string> = {
   "error-404": "/error_404"
 };
 
+/** SEO-2: reverse lookup (route → CMS slug) for sitemap-driven files such as /llms.txt. */
+export function cmsSlugForRoute(route: string): string | null {
+  for (const [slug, path] of Object.entries(slugRoutes)) if (path === route) return slug;
+  return null;
+}
+
 export function cmsRouteForSlug(slug: string): string {
   return slugRoutes[slug] ?? `/${slug}`;
 }
@@ -60,7 +67,8 @@ export function fallbackSeo(slug: string): { title: string; description: string 
     return { title: content.seoTitle, description: content.seoDescription };
   }
   if (slug === "home") {
-    return { title: "Get your details here", description: defaultPageContent.home.heroSupport };
+    /* SEO-2: was "Get your details here" (a form heading) — now the brand + site description. */
+    return { title: SITE_TITLE, description: SITE_DESCRIPTION };
   }
   if (slug === "countriesusa") {
     return { title: "Study in the USA", description: defaultPageContent.countriesusa.subtitle };

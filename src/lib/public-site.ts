@@ -7,6 +7,24 @@ import { normalizeHostname, resolveStaffHost } from "@/lib/staff-hosts";
 
 export const PUBLIC_SITE_ORIGIN = "https://www.purpleguide.study";
 
+/**
+ * SEO-2 (2026-12-03): brand copy — from the owner's own words (one-stop study-abroad guide · short- and long-term
+ * courses · webinars with field leaders · studying in the age of AI · document portal + mentor guidance).
+ */
+export const SITE_NAME = "PurpleGuide";
+export const SITE_TAGLINE = "Your one-stop guide to studying abroad";
+export const SITE_TITLE = `${SITE_NAME} — ${SITE_TAGLINE}`;
+export const SITE_DESCRIPTION =
+  "PurpleGuide is your one-stop study-abroad guide: short- and long-term courses, webinars with field leaders, mentor support and how to study well with AI.";
+
+/** Public organisation facts already shown on the live site (footer + Support Hub). Socials: owner to supply. */
+export const ORGANIZATION = {
+  logoPath: "/assets/img/logo-transparent.png",
+  emails: ["hello@purpleguide.study", "connect@purpleguide.study"],
+  telephone: "+91-95665-66298",
+  sameAs: [] as string[]
+} as const;
+
 const PUBLIC_INDEX_HOSTS = new Set(["www.purpleguide.study", "purpleguide.study"]);
 
 /** Only the production public hosts are indexable. Staff hosts, Vercel previews and localhost are not. */

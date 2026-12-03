@@ -5,36 +5,56 @@ import type { ReactNode } from "react";
 import { DocumentProfileGuard } from "@/components/document-profile-guard";
 import { StudentSidebarStateProvider } from "@/components/student-sidebar-state-provider";
 import { documentProfile } from "@/lib/document-profile";
-import { PUBLIC_SITE_ORIGIN } from "@/lib/public-site";
+import { ORGANIZATION, PUBLIC_SITE_ORIGIN, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_TITLE } from "@/lib/public-site";
 import "./globals.css";
 
 export const metadata: Metadata = {
   /* SEO-1: absolute og:url / canonical on every page (was relative "/finance"). */
   metadataBase: new URL(PUBLIC_SITE_ORIGIN),
-  title: { default: "#PGS", template: "%s | #PGS" },
-  description: "PurpleGuide parity-proof migration"
+  title: { default: SITE_TITLE, template: "%s | #PGS" },
+  /* SEO-2: was "PurpleGuide parity-proof migration". */
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  openGraph: { siteName: SITE_NAME, type: "website", locale: "en_IN" }
 };
 
 /**
- * SEO-1: Organization + WebSite structured data (search engines + AI answers).
- * Only facts already in the product: name "PurpleGuide" (CMS fallbacks), "#PGS" (site title), the www address.
- * No logo / social links / contact here until the owner supplies them (never invent).
+ * SEO-1/SEO-2: Organization + WebSite structured data (search engines + AI answers).
+ * Facts = what the live site already shows (name, logo, footer emails, Support Hub phone) + owner's description.
+ * sameAs (Instagram etc.) stays empty until the owner supplies the links — never invent.
  */
 const SITE_JSON_LD = JSON.stringify({
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "Organization",
+      "@type": "EducationalOrganization",
       "@id": `${PUBLIC_SITE_ORIGIN}/#organization`,
-      name: "PurpleGuide",
-      alternateName: "#PGS",
-      url: `${PUBLIC_SITE_ORIGIN}/`
+      name: SITE_NAME,
+      alternateName: ["#PGS", "#purpleGuide.study"],
+      url: `${PUBLIC_SITE_ORIGIN}/`,
+      logo: `${PUBLIC_SITE_ORIGIN}${ORGANIZATION.logoPath}`,
+      slogan: SITE_TAGLINE,
+      description: SITE_DESCRIPTION,
+      email: ORGANIZATION.emails[0],
+      contactPoint: [
+        {
+          "@type": "ContactPoint",
+          contactType: "general enquiries",
+          email: ORGANIZATION.emails[0],
+          telephone: ORGANIZATION.telephone,
+          availableLanguage: ["English"]
+        },
+        { "@type": "ContactPoint", contactType: "general enquiries", email: ORGANIZATION.emails[1] }
+      ],
+      ...(ORGANIZATION.sameAs.length ? { sameAs: ORGANIZATION.sameAs } : {})
     },
     {
       "@type": "WebSite",
       "@id": `${PUBLIC_SITE_ORIGIN}/#website`,
-      name: "PurpleGuide",
+      name: SITE_NAME,
       url: `${PUBLIC_SITE_ORIGIN}/`,
+      description: SITE_DESCRIPTION,
+      inLanguage: "en",
       publisher: { "@id": `${PUBLIC_SITE_ORIGIN}/#organization` }
     }
   ]

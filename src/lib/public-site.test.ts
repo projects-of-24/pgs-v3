@@ -29,3 +29,20 @@ describe("public site SEO rules (SEO-1)", () => {
     }
   });
 });
+
+describe("brand copy + llms.txt (SEO-2)", async () => {
+  const { SITE_DESCRIPTION, SITE_TITLE } = await import("./public-site");
+  const { buildLlmsTxt } = await import("./llms-txt");
+  it("site description fits a search snippet", () => {
+    expect(SITE_DESCRIPTION.length).toBeLessThanOrEqual(160);
+    expect(SITE_TITLE).toContain("PurpleGuide");
+  });
+  it("llms.txt lists every sitemap page with an absolute URL", () => {
+    const text = buildLlmsTxt();
+    expect(text.startsWith("# PurpleGuide\n\n> ")).toBe(true);
+    for (const route of SITEMAP_ROUTES as readonly string[]) {
+      expect(text).toContain(route === "/" ? `(${PUBLIC_SITE_ORIGIN}/)` : `(${PUBLIC_SITE_ORIGIN}${route})`);
+    }
+    expect(text).not.toMatch(/Study in Abroad|pathway pathway|parity-proof|Lorem ipsum/i);
+  });
+});
