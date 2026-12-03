@@ -2,6 +2,7 @@
  * #premiumNonMedical fixtures.
  * Desktop page `17055:9820`. Phone page `371:6442`.
  */
+import { PREMIUM_FAQ_IDS, siteFaq } from "@/lib/site-faq";
 
 export const PREMIUM_NONMEDICAL_HERO = {
   titleLine1: "Get Into Your Dream University",
@@ -329,19 +330,13 @@ export const PREMIUM_NONMEDICAL_QUESTIONS = {
 } as const;
 
 /**
- * N15 — FAQ. Desktop `17055:11339` · phone `430:4278`.
- * Page-owned. Same question ×5. Answer lines are owner placeholder text.
+ * N15 — FAQ. Desktop `17055:11339` · phone `430:4278`. Page-owned component, 5 Figma rows.
+ * SEO-3 (2026-12-03): rows = owner-approved site FAQ (src/lib/site-faq.ts), replacing the
+ * repeated question + Lorem ipsum placeholder.
  */
 export const PREMIUM_NONMEDICAL_FAQ = {
   title: "FAQ’s",
-  question: "How should I plan my study abroad journey for a smooth experience?",
-  count: 5,
-  answer: [
-    "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    "Sed do eiusmod tempor incididunt ut labore et dolore magna.",
-    "Ut enim ad minim veniam, quis nostrud exercitation ullamco.",
-    "Duis aute irure dolor in reprehenderit in voluptate velit."
-  ]
+  items: siteFaq(PREMIUM_FAQ_IDS)
 } as const;
 
 /**

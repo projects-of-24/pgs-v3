@@ -4,7 +4,7 @@
  * #premiumNonMedical FAQ — N15.
  * Desktop `17055:11339` · phone `430:4278`.
  * Page-owned. Do not import shared premium-faq.
- * Same question ×5. Click shows owner placeholder answer. No purple slider.
+ * 5 site-FAQ rows (SEO-3). Click shows the answer. No purple slider.
  *
  * FIGMA ACCESSIBILITY ADAPTATION
  * ORIGINAL: border rgba(0,0,0,0.33) · phone question ~14–15
@@ -18,7 +18,7 @@ import "./premium-nonmedical-faq.css";
 export function PremiumNonmedicalFaq() {
   const baseId = useId();
   const c = PREMIUM_NONMEDICAL_FAQ;
-  const [open, setOpen] = useState<boolean[]>(() => Array.from({ length: c.count }, () => false));
+  const [open, setOpen] = useState<boolean[]>(() => c.items.map(() => false));
 
   return (
     <section
@@ -39,7 +39,7 @@ export function PremiumNonmedicalFaq() {
             const regionId = `${baseId}-a-${index}`;
 
             return (
-              <li key={index} className={`premium-nonmedical-faq__item${isOpen ? " is-open" : ""}`}>
+              <li key={c.items[index].id} className={`premium-nonmedical-faq__item${isOpen ? " is-open" : ""}`}>
                 <h3 className="premium-nonmedical-faq__heading">
                   <button
                     type="button"
@@ -53,7 +53,7 @@ export function PremiumNonmedicalFaq() {
                       )
                     }
                   >
-                    <span className="premium-nonmedical-faq__question">{c.question}</span>
+                    <span className="premium-nonmedical-faq__question">{c.items[index].question}</span>
                     <span className="premium-nonmedical-faq__mark" aria-hidden="true">
                       {isOpen ? "−" : "+"}
                     </span>
@@ -66,9 +66,7 @@ export function PremiumNonmedicalFaq() {
                   hidden={!isOpen}
                   className="premium-nonmedical-faq__answer"
                 >
-                  {c.answer.map((line) => (
-                    <p key={line}>{line}</p>
-                  ))}
+                  <p>{c.items[index].answer}</p>
                 </div>
               </li>
             );

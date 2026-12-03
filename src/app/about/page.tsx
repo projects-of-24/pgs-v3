@@ -13,6 +13,8 @@ import { PublicStrip } from "@/features/shell/public-strip-react";
 import { getPublishedUnivMeet } from "@/features/shell/univmeet-slots";
 import "@/features/shell/legacy-header-breakpoints.css";
 import { cmsMetadata } from "@/lib/cms-metadata";
+import { faqPageJsonLd, siteFaq } from "@/lib/site-faq";
+import { ABOUT_FAQ_TAB_IDS } from "@/features/about/content";
 import {
   resolveStudentExperience,
   studentExperienceAvatarUrl
@@ -23,6 +25,11 @@ export async function generateMetadata() {
 }
 
 export const dynamic = "force-dynamic";
+
+/** SEO-3: FAQPage = the same Q&As the About FAQ tabs show (all tabs, in order). */
+const ABOUT_FAQ_JSON_LD = JSON.stringify(
+  faqPageJsonLd(siteFaq(Object.values(ABOUT_FAQ_TAB_IDS).flat()))
+).replace(/</g, "\\u003c");
 
 export default async function AboutPage() {
   const [state, univMeet] = await Promise.all([
@@ -50,6 +57,7 @@ export default async function AboutPage() {
         name={signed ? signed.name : "User"}
         loginHref={loginHref}
       />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ABOUT_FAQ_JSON_LD }} />
       <AboutPreviewShell live />
       <PublicFooter />
     </LegacyPage>
