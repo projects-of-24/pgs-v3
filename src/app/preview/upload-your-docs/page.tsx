@@ -1,23 +1,17 @@
 /**
  * Preview QC — Family A locked Upload Your Docs (anon / standard).
- * Locked chrome. Body = purified modular React (no Hostinger page CSS).
+ * Body = purified modular React (no Hostinger page CSS).
  * Bands: desktop >1366 · mobile ≤600 · iPad deferred.
+ * HR-uyd-1 (2026-12-03): React chrome = <PublicHeader/> · <PublicStrip/> · body · <PublicFooter/>. No DSIH.
+ * HR-uyd-2: owned split CSS · ZOOM-18: zoom-free + generated bake on the shell.
  */
 import { LegacyPage } from "@/components/legacy-page";
-import { applyStudentIdentity } from "@/components/recovered-student-legacy-page";
+import { PublicFooter } from "@/features/shell/public-footer";
+import { PublicHeader } from "@/features/shell/public-header";
+import { PublicStrip } from "@/features/shell/public-strip-react";
+import { getPublishedUnivMeet } from "@/features/shell/univmeet-slots";
 import { UploadYourDocsPreviewShell } from "@/features/upload-your-docs/upload-your-docs-preview-shell";
 import "@/features/shell/legacy-header-breakpoints.css";
-import { applyAuthenticatedShell } from "@/lib/account-shell";
-import { applyPremiumBusinessRule } from "@/lib/premium-business-rule";
-import { withPreviewLoginReturn } from "@/lib/preview-login-return";
-import {
-  applySharedHelloAspirant,
-  HELLO_ASPIRANT_DEFAULT_AVATAR
-} from "@/legacy/pages/hello-aspirant";
-import { countriesUkStripHtml } from "@/legacy/pages/countriesuk";
-import { getPublicFooterHtml } from "@/legacy/pages/public-footer";
-import { getPublicHeaderHtml } from "@/legacy/pages/public-header";
-import { applySharedPublicSidebar } from "@/legacy/pages/public-sidebar";
 import {
   resolveStudentExperience,
   studentExperienceAvatarUrl
@@ -26,49 +20,33 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function UploadYourDocsPreviewPage() {
-  const state = await resolveStudentExperience();
+  const [state, univMeet] = await Promise.all([
+    resolveStudentExperience(),
+    getPublishedUnivMeet()
+  ]);
+  const signed = state && state.kind !== "anonymous" ? state : null;
   const studentState = state?.kind ?? "anonymous";
-  const helloAvatar =
-    state && state.kind !== "anonymous"
-      ? await studentExperienceAvatarUrl(state)
-      : HELLO_ASPIRANT_DEFAULT_AVATAR;
-
-  let topHtml = [getPublicHeaderHtml(), countriesUkStripHtml()].join("");
-  topHtml = applySharedPublicSidebar(topHtml, studentState, {
-    name: state && state.kind !== "anonymous" ? state.name : "User"
-  });
-  topHtml = applySharedHelloAspirant(topHtml, studentState, {
-    name: state && state.kind !== "anonymous" ? state.name : "Aspirant",
-    avatarUrl: helloAvatar
-  });
-
-  let footerHtml = getPublicFooterHtml();
-
-  if (state && state.kind !== "anonymous") {
-    const shellFields = {
-      name: state.name,
-      unreadCount: state.unreadCount,
-      premium: false,
-      notifications: state.notifications,
-      notificationReadOnly: Boolean(state.preview)
-    };
-    topHtml = applyAuthenticatedShell(topHtml, shellFields);
-    topHtml = applyStudentIdentity(topHtml, state, helloAvatar);
-    footerHtml = applyAuthenticatedShell(footerHtml, shellFields);
-  }
-
-  topHtml = applyPremiumBusinessRule(topHtml);
-  footerHtml = applyPremiumBusinessRule(footerHtml);
-
-  const previewPath = "/preview/upload-your-docs";
-  topHtml = withPreviewLoginReturn(topHtml, previewPath);
-  footerHtml = withPreviewLoginReturn(footerHtml, previewPath);
+  const avatarUrl = signed ? await studentExperienceAvatarUrl(signed) : null;
+  const loginHref = `/login?redirect=${encodeURIComponent("/preview/upload-your-docs")}`;
 
   return (
     <LegacyPage page="preview-upload-your-docs" studentState={studentState}>
-      <div dangerouslySetInnerHTML={{ __html: topHtml }} />
+      <PublicHeader
+        loginHref={loginHref}
+        avatarUrl={avatarUrl}
+        unreadCount={signed ? signed.unreadCount : 0}
+        signedIn={Boolean(signed)}
+        notifications={signed ? signed.notifications : []}
+        univMeet={univMeet}
+      />
+      <PublicStrip
+        univMeet={univMeet}
+        signedIn={Boolean(signed)}
+        name={signed ? signed.name : "User"}
+        loginHref={loginHref}
+      />
       <UploadYourDocsPreviewShell />
-      <div dangerouslySetInnerHTML={{ __html: footerHtml }} />
+      <PublicFooter />
     </LegacyPage>
   );
 }

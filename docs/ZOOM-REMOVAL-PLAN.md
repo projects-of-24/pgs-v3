@@ -253,3 +253,11 @@ Premium also: `--clone-from '/preview/feed-track-progress|[data-pgs-module="feed
 - New script options: `--clone-from` (Tips / Resource Drop render empty on this env — no rows — so their rules are scanned from Family A's fixtures) and `--bake-media` now takes several `media|sel` specs separated by `;` (regression: Uni Tie-up bake regenerates byte-identical).
 QC: 1728 desk: 0 extra lines, 0 new cuts (Alerts line breaks move). 601–1366: Board +1 line in 2 cards, rest clean. 390: Loopboard intro / notes +1 line (D6); Board "cut" = 2nd column at the scroll edge, same as zoomed.
 Live `/feed_track_progress` unchanged.
+
+## ZOOM-18 — Upload Your Docs labs (2026-12-03)
+
+Routes `/preview/upload-your-docs` (Family A) · `/preview/upload-your-docs-premium` (Family B) → React chrome (HR-uyd-1), owned split (HR-uyd-2), zoom-free.
+Two bakes (shared `.uyd-preview-shell`, block = module attribute): `--keep-width '<M>, <M> *' --bake-type-media '(min-width: 601px) and (max-width: 800px) | .uyd-table-stub, .uyd-table-stub *'`.
+Table fix (owner pick "shrink table text 601–800"): the docs table has no iPad band, so at 601–800 zoom-free it ran desk type at real size ("UPLOADED ON" split mid-word at 601, dates under the badges, names +1 line at 750–800). New generator flag `--bake-type-media "media|sel"` emits the ×0.9 type for the table only inside that band — same as the zoomed OG (Bebas heads 32.4, names/dates 21.6, badge/btn 16.2; nothing live under 16). Phone-only <16 rules land inside `max-width:600` and never fire. 801–1366 left as is (fits).
+QC: 1728 · 1366 · 1100 · 800 · 750 · 601 · 390 — table height equal, 0 re-wraps, 0 overlaps on both labs. Family A 601 "runs into .uyd-table-stub__forlocked" = QC false positive (overlay `inset:0` edge moves ~5px because the zoomed OG table spilled sideways 543→603; zoom-free fits); screenshots identical line for line.
+Live `/upload_your_doc` unchanged.

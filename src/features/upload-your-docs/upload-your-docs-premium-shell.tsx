@@ -11,6 +11,8 @@ import { UploadYourDocsMedia } from "./upload-your-docs-media";
 import { mapRequiredRequirementsToRows, type UploadDocsLiveRow } from "./map-requirements";
 import { UploadYourDocsTableStub } from "./upload-your-docs-table-stub";
 import "./upload-your-docs-preview.css";
+/* ZOOM-18 (2026-12-03): generated ×0.9 bake — only active on zoom-free routes (docs/ZOOM-REMOVAL-PLAN.md) */
+import "./upload-your-docs-premium-zoom-baked.css";
 
 type UploadYourDocsPremiumShellProps = {
   /** Live student_alerts when wired; omit = fixtures for visual QC. */
@@ -41,6 +43,7 @@ export function UploadYourDocsPremiumShell({
     <div
       className="uyd-preview-shell uyd-preview-shell--premium"
       data-pgs-module="upload-your-docs-premium"
+      data-pgs-zoom-baked=""
       data-docs-family="premium"
       data-figma-desktop-premium="17041:15265"
       data-figma-mobile-premium="217:2622"

@@ -10,12 +10,15 @@ import { UploadYourDocsHero } from "./upload-your-docs-hero";
 import { UploadYourDocsMedia } from "./upload-your-docs-media";
 import { UploadYourDocsTableStub } from "./upload-your-docs-table-stub";
 import "./upload-your-docs-preview.css";
+/* ZOOM-18 (2026-12-03): generated ×0.9 bake — only active on zoom-free routes (docs/ZOOM-REMOVAL-PLAN.md) */
+import "./upload-your-docs-zoom-baked.css";
 
 export function UploadYourDocsPreviewShell() {
   return (
     <div
       className="uyd-preview-shell"
       data-pgs-module="upload-your-docs-preview"
+      data-pgs-zoom-baked=""
       data-docs-family="locked"
       data-family-lock="owner-qc-passed"
       data-figma-desktop-locked="18375:11615"

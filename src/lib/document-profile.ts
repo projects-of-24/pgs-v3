@@ -79,6 +79,9 @@ export const OWNED_SPLIT_ROUTES: ReadonlySet<string> = new Set([
   /* Track Progress H-R labs (2026-12-03 HR-ftp-2) — React chrome + owned split */
   "/preview/feed-track-progress",
   "/preview/feed-track-progress-premium",
+  /* Upload Your Docs H-R labs (2026-12-03 HR-uyd-2) — React chrome + owned split */
+  "/preview/upload-your-docs",
+  "/preview/upload-your-docs-premium",
   /* Explore Countries H-R pass 2 + LIVE chrome cutover (2026-10-10) */
   "/preview/explorecountries",
   "/explorecountries",
@@ -164,7 +167,10 @@ export const ZOOM_FREE_ROUTES: ReadonlySet<string> = new Set<string>([
   "/preview/student-feed-premium",
   /* ZOOM-17 (2026-12-03, owner GO): Track Progress labs */
   "/preview/feed-track-progress",
-  "/preview/feed-track-progress-premium"
+  "/preview/feed-track-progress-premium",
+  /* ZOOM-18 (2026-12-03, owner GO): Upload Your Docs labs */
+  "/preview/upload-your-docs",
+  "/preview/upload-your-docs-premium"
 ]);
 
 export type DocumentProfile = {
