@@ -25,6 +25,8 @@ import type {
 } from "./load-progress-tips-resources";
 import type { ProgressReviewRow } from "./load-progress-reviews";
 import "./feed-track-progress-preview.css";
+/* ZOOM-17 (2026-12-03): generated ×0.9 bake — only active on zoom-free routes (docs/ZOOM-REMOVAL-PLAN.md) */
+import "./feed-track-progress-premium-zoom-baked.css";
 
 type FeedTrackProgressPremiumShellProps = {
   /** B1 — from `loadProgressAlerts`. */
@@ -59,6 +61,7 @@ export function FeedTrackProgressPremiumShell({
     <div
       className="ftp-preview-shell ftp-preview-shell--premium"
       data-pgs-module="feed-track-progress-premium-preview"
+      data-pgs-zoom-baked=""
       data-progress-family="premium"
       data-figma-desktop-premium="17041:12619"
       data-figma-mobile-premium="206:8075"

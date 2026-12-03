@@ -45,7 +45,11 @@ const keepAllSel = args["keep-all"] ?? "";
 const [keepAllMedia = "", keepAllMediaSel = ""] = (args["keep-all-media"] ?? "").split("|").map((x) => x.trim());
 // "<media>|<selector>": inside that media the horizontal axis IS baked x0.9 (keep-width off) — for fixed-px blocks
 // that would be wider than the screen at real size (zoom gave a 601px screen 668px of room)
-const [bakeMedia = "", bakeMediaSel = ""] = (args["bake-media"] ?? "").split("|").map((x) => x.trim());
+// ZOOM-17: several "<media>|<selector>" specs may be given, separated by ";" (e.g. desk-only for one block, iPad for another)
+const bakeMediaList = (args["bake-media"] ?? "").split(";").map((x) => x.trim()).filter(Boolean)
+  .map((spec) => spec.split("|").map((x) => x.trim()));
+const bakeMedia = bakeMediaList.map(([m]) => m).join(" ; ");
+const bakeMediaSel = bakeMediaList.map(([, sel]) => sel).join(" ; ");
 const bakeTypeSel = args["bake-type"] ?? "";
 if (!route || !block || !out) {
   console.log("usage: node scripts/zoom-bake-block.mjs --route /x --block .selector --out path.css [--include-type]");
@@ -85,6 +89,34 @@ for (const state of tabStates) {
 }
 if (tabStates.length) console.log(`tab-states: ${tabClones} panel copies scanned`);
 
+// ZOOM-17 (Track Progress Premium): DB-driven blocks that render an empty state on this env (no rows) were never
+// scanned. --clone-from "<route>|<sel>;…" copies the matching markup from another route that renders the same
+// component (e.g. with fixtures) into the block, hidden, so its rules get baked too.
+const cloneFrom = (args["clone-from"] ?? "").split(";").map((s) => s.trim()).filter(Boolean);
+let fromClones = 0;
+for (const spec of cloneFrom) {
+  const [fromRoute, sel] = spec.split("|").map((x) => x.trim());
+  const other = await browser.newPage({ viewport: { width: 1500, height: 900 } });
+  await other.goto(base + fromRoute, { waitUntil: "networkidle", timeout: 120_000 });
+  const htmls = await other.evaluate((s) => [...document.querySelectorAll(s)].map((e) => e.outerHTML), sel);
+  await other.close();
+  fromClones += await page.evaluate(({ block, htmls, sel }) => {
+    const root = document.querySelector(block);
+    const here = root.querySelector(sel); // same component on this page → copy sits beside it (same ancestors)
+    for (const html of htmls) {
+      const t = document.createElement("template");
+      t.innerHTML = html;
+      const copy = t.content.firstElementChild;
+      copy.hidden = true;
+      copy.setAttribute("data-zoom-scan-clone", "");
+      if (here) here.after(copy);
+      else root.appendChild(copy);
+    }
+    return htmls.length;
+  }, { block, htmls, sel });
+}
+if (cloneFrom.length) console.log(`clone-from: ${fromClones} copies scanned`);
+
 // ZOOM-16 (feed Top picks): state classes that never occur at the 1500px scan width (e.g. collapsed on phone only)
 // had no copy in the bake, so the bake's stronger copy of the base rule beat the state rule (list stayed open).
 // --clone-class "<cloneSel>|<fromClass>|<toClass>;…" keeps a hidden copy of <cloneSel> with the class swapped.
@@ -110,7 +142,7 @@ for (const state of classStates) {
 if (classStates.length) console.log(`clone-class: ${classClones} state copies scanned`);
 
 const result = await page.evaluate(
-  ({ block, includeType, keepWidthSel, keepAllSel, keepAllMedia, keepAllMediaSel, bakeMedia, bakeMediaSel, bakeTypeSel, FACTOR, OUT_MARKER }) => {
+  ({ block, includeType, keepWidthSel, keepAllSel, keepAllMedia, keepAllMediaSel, bakeMediaList, bakeTypeSel, FACTOR, OUT_MARKER }) => {
     const root = document.querySelector(block);
     if (!root) return { error: `block ${block} not found` };
     const scope = `${block}[data-pgs-zoom-baked]`;
@@ -198,14 +230,14 @@ const result = await page.evaluate(
     const bakeTypeEls = elsOf(bakeTypeSel);
     const keepAllEls = elsOf(keepAllSel);
     const keepAllMediaEls = elsOf(keepAllMediaSel);
-    const bakeMediaEls = elsOf(bakeMediaSel);
+    const bakeMediaEls = bakeMediaList.map(([, sel]) => elsOf(sel));
     const stats0 = { keepWidthEls: keepWidthEls.size, bakeTypeEls: bakeTypeEls.size, keepAllEls: keepAllEls.size, keepAllRules: 0 };
     const modeOf = (selector) => {
       const testable = selector.replace(PSEUDO_ELEMENT, "").replace(DYNAMIC, "").trim() || "*";
       let els = [];
       try { els = [...(root.matches(testable) ? [root] : []), ...root.querySelectorAll(testable)]; } catch { els = []; }
       const all = (set) => els.length > 0 && set.size > 0 && els.every((e) => set.has(e));
-      return { keepWidth: all(keepWidthEls), bakeType: all(bakeTypeEls), keepAll: all(keepAllEls), keepAllMedia: all(keepAllMediaEls), bakeMedia: all(bakeMediaEls) };
+      return { keepWidth: all(keepWidthEls), bakeType: all(bakeTypeEls), keepAll: all(keepAllEls), keepAllMedia: all(keepAllMediaEls), bakeMedia: bakeMediaEls.map((set, i) => (all(set) ? i : -1)).filter((i) => i >= 0) };
     };
     const ancestors = [];
     for (let n = root.parentElement; n; n = n.parentElement) ancestors.push(n);
@@ -325,7 +357,7 @@ const result = await page.evaluate(
           const groups = new Map();
           for (const part of inside) {
             const mode = modeOf(part);
-            const key = `${mode.keepWidth ? "W" : "-"}${mode.bakeType ? "T" : "-"}${mode.keepAll ? "A" : "-"}${mode.keepAllMedia ? "M" : "-"}${mode.bakeMedia ? "B" : "-"}`;
+            const key = `${mode.keepWidth ? "W" : "-"}${mode.bakeType ? "T" : "-"}${mode.keepAll ? "A" : "-"}${mode.keepAllMedia ? "M" : "-"}${mode.bakeMedia.length ? "B" + mode.bakeMedia.join("") : "-"}`;
             if (!groups.has(key)) groups.set(key, { mode, parts: [] });
             groups.get(key).parts.push(part);
           }
@@ -346,11 +378,11 @@ const result = await page.evaluate(
               for (const w of [`@media ${keepAllMedia}`, ...wrappers].reverse()) css2 = `${w} {\n${css2}\n}`;
               out.push(css2);
             }
-            if (mode.bakeMedia && mode.keepWidth && !mode.keepAll) {
+            for (const bi of mode.keepWidth && !mode.keepAll ? mode.bakeMedia : []) {
               stats.bakeMediaRules = (stats.bakeMediaRules ?? 0) + 1;
               const baked = declsOf(rule.style, true, { ...mode, keepWidth: false });
               let css3 = `${parts.map(scopeSelector).join(",\n")} {\n  ${baked.join("\n  ")}\n}`;
-              for (const w of [`@media ${bakeMedia}`, ...wrappers].reverse()) css3 = `${w} {\n${css3}\n}`;
+              for (const w of [`@media ${bakeMediaList[bi][0]}`, ...wrappers].reverse()) css3 = `${w} {\n${css3}\n}`;
               out.push(css3);
             }
           }
@@ -444,7 +476,7 @@ const result = await page.evaluate(
 
     return { css: [...varBlocks, ...out].join("\n\n"), stats: { ...stats, sheets: [...stats.sheets] } };
   },
-  { block, includeType, keepWidthSel, keepAllSel, keepAllMedia, keepAllMediaSel, bakeMedia, bakeMediaSel, bakeTypeSel, FACTOR, OUT_MARKER }
+  { block, includeType, keepWidthSel, keepAllSel, keepAllMedia, keepAllMediaSel, bakeMediaList, bakeTypeSel, FACTOR, OUT_MARKER }
 );
 
 await browser.close();
