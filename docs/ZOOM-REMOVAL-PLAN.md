@@ -194,3 +194,17 @@ Live `/error_404` + unknown URLs unchanged (html zoom 0.9). Typecheck clean · V
 - Bake: `--keep-width` whole shell · `--keep-all '.premium-questions__meet, …'` (photo is positioned against the meet card; scaled it covered "Schedule Now") · `--keep-all-media '(min-width: 1367px) | .premium-nonmedical-explain, …'` (desk Explain is an absolute stage; baked, card 3 text ran out of its grey card) · `--bake-type .premium-nonmedical-aim__seats-label` (fixed-height black "WE OPEN LIMITED SLOTS" box; text at its original on-screen size, 34.6 desk / 36.3 iPad — Bebas ≥30).
 - QC tool: `zoom-qc.mjs --before-zoomed 1` compares the same URL zoomed vs zoom-free.
 - Result: desk 1728 + iPad 900–1366 0 new defects (remaining flags = same as OG: Questions title tight, guide badge over card). Phone 390 / 601 extra lines (D6). 721–879 Why body: up to 1 extra line per paragraph from real-size 16px text. The Premium Home box shrink was tried and does not help here (text box already near full width); owner QC passed as is — resolves with the later global type-floor gate.
+
+## ZOOM-13 — USMLE Rotation lab (2026-12-03)
+
+Route `/preview/usmlerotation-body` → React chrome (HR-usmlerotation-1), owned split (HR-usmlerotation-2), zoom-free.
+Bake: `node scripts/zoom-bake-block.mjs --route /preview/usmlerotation-body --block .usmle-preview-shell --out src/features/usmlerotation/usmle-rotation-zoom-baked.css --keep-width '.usmle-preview-shell, .usmle-preview-shell *'`
+
+QC (`zoom-qc --before-zoomed`, same URL zoomed vs zoom-free):
+- 1728: 0 re-wraps, 0 new cuts.
+- 1366 / 1100: Premium intro +1 line each in 2 paragraphs (box is 94% of the screen, text is real 16px / 14px).
+- 800 / 750: Steps, Premium, Pricing, Testimonials re-wrap (+1 line per paragraph); cards are height:auto, nothing breaks.
+- 601 / 390: extra lines (D6 accepts).
+- Testimonial card 1 at 750–800 and the Explore card date rail at 390 were already cut in the zoomed original (fixed-height cards); zoom-free cuts a few px more. Pre-existing, not fixed here.
+Root cause of every re-wrap = same as ZOOM-12: fluid-width boxes + real-size type. Resolves with the global type-floor gate.
+Live `/usmlerotation` unchanged (Hostinger chrome + zoom) until its live switch.
