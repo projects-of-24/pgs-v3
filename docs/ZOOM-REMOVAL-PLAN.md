@@ -208,3 +208,14 @@ QC (`zoom-qc --before-zoomed`, same URL zoomed vs zoom-free):
 - Testimonial card 1 at 750–800 and the Explore card date rail at 390 were already cut in the zoomed original (fixed-height cards); zoom-free cuts a few px more. Pre-existing, not fixed here.
 Root cause of every re-wrap = same as ZOOM-12: fluid-width boxes + real-size type. Resolves with the global type-floor gate.
 Live `/usmlerotation` unchanged (Hostinger chrome + zoom) until its live switch.
+
+## ZOOM-14 — CV Ready lab (2026-12-03)
+
+Route `/preview/cvreadyprogram` (React chrome + owned split already done at HR-1/2) → zoom-free.
+Bake: `node scripts/zoom-bake-block.mjs --route /preview/cvreadyprogram --block .cvready-program-preview-shell --out src/features/cvready-program/cvready-program-zoom-baked.css --keep-width '.cvready-program-preview-shell, .cvready-program-preview-shell *' --keep-all '.program-compact-face, .program-compact-face *, .internship-face, .internship-face *, .calendar-session-photo-face, .calendar-session-photo-face *' --bake-media '(min-width: 601px) and (max-width: 1366px) | .cvready-program-howto, .cvready-program-howto *'`
+- `--keep-all` face cards: fixed-height shared face cards cut "Learn More" / "Closes On" / dates at desk when their heights were baked; unbaked they keep the zoomed proportions (11% bigger, nothing cut).
+- `--bake-media` How-to at 601–1366: at 750–800 the tips + photo row (720px) no longer fit and the photo dropped below; baked widths keep the row. Cost: text column 10% narrower → 1 extra line in 3 tips at 1100/1366.
+QC: 1728 clean (0 re-wraps, 0 cuts). Open, not fixed here:
+- Support Hub (shared module) at 750–800: contact column is nowrap; at real size the phone/email run into the blurb. Needs ~840px, screen gives 752. Tried baking it → worse at 1366. Owner decision.
+- "Our Programs" badge flagged 1–2px over its box at ≤1366; not visible in screenshots.
+- 601 / 390: extra lines (D6).

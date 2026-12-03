@@ -22,6 +22,8 @@ import { CvreadyProgramPresets } from "./cvready-program-presets";
 import { CvreadyProgramSupportHub } from "./cvready-program-support-hub";
 import { CvreadyProgramVideo } from "./cvready-program-video";
 import "./cvready-program-preview-shell.css";
+/* ZOOM-14 (2026-12-03): generated ×0.9 bake — only active on zoom-free routes (docs/ZOOM-REMOVAL-PLAN.md) */
+import "./cvready-program-zoom-baked.css";
 
 type CvreadyProgramPreviewShellProps = {
   /** Live route — same body as preview; marks `data-cutover=LIVE`. */
@@ -41,6 +43,7 @@ export function CvreadyProgramPreviewShell({
       data-shell-gate="p0"
       data-block-gate="cr-open"
       data-cutover={live ? "LIVE" : "preview"}
+      data-pgs-zoom-baked=""
     >
       <div className="cvready-program-preview-shell__body">
         <div
