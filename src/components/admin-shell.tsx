@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   Activity,
   Bell,
+  BookOpen,
   BriefcaseBusiness,
   ChevronDown,
   Columns3,
@@ -15,8 +16,24 @@ import {
   FolderKanban,
   GraduationCap,
   Home,
+  Award,
+  ChartColumn,
+  ClipboardList,
   Inbox,
+  KeyRound,
+  LayoutDashboard,
+  Library,
+  LibraryBig,
+  LifeBuoy,
+  ListChecks,
   Lock,
+  Receipt,
+  ScrollText,
+  ShieldAlert,
+  Star,
+  Tags,
+  Ticket,
+  UserCog,
   MessagesSquare,
   School,
   ShieldCheck,
@@ -31,6 +48,14 @@ import { canViewOperationsScoreboard } from "@/lib/operations-authorization";
 import { operationsRoboto } from "@/lib/operations-font";
 import { operationsRoleLabel } from "@/lib/operations-presentation";
 import { UM2_HREF_TO_NAV_KEY } from "@/lib/operations-user-permissions-tree";
+import {
+  LMS_ADMIN_MENUS,
+  LMS_ADMIN_SUBGROUPS,
+  LMS_TEACH_MENUS,
+  lmsMenuForPath,
+  visibleLmsMenus,
+  type LmsMenu
+} from "@/features/lms/lms-menus";
 import { cn } from "@/lib/utils";
 import type { StaffPermission, StaffRoleKey } from "@/lib/staff-auth";
 
@@ -175,6 +200,35 @@ const cmsItems: CmsNavItem[] = [
   }
 ];
 
+const lmsIcons: Record<string, NavIcon> = {
+  "lms-teach-dashboard": LayoutDashboard,
+  "lms-teach-courses": BookOpen,
+  "lms-teach-discussions": MessagesSquare,
+  "lms-teach-ratings": Star,
+  "lms-teach-certificates": Award,
+  "lms-teach-webinars": Video,
+  "lms-teach-students": UsersRound,
+  "lms-teach-sales": Receipt,
+  "lms-teach-coupons": Ticket,
+  "lms-teach-help": LifeBuoy,
+  "lms-admin-overview": LayoutDashboard,
+  "lms-admin-template": ClipboardList,
+  "lms-admin-review": ListChecks,
+  "lms-admin-webinars": Video,
+  "lms-admin-courses": Library,
+  "lms-admin-moderation": ShieldAlert,
+  "lms-admin-ratings": Star,
+  "lms-admin-completion": Award,
+  "lms-admin-categories": Tags,
+  "lms-admin-support": LifeBuoy,
+  "lms-admin-creators": UserCog,
+  "lms-admin-learners": GraduationCap,
+  "lms-admin-access": KeyRound,
+  "lms-admin-orders": Receipt,
+  "lms-admin-analytics": ChartColumn,
+  "lms-admin-audit": ScrollText
+};
+
 const sectionTitles: Record<string, string> = {
   "/ops": "Dashboard",
   "/ops/students": "Students",
@@ -266,12 +320,15 @@ export function AdminShell({
   const canViewScoreboard = canViewOperationsScoreboard({ roles, permissions: allowed });
   const mentorPreview = preview?.mode === "mentor";
   const isSuperAdmin = roles.includes("super_admin");
+  // LMS: Super Admin sees every menu; everyone else only what is ticked (never a role default).
+  const lmsVisible: Set<string> = mentorPreview ? new Set<string>() : visibleLmsMenus(navGrants, isSuperAdmin);
+  const lmsActiveKey = lmsMenuForPath(pathname)?.key ?? null;
   const title =
     pathname.startsWith("/ops/team/") && pathname !== "/ops/team/invite"
       ? "Staff access"
       : pathname.includes("/permissions") && pathname.startsWith("/ops/admin/users/")
         ? "Edit Permissions"
-      : (sectionTitles[pathname] ?? "Operations");
+      : (sectionTitles[pathname] ?? lmsMenuForPath(pathname)?.label ?? "Operations");
   const currentRole = operationsRoleLabel(roles);
   const onTeamPath = pathname === "/ops/team" || pathname.startsWith("/ops/team/");
   const onUserManagementPath = pathname === "/ops/admin/users" || pathname.startsWith("/ops/admin/users/");
@@ -336,14 +393,7 @@ export function AdminShell({
         key={`${item.group}-${item.label}-${item.href}`}
         href={item.href}
         aria-current={showActive ? "page" : undefined}
-        className={cn(
-          "ops-nav-link",
-          showActive && "ops-nav-link--active",
-          item.adminTone === "panel" && "ops-nav-link--admin-panel",
-          item.adminTone === "users" && "ops-nav-link--admin-users",
-          // Admin-group links are always tinted, so the current one goes solid to stand out.
-          showActive && (item.adminTone === "panel" || item.adminTone === "users") && "ops-nav-link--admin-panel-active"
-        )}
+        className={cn("ops-nav-link", showActive && "ops-nav-link--active")}
       >
         <Icon aria-hidden="true" className="ops-nav-icon" />
         <span className="ops-nav-label">{item.label}</span>
@@ -351,6 +401,27 @@ export function AdminShell({
       </Link>
     );
   }
+
+  function renderLmsLink(menu: LmsMenu) {
+    if (!lmsVisible.has(menu.key)) return null;
+    const active = lmsActiveKey === menu.key;
+    const Icon = lmsIcons[menu.key] ?? BookOpen;
+    return (
+      <Link
+        key={menu.key}
+        href={menu.href}
+        aria-current={active ? "page" : undefined}
+        className={cn("ops-nav-link", active && "ops-nav-link--active")}
+      >
+        <Icon aria-hidden="true" className="ops-nav-icon" />
+        <span className="ops-nav-label">{menu.label}</span>
+        {"stub" in menu && menu.stub ? <span className="ops-nav-badge">Stub</span> : null}
+      </Link>
+    );
+  }
+
+  const lmsTeachVisible = LMS_TEACH_MENUS.some((menu) => lmsVisible.has(menu.key));
+  const lmsAdminVisible = LMS_ADMIN_MENUS.some((menu) => lmsVisible.has(menu.key));
 
   function renderCmsLink(item: CmsNavItem) {
     const open = allowed.has(item.permission) && navGrantAllows(item.href);
@@ -417,6 +488,31 @@ export function AdminShell({
           </NavDisclosure>
         </NavDisclosure>
       </div>
+
+      {lmsTeachVisible ? (
+        <div className="ops-nav-group" data-lms-nav="creator">
+          <NavDisclosure title="LMS (Creator)" icon={BookOpen} defaultOpen>
+            {LMS_TEACH_MENUS.map(renderLmsLink)}
+          </NavDisclosure>
+        </div>
+      ) : null}
+
+      {lmsAdminVisible ? (
+        <div className="ops-nav-group" data-lms-nav="admin">
+          <NavDisclosure title="LMS (Admin)" icon={LibraryBig} defaultOpen>
+            {LMS_ADMIN_SUBGROUPS.map(({ group, label }) => {
+              const menus = LMS_ADMIN_MENUS.filter((menu) => menu.group === group && lmsVisible.has(menu.key));
+              if (!menus.length) return null;
+              return (
+                <div key={group} className="ops-lms-nav-subgroup">
+                  <p className="ops-lms-nav-subhead">{label}</p>
+                  {menus.map(renderLmsLink)}
+                </div>
+              );
+            })}
+          </NavDisclosure>
+        </div>
+      ) : null}
 
       <div className="ops-nav-group ops-nav-group--admin">
         <div className="ops-nav-group-list">

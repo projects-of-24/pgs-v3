@@ -275,6 +275,10 @@ export function OperationsUserPermissionsEditor({
                   every staff user. Staff role, suspend, and reactivate live on the Manage staff page from User
                   Management.
                 </p>
+                <p>
+                  <strong>LMS (Creator)</strong> and <strong>LMS (Admin)</strong> are off for everyone until ticked here.
+                  For LMS the tick is also the access: without it the pages and their data stay closed.
+                </p>
               </div>
 
               <div className="ops-um2-tree-panel ops-um2-tree-panel--solo">

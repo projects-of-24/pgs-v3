@@ -3,10 +3,16 @@ import {
   STAFF_ROLE_PERMISSION_PREVIEW,
   type StaffDirectoryRole
 } from "@/lib/operations-staff-access";
+import {
+  LMS_ADMIN_MENUS,
+  LMS_ADMIN_SUBGROUPS,
+  LMS_NAV_KEYS,
+  LMS_TEACH_MENUS,
+  type LmsNavKey
+} from "@/features/lms/lms-menus";
 
-/** Leaf nav keys persisted in staff_nav_grants (must match migration check).
- * Dashboard / Notifications / Activity are common for all staff — not grantable. */
-export const UM2_NAV_LEAF_KEYS = [
+/** Ops + CMS leaf keys. Dashboard / Notifications / Activity are common for all staff — not grantable. */
+export const UM2_OPS_NAV_LEAF_KEYS = [
   "ops-students",
   "ops-targets",
   "ops-team",
@@ -17,14 +23,20 @@ export const UM2_NAV_LEAF_KEYS = [
   "cms-media"
 ] as const;
 
-export type Um2NavLeafKey = (typeof UM2_NAV_LEAF_KEYS)[number];
+export type Um2OpsNavLeafKey = (typeof UM2_OPS_NAV_LEAF_KEYS)[number];
+
+/** Every leaf nav key persisted in staff_nav_grants (must match the migration check):
+ * Ops + CMS, then LMS (Creator) and LMS (Admin). LMS keys are never role defaults. */
+export const UM2_NAV_LEAF_KEYS: readonly (Um2OpsNavLeafKey | LmsNavKey)[] = [...UM2_OPS_NAV_LEAF_KEYS, ...LMS_NAV_KEYS];
+
+export type Um2NavLeafKey = Um2OpsNavLeafKey | LmsNavKey;
 
 export function isUm2NavLeafKey(value: string): value is Um2NavLeafKey {
   return (UM2_NAV_LEAF_KEYS as readonly string[]).includes(value);
 }
 
-/** Map Ops sidetab href → nav grant key (grantable menus only). */
-export const UM2_HREF_TO_NAV_KEY: Record<string, Um2NavLeafKey> = {
+/** Map Ops sidetab href → nav grant key (grantable Ops/CMS menus only; LMS has its own list). */
+export const UM2_HREF_TO_NAV_KEY: Record<string, Um2OpsNavLeafKey> = {
   "/ops/students": "ops-students",
   "/ops/work": "ops-targets",
   "/ops/team": "ops-team",
@@ -45,6 +57,33 @@ export type Um2ModuleNode = {
   sharedNote?: string;
   children?: Um2ModuleNode[];
 };
+
+const LMS_TREE: Um2ModuleNode[] = [
+  {
+    id: "lms-creator",
+    label: "LMS (Creator)",
+    permissionKeys: [],
+    sharedNote: "All OAS teacher menus. Nobody has these until ticked.",
+    children: LMS_TEACH_MENUS.map((menu) => ({ id: menu.key, label: menu.label, permissionKeys: [], navKey: menu.key }))
+  },
+  {
+    id: "lms-admin",
+    label: "LMS (Admin)",
+    permissionKeys: [],
+    sharedNote: "All OAS admin menus except User management. Nobody has these until ticked.",
+    children: LMS_ADMIN_SUBGROUPS.map(({ group, label }) => ({
+      id: `lms-admin-group-${group.replace("admin-", "")}`,
+      label,
+      permissionKeys: [],
+      children: LMS_ADMIN_MENUS.filter((menu) => menu.group === group).map((menu) => ({
+        id: menu.key,
+        label: menu.label,
+        permissionKeys: [],
+        navKey: menu.key
+      }))
+    }))
+  }
+];
 
 export const UM2_MODULE_TREE: Um2ModuleNode[] = [
   {
@@ -104,7 +143,8 @@ export const UM2_MODULE_TREE: Um2ModuleNode[] = [
         ]
       }
     ]
-  }
+  },
+  ...LMS_TREE
 ];
 
 export function permissionsForRole(role: StaffDirectoryRole): Set<string> {
@@ -127,8 +167,9 @@ export function collectLeafNodes(nodes: Um2ModuleNode[] = UM2_MODULE_TREE): Um2M
  * SA may still check/uncheck any box before Save Menus.
  */
 export function defaultNavKeysForRole(role: StaffDirectoryRole): Set<Um2NavLeafKey> {
+  // LMS menus are never defaults (owner decision): a Super Admin ticks them per person.
   if (role === "admin" || role === "super_admin") {
-    return new Set(UM2_NAV_LEAF_KEYS);
+    return new Set<Um2NavLeafKey>(UM2_OPS_NAV_LEAF_KEYS);
   }
   if (role === "mentor") {
     return new Set<Um2NavLeafKey>(["ops-students", "ops-targets"]);

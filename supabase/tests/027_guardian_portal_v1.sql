@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(22);
+select plan(24);
 
 -- ── schema shape ────────────────────────────────────────────────────────────
 select has_table('public', 'student_guardian_relationships', 'guardian relationship table exists');
@@ -114,8 +114,21 @@ select throws_ok(
   'student email cannot be invited as guardian'
 );
 
--- staff_list_student_guardians currently errors (RETURNS TABLE "id" vs profiles.id ambiguity).
--- Prove the invite row exists until that RPC is fixed in a product batch.
+-- Regression (42702): staff_list_student_guardians used to fail for every
+-- authorized caller because RETURNS TABLE "id" clashed with profiles.id.
+select results_eq(
+  $$select count(*)::bigint from public.staff_list_student_guardians('d0270000-0000-4000-8000-000000000001'::uuid)
+      where guardian_email='guardian-a@example.test' and status='invited'$$,
+  array[1::bigint],
+  'admin can list guardians for a student (no ambiguous id error)'
+);
+select throws_ok(
+  $$select * from public.staff_list_student_guardians('d0270000-0000-4000-8000-0000000000ff'::uuid)$$,
+  'P0002',
+  'student not found',
+  'listing guardians for an unknown student raises not found'
+);
+
 reset role;
 select results_eq(
   $$select count(*)::bigint from public.student_guardian_relationships

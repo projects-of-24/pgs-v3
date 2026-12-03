@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
       { source: "/ops/team/:path*", destination: "/admin/staff/:path*" },
       { source: "/ops/notifications", destination: "/admin/notifications" },
       { source: "/ops/leads", destination: "/admin/leads" },
+      { source: "/ops/lms", destination: "/admin/lms" },
+      { source: "/ops/lms/:path*", destination: "/admin/lms/:path*" },
       { source: "/ops/activity", destination: "/admin/audit" },
       { source: "/ops/admin-panel", destination: "/admin/stubs/admin-panel" },
       { source: "/ops/admin/permissions", destination: "/admin/stubs/permissions" },
@@ -37,7 +39,8 @@ const nextConfig: NextConfig = {
     let supabaseOrigin="";try{supabaseOrigin=process.env.NEXT_PUBLIC_SUPABASE_URL?new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin:"";}catch{supabaseOrigin="";}
     const isDev = process.env.NODE_ENV !== "production";
     const devScriptSrc = isDev ? " 'unsafe-eval'" : "";
-    const devConnectSrc = isDev ? " ws://127.0.0.1:* ws://localhost:* http://127.0.0.1:* http://localhost:*" : "";
+    // Dev: local Supabase isn't reachable by VdoCipher, so lesson videos are posted from the browser to VdoCipher's S3 upload link.
+    const devConnectSrc = isDev ? " ws://127.0.0.1:* ws://localhost:* http://127.0.0.1:* http://localhost:* https://*.amazonaws.com" : "";
     const contentSecurityPolicy = [
       "default-src 'self'",
       "base-uri 'self'",
@@ -47,10 +50,10 @@ const nextConfig: NextConfig = {
       `script-src 'self' 'unsafe-inline' https://core.sanity-cdn.com https://*.sanity-cdn.com${devScriptSrc}`,
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://core.sanity-cdn.com",
       "font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com",
-      "img-src 'self' data: blob: https:",
+      `img-src 'self' data: blob: https:${supabaseOrigin ? ` ${supabaseOrigin}` : ""}`,
       "media-src 'self' blob: https:",
       `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.api.sanity.io https://*.apicdn.sanity.io https://*.sanity.io https://sanity-cdn.com https://*.sanity-cdn.com https://core.sanity-cdn.com wss://*.api.sanity.io wss://*.sanity.io${supabaseOrigin?` ${supabaseOrigin} ${supabaseOrigin.replace(/^http/,"ws")}`:""}${devConnectSrc}`,
-      "frame-src 'self' https://www.google.com https://maps.google.com https://*.sanity.io",
+      "frame-src 'self' https://www.google.com https://maps.google.com https://*.sanity.io https://player.vdocipher.com",
       "worker-src 'self' blob:",
       ...(process.env.NODE_ENV === "production" ? ["upgrade-insecure-requests"] : [])
     ].join("; ");
@@ -92,7 +95,7 @@ const nextConfig: NextConfig = {
       { source: "/sanity/:path*", headers: sanityStudioHeaders },
       // Do not stack strict CSP on /sanity (two CSP headers = broken Studio live sync).
       { source: "/((?!sanity).*)", headers: securityHeaders },
-      ...["/api/auth/:path*", "/api/student/:path*", "/api/premium/:path*", "/api/staff/:path*", "/api/admin/:path*", "/auth/:path*", "/student/:path*", "/mentor/:path*", "/admin/:path*", "/ops", "/ops/:path*", "/cms", "/dashboard", "/feed_track_progress", "/upload_your_doc", "/saved", "/notifications", "/singup", "/change_password", "/studio/change-password", "/studio/profile"].map((source) => ({ source, headers: privateHeaders }))
+      ...["/api/auth/:path*", "/api/student/:path*", "/api/premium/:path*", "/api/staff/:path*", "/api/admin/:path*", "/api/lms/:path*", "/auth/:path*", "/student/:path*", "/mentor/:path*", "/admin/:path*", "/ops", "/ops/:path*", "/cms", "/dashboard", "/feed_track_progress", "/upload_your_doc", "/saved", "/notifications", "/singup", "/change_password", "/studio/change-password", "/studio/profile"].map((source) => ({ source, headers: privateHeaders }))
     ];
   }
 };
