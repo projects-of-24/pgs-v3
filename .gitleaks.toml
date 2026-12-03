@@ -6,7 +6,7 @@ title = "pgs-v3"
 [extend]
 useDefault = true
 
-[allowlist]
+[[allowlists]]
 description = "Binary/generated trees, known non-secret identifiers, and documented false positives"
 paths = [
   '''(^|/)node_modules/''',
@@ -29,3 +29,12 @@ paths = [
   '''scripts/import-junior-catalog\.mjs$'''
 ]
 
+
+# LMS (feat/lms-phase-1, a107017): `export type Um2NavLeafKey = Um2OpsNavLeafKey | LmsNavKey;`
+# is a TypeScript type alias, not a credential. generic-api-key matches `...Key = <identifier>`.
+# Scoped to that exact rule + secret so a real key in the same file is still caught.
+[[allowlists]]
+description = "TS type alias Um2OpsNavLeafKey (false positive)"
+targetRules = ["generic-api-key"]
+regexTarget = "secret"
+regexes = ['''^Um2OpsNavLeafKey$''']

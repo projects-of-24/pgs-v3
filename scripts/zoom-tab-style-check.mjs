@@ -17,7 +17,7 @@ for (const w of widths) {
   const tabSel = w > 1366 ? a["tabs-desk"] : a["tabs-mod"];
   const n = await p.evaluate((s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length).length, tabSel);
   for (let i = 0; i < n; i++) {
-    const snap = () => p.evaluate(({ s, scope }) => {
+    const snap = () => p.evaluate(({ scope }) => {
       const out = [];
       for (const e of document.querySelectorAll(`${scope} *`)) {
         if (!e.getClientRects().length) continue;
@@ -34,7 +34,6 @@ for (const w of widths) {
     await p.evaluate(() => document.documentElement.removeAttribute("data-pgs-zoom-free"));
     await p.waitForTimeout(300);
     const before = await snap();
-    const diffs = after.filter((x, k) => x !== before[k]).map((x, k) => x);
     const bad = [];
     for (let k = 0; k < Math.max(after.length, before.length); k++) if (after[k] !== before[k]) bad.push(`   before: ${before[k]}\n   after:  ${after[k]}`);
     total += bad.length;

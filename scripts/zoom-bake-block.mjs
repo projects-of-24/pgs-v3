@@ -435,7 +435,7 @@ const result = await page.evaluate(
           if (!(rule instanceof CSSStyleRule) && !(typeof CSSNestedDeclarations !== "undefined" && rule instanceof CSSNestedDeclarations)) continue;
           // var() shorthands list as empty longhands — read padding / margin / inset themselves too
           const boxShort = ["padding", "margin", "inset"].map((sh) => [sh, rule.style.getPropertyValue(sh)]).filter(([, v]) => v.includes("var("));
-          for (const [sh, v] of boxShort) {
+          for (const [, v] of boxShort) {
             const refs = [...v.matchAll(VAR_REF)].map((m) => m[1]);
             if (/^var\(\s*--[\w-]+\s*\)$/.test(v.trim())) boxSeeds.add(refs[0]); else refs.forEach((r) => otherUse.add(r));
           }
