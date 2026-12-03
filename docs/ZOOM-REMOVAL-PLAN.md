@@ -240,3 +240,16 @@ Both: `--keep-width '<M>, <M> *:not(.student-feed-identity__desktop):not(.studen
 - Premium lab without a session keeps the signed-in look (`labFakeAuth` + default Hello Aspirant avatar), as before. Its lab Logout goes to /preview/header?loggedOut=1 (lab fixture behaviour).
 QC: 1728 0 re-wraps, 0 new cuts on all 3 labs. 750: +1 line in one Upcoming event; Comments breaks move. 601/390: extra lines (D6); Where You Stand has fewer lines at 601. Top picks "runs into box" at 601–1366 = rows scrolled out of view inside the list (invisible, same in zoomed).
 Live `/student/dashboard` unchanged.
+
+## ZOOM-17 — Track Progress labs (2026-12-03)
+
+Routes `/preview/feed-track-progress` (Family A) · `/preview/feed-track-progress-premium` (Family B) → React chrome (HR-ftp-1), owned split (HR-ftp-2), zoom-free.
+Both bodies share `.ftp-preview-shell`, so each bake uses its module attribute as the block. Flags (both):
+`--keep-width '<M>, <M> *' --bake-type '.ftp-meter__plus, .ftp-meter__n' --bake-media '(min-width: 1367px) | .ftp-hero__alerts-wrap, .ftp-hero__alerts-wrap *; (max-width: 1366px) | .ftp-board, .ftp-board *' --clone-class '.ftp-tips__card||ftp-tips__card--in-next;.ftp-tips__card||ftp-tips__card--in-prev'`
+Premium also: `--clone-from '/preview/feed-track-progress|[data-pgs-module="feed-track-progress-tips"];/preview/feed-track-progress|[data-pgs-module="feed-track-progress-resource-drop"]'`
+- `--bake-type` meter "+3": the real-size Bebas counter squeezed the desk label column ("Mentor checking Visa Checklist for You" 1→2 lines).
+- `--bake-media` desk Alerts box: at real width its corner ran under the #univMeet "Aug 26" chip.
+- `--bake-media` Board ≤1366: fixed-width sideways-scroll Kanban; at real width the 3rd column left the screen at 750–800. Cost: 2 board cards +1 line on iPad/phone.
+- New script options: `--clone-from` (Tips / Resource Drop render empty on this env — no rows — so their rules are scanned from Family A's fixtures) and `--bake-media` now takes several `media|sel` specs separated by `;` (regression: Uni Tie-up bake regenerates byte-identical).
+QC: 1728 desk: 0 extra lines, 0 new cuts (Alerts line breaks move). 601–1366: Board +1 line in 2 cards, rest clean. 390: Loopboard intro / notes +1 line (D6); Board "cut" = 2nd column at the scroll edge, same as zoomed.
+Live `/feed_track_progress` unchanged.

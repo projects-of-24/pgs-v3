@@ -14,12 +14,15 @@ import { FeedTrackProgressResourceDrop } from "./feed-track-progress-resource-dr
 import { FeedTrackProgressReviewQueue } from "./feed-track-progress-review-queue";
 import { FeedTrackProgressTips } from "./feed-track-progress-tips";
 import "./feed-track-progress-preview.css";
+/* ZOOM-17 (2026-12-03): generated ×0.9 bake — only active on zoom-free routes (docs/ZOOM-REMOVAL-PLAN.md) */
+import "./feed-track-progress-zoom-baked.css";
 
 export function FeedTrackProgressPreviewShell() {
   return (
     <div
       className="ftp-preview-shell"
       data-pgs-module="feed-track-progress-preview"
+      data-pgs-zoom-baked=""
       data-progress-family="locked"
       data-figma-desktop-locked="17041:14026"
     >
