@@ -19,6 +19,8 @@ Companions: [`FEED-TRACK-PROGRESS-KANBAN.md`](./FEED-TRACK-PROGRESS-KANBAN.md) (
 | 5 | Explicit Save, Create card, Save as draft | **Proposed.** `student_tasks.status` live / draft / suggested. Drafts visible only to the author. With creating off, students can still **suggest** a card (max 10 waiting); the mentor accepts or declines. |
 | 6 | Templates are built in the backend, not hard-coded | **Proposed.** Staff save drafts and send them for review; only `templates.publish` holders (admin, SA, named senior mentors) publish. Publishing freezes an immutable version; applying uses that version. |
 | 7 | Parents watch read-only | **Proposed.** The same rows through `guardian_student_board()`, live cards only. No copy is made. Summary strip plus a weekly digest switch. |
+| 9 | Card opens on the writing box, email-style | **Proposed.** Message box sits right under the title: text, files, images and links sent together, quick replies, Student sees / Staff only, Send (Ctrl+Enter). Unsent text and files are kept as a draft. Editing the card itself moves into a folded "Edit card" section. |
+| 10 | Repeated values are buttons, not typing | **Proposed.** Tags (replace the free-text badge), due date (Today, +3 days, +1 week, +2 weeks, End of month), plan when/where, decline reasons, helper reasons, quick replies. Lists live in `board_labels` and `board_snippets`; only admins and super admins with `board.settings.manage` edit them. |
 | 8 | Mentor @mentions a senior or fellow mentor | **Proposed.** A mention never grants access. The assigned mentor requests view or edit access for 1–90 days; a `helpers.grant` holder approves (and can't approve themselves) or grants directly; access can be revoked. Without a grant: 404. |
 
 ---
@@ -38,6 +40,8 @@ profiles (student)
   ├── student_helper_grants (NEW)          staff_id · scope view|edit · status · expires_at
   └── workspace_comments → comment_mentions (NEW, notified=false until access)
 board_templates (+ status, current_version) → board_template_items · board_template_versions (NEW, immutable)
+board_labels → student_task_labels (NEW, max 6 per card) · board_snippets (NEW)
+student_task_attachments + comment_id (files sent with a message)
 card_templates (+ status, version)          due = intake − offset_days_before_intake
 ```
 
@@ -85,6 +89,10 @@ Students keep **read-only RLS** on tables. Every student write is a `security de
 | PATCH/DELETE | `/api/student/board/tasks/{taskId}` | Student | Own cards only (`origin='student'`) | new | B6f |
 | RPC | `guardian_student_board(student_id)` | Parent | Titles, stages, due dates, progress only (live cards) | new | B6h |
 | RPC | `invite_student_guardian` | Staff manage_all | Invite a parent | exists | B6h |
+| PUT | `/api/staff/students/{id}/workspace/tasks/{taskId}/labels` · `/api/student/board/tasks/{taskId}/labels` | Mentor, helper (edit), Admin · Student own cards | One-tap tags | new | B6m |
+| POST | `…/comments` with `attachments[]` | Anyone who can comment | Message plus files and links in one send | extend | B6m |
+| GET | `/api/board/settings` | Board users | Active tags, quick replies, quick picks | new | B6m |
+| PUT | `/api/admin/board-settings/labels` · `/snippets` | `board.settings.manage` (Admin, SA) | Edit tags and quick lists | new | B6n |
 | POST | `/api/student/board/tasks/{taskId}/publish` | Draft author | Draft → live | new | B6j |
 | POST | `/api/student/board/suggestions` | Student | Suggest a card, even with creating off | new | B6j |
 | POST | `/api/staff/students/{id}/board/suggestions/{taskId}/decision` | Mentor, Admin | Accept or decline | new | B6j |
@@ -116,6 +124,7 @@ Student routes take **no student ID** in the URL; it comes from the session.
 | `SUGGESTION_LIMIT` | 422 | 10 suggestions already waiting |
 | `MENTION_NOT_ALLOWED` | 422 | Student mentions someone outside their team |
 | `FORBIDDEN` | 403 | Publish without `templates.publish`, approve without `helpers.grant` |
+| `LABEL_INVALID` / `SNIPPET_INVALID` | 422 | Duplicate or over-long names, more than 16 tags, more than 12 items in a list |
 | `NOT_FOUND` | 404 | Missing **or** not yours (same message, no oracle) |
 
 SQL sketches for the migrations and `student_move_task` are in the lab page (§ Database changes).
@@ -138,6 +147,7 @@ SQL sketches for the migrations and `student_move_task` are in the lab page (§ 
 | Helper access forever | Scope + 1–90 day expiry checked in RLS on every request; revoke is instant; approver ≠ grantee |
 | Drafts leak | Readable by `owner_id` only; never notified; guardian RPC returns live only |
 | Template change rewrites boards | Published versions are immutable; existing cards never rewritten |
+| Anyone invents tags | Writes need `board.settings.manage`; card tag ids must exist and be active |
 | Audit | `premium_audit_logs` on every write and denial (`reason_code`) |
 
 ---
@@ -158,6 +168,8 @@ SQL sketches for the migrations and `student_move_task` are in the lab page (§ 
 | B6j | Card composer: Save draft · Create card · Suggest; unsaved-changes bar | Yes |
 | B6k | Template builder: draft, review, publish, archive, versions | Yes |
 | B6l | @mentions + helper grants (ties to SO-5 @helpers) | Yes |
+| B6m | Card opens on the message box; tags, dates, plans and reasons as buttons | Yes |
+| B6n | Admin settings page for tags, quick replies and quick picks | Yes |
 
 ## Open questions
 
@@ -171,6 +183,9 @@ SQL sketches for the migrations and `student_move_task` are in the lab page (§ 
 8. **Who is "senior"?** No senior-mentor role exists (DB roles: mentor, admin, super_admin, read_only_staff). Proposal: `helpers.grant` + `templates.publish` permissions for admins, SAs and named senior mentors.
 9. Helper defaults: 30 days, max 90, view-only unless edit is asked for?
 10. Suggestions always on (max 10), or behind their own switch?
+11. Starting tags: Important, Urgent, Waiting on student, Waiting on university, Documents, Finance, Visa, Test prep, Needs a call. Add or drop any?
+12. Should named senior mentors also get `board.settings.manage`, or admins and SAs only?
+13. Students tag their own cards, or no tags for students?
 
 ---
 
@@ -182,3 +197,4 @@ SQL sketches for the migrations and `student_move_task` are in the lab page (§ 
 | 2026-12-06 | **L-LAB2** lab fully working: pointer drag (mouse + touch long-press) with reorder inside a stage, keyboard drag (Space · arrows · Esc), card editing (title, details, due, colour, badge, prerequisite), checklist add/remove, comments with staff-only visibility, filters + search, undo, reset, saved in browser. Added endpoints: staff checklist, comment `task_id`, student checklist/comments. Student move body uses `before_task_id`; server keeps gapped `sort_order`. |
 | 2026-12-06 | **L-LAB3** templates gallery (5 whole-journey with live due dates from intake, 6 single-card), quick add with colour swatches + quote style, one-click colour change, quote cards, markdown details (toolbar, write/preview, safe renderer), images (thumbnail on card, lightbox), documents, https links, attachment allowlist/size refusals. New tables sketched: `student_task_attachments`, `card_templates`. |
 | 2026-12-06 | **L-LAB4** card composer (write like a post: title, markdown toolbar + preview, stage, colour, quote, checklist, due, files, links) with **Save as draft / Create card / Suggest to mentor**; drawer unsaved-changes bar (Save / Discard, prompt on close, Ctrl+S); card status live/draft/suggested; mentor accepts/declines suggestions; **template builder** (journey + card templates, steps add/reorder/remove, draft → review → publish/archive, versions); parent summary strip + digest + mentor-side guardian invite (existing RPC); **@mentions** with autocomplete and **helper grants** (request, approve, grant, revoke, expiry); Fellow mentor and Senior/admin roles. 25 browser checks pass at 1400 px and 390 px; touch drag re-checked. |
+| 2026-12-06 | **L-LAB5** card drawer reordered around an email-style message box (text + images + files + links in one send, quick replies, visibility switch, unsent draft kept); tags replace the free-text badge (one-tap buttons on cards, in the composer and as a board filter); due-date, plan, decline-reason and helper-reason buttons; admin-only **Tags and quick replies** panel (`board.settings.manage`; mentors read-only, forged write → 403); iPhone date field overflow fixed; drawer animation off under reduced motion. 48 browser checks pass on desktop and iPhone 13. |
