@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loopboard Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a handover spec developers click through, in PurpleGuide's own look
+   IDEA the real #PGS Loopboard (black panel, coloured tickets) wired to a live API inspector
+   PICTURE the working board itself, with every action printing its request, checks and writes
+   COLOUR white ground, black board, PGS pink #C340A1 / purple #B57CFF / mint #93E396 / green #009C70
+   TYPE Bebas Neue display (>=30px) + Roboto 16px body, Roboto Mono for calls
+   LAYOUT board left + sticky inspector right on laptop; stacked board, inspector, spec on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f12);--ink:light-dark(#111114,#ececf1);--soft:light-dark(#5b5b66,#a7a7b4);--line:light-dark(#e3e3ea,#2b2b33);--panel:light-dark(#f6f5fa,#18181d);--col:light-dark(#f1f1f1,#1f1f25);--card:light-dark(#ffffff,#2a2a31);--cardink:light-dark(#172b4d,#e8e8f0);--pink:#C340A1;--purple:#B57CFF;--mint:#93E396;--green:#009C70;--red:#d93a3a;--amber:#b7791f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{scroll-padding-top:72px}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.02;margin:0}
+h1{font-size:clamp(38px,5vw,52px)}
+h2{font-size:clamp(32px,4vw,42px);margin-bottom:12px}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 12px}
+code,.mono{font-family:"Roboto Mono",ui-monospace,monospace;font-size:14px;overflow-wrap:anywhere}
+.band{padding:clamp(24px,3.5vw,52px) max(4vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between;padding-bottom:18px}
+.top p{color:var(--soft);max-width:62ch;margin:6px 0 0}
+.roles{display:flex;gap:6px;flex-wrap:wrap;background:var(--panel);padding:5px;border-radius:12px;border:1px solid var(--line)}
+.roles button{min-height:44px;padding:0 18px;border:0;border-radius:9px;background:none;color:var(--ink);font:500 16px Roboto,sans-serif;cursor:pointer}
+.roles button[aria-pressed=true]{background:#000;color:#fff}
+:root[data-theme=dark] .roles button[aria-pressed=true]{background:var(--purple);color:#000}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 0 14px;padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.bar .who{font-weight:700}
+.switch{display:inline-flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.switch input{appearance:none;width:44px;height:26px;border-radius:13px;background:#c9c9d2;position:relative;cursor:pointer;margin:0}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.switch input:checked{background:var(--green)}
+.switch input:checked::after{left:21px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);font:500 16px Roboto,sans-serif;cursor:pointer}
+.btn.solid{background:#000;color:#fff;border-color:#000}
+:root[data-theme=dark] .btn.solid{background:var(--purple);color:#000;border-color:var(--purple)}
+.btn.ghost{border-color:var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.warn{border-color:var(--red);color:var(--red)}
+:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+@media(min-width:1180px){.layout{grid-template-columns:minmax(0,1fr) 400px}.insp{position:sticky;top:16px;max-height:calc(100vh - 32px)}}
+.board{background:#000;border-radius:14px;padding:14px}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(188px,1fr));gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+.col{background:var(--col);border-radius:12.8px;padding:12px 10px;scroll-snap-align:start;display:flex;flex-direction:column;gap:9px;min-height:300px;transition:outline-color .1s;outline:3px dashed transparent;outline-offset:-3px}
+.col.over{outline-color:var(--purple)}
+.col.deny{outline-color:var(--red)}
+.colhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.colhead h3{font:400 30px/1 "Bebas Neue",sans-serif;margin:0;color:var(--ink)}
+.colhead span{color:var(--soft);font-size:14px}
+.card{border-radius:9px;padding:11px 12px;background:var(--card);color:var(--cardink);cursor:pointer;position:relative;border:0;text-align:left;font:inherit;width:100%;display:block}
+.card.tint{color:#fff}
+.card.tint.mint{color:#0d3320}
+.card:hover{filter:brightness(1.04)}
+.card[draggable=true]{cursor:grab}
+.card .t{font-weight:700;font-size:16px;line-height:1.3;display:block;padding-right:26px}
+.card .d{display:block;font-size:14px;line-height:1.4;opacity:.92;margin-top:4px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;background:rgba(0,0,0,.14);white-space:nowrap}
+.card:not(.tint) .pill{background:#eceef4}
+:root[data-theme=dark] .card:not(.tint) .pill{background:#3a3a44}
+.pill.q{background:#fff3c4!important;color:#5c4400}
+.pill.ch{background:#ffd9d9!important;color:#7a1010}
+.badge{position:absolute;top:9px;right:9px;font-size:12px;font-weight:700;background:#fff;color:var(--pink);border-radius:99px;padding:1px 7px}
+.lockico{position:absolute;top:9px;right:10px;font-size:15px}
+.bar2{display:block;height:5px;border-radius:3px;background:rgba(0,0,0,.15);margin-top:8px;overflow:hidden}
+.bar2 i{display:block;height:100%;background:var(--mint)}
+.card:not(.tint) .bar2{background:#e8eaea}
+.card.locked{opacity:.62}
+.add{display:grid;gap:6px;background:rgba(255,255,255,.55);border-radius:9px;padding:8px}
+:root[data-theme=dark] .add{background:#2a2a31}
+.add input,.add select,.f input,.f select,.f textarea{font:16px Roboto,sans-serif;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid #b9b9c6;background:var(--bg);color:var(--ink);width:100%}
+.add .row{display:flex;gap:6px}
+.empty{color:var(--soft);font-size:14px;padding:6px 4px}
+.path{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.path span{background:#fff;color:#000;border-radius:99px;padding:4px 12px;font-size:14px;font-weight:500}
+.path span.y{background:#fcd34d}.path span.c{background:#67e8f9}
+.insp{background:var(--panel);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
+.insp header{padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.insp header p{color:var(--soft);font-size:14px;margin:2px 0 0}
+.log{overflow:auto;flex:1;max-height:520px}
+@media(min-width:1180px){.log{max-height:none}}
+.entry{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 16px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);width:100%;text-align:left;cursor:pointer;font:inherit;min-height:44px}
+.entry[aria-current=true]{background:color-mix(in srgb,var(--purple) 16%,transparent)}
+.m{font:700 12px "Roboto Mono",monospace;padding:2px 6px;border-radius:5px;background:#000;color:#fff}
+.m.GET{background:#2f6fde}.m.POST{background:var(--green)}.m.PATCH{background:#8a4fe0}.m.PUT{background:#8a4fe0}.m.DELETE{background:var(--red)}.m.RPC{background:#555}
+.st{font:700 13px "Roboto Mono",monospace;white-space:nowrap}
+.st.ok{color:var(--green)}.st.no{color:var(--red)}
+.detail{border-top:1px solid var(--line);padding:12px 16px;font-size:14px;max-height:430px;overflow:auto}
+.detail h4{margin:10px 0 4px;font-size:14px}
+.detail pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0;font:13px/1.45 "Roboto Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.checks{list-style:none;padding:0;margin:0}
+.checks li{padding:2px 0 2px 22px;position:relative}
+.checks li::before{content:"✓";position:absolute;left:0;color:var(--green);font-weight:700}
+.checks li.f::before{content:"✕";color:var(--red)}
+.stack{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:10px}
+.stage{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel);position:relative;transition:background .15s,border-color .15s}
+.stage b{display:block;font-size:14px;color:var(--soft);font-weight:500}
+.stage strong{display:block;font-size:16px;margin:2px 0 6px}
+.stage code{font-size:13px;display:block}
+.stage.on{border-color:var(--purple);background:color-mix(in srgb,var(--purple) 14%,var(--panel))}
+.stage.off{opacity:.5}
+.stage:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:44%;font-weight:700;color:var(--soft)}
+@media(max-width:900px){.stack{grid-template-columns:minmax(0,1fr)}.stage:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-15px}}
+.scroll{overflow-x:auto;scroll-padding:0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:700;background:var(--panel)}
+td code{font-size:13px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:99px;white-space:nowrap}
+.tag.new{background:#e9dcff;color:#4b1f99}.tag.ext{background:#dff5e8;color:#0b5a3b}.tag.has{background:#e6e6ec;color:#333}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.box{border:1px solid var(--line);border-radius:12px;padding:16px}
+pre.sql{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:13px/1.5 "Roboto Mono",monospace;overflow-x:auto;margin:0}
+.copy{float:right;min-height:36px;padding:0 12px;font-size:14px}
+.nav{display:flex;gap:6px 18px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:8px}
+.nav a{color:var(--ink);text-decoration:none;font-weight:500;white-space:nowrap;padding:8px 0}
+.nav a:hover{color:var(--pink)}
+.note{color:var(--soft);font-size:14px}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:20}
+.scrim.open{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--bg);z-index:21;transform:translateX(100%);transition:transform .2s;overflow:auto;padding:20px;border-left:1px solid var(--line)}
+.drawer.open{transform:none}
+.f{display:grid;gap:4px;margin:10px 0}
+.f label{font-weight:500}
+.cl{list-style:none;padding:0;margin:6px 0}
+.cl label{display:flex;gap:10px;align-items:center;min-height:44px}
+.cl input{width:22px;height:22px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:10px;z-index:30;display:none;max-width:90vw}
+.toast.show{display:block}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack-t thead{display:none}.stack-t tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack-t td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack-t td::before{content:attr(data-l);font-weight:700;flex:none;width:7.5em}}
+</style>
+</head>
+<body>
+<div class="band" style="padding-bottom:12px"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>#PGS Loopboard lab</h1>
+      <p>Clickable mock of the shared student board. Switch roles, drag cards and open them: every action prints the API call, the server checks and the database writes on the right. Sample data only; nothing here touches Supabase.</p>
+    </div>
+    <div class="roles" role="group" aria-label="View as">
+      <button type="button" data-role="student" aria-pressed="true">Student</button>
+      <button type="button" data-role="mentor" aria-pressed="false">Mentor</button>
+      <button type="button" data-role="guardian" aria-pressed="false">Parent</button>
+    </div>
+  </div>
+  <div id="bar" class="bar"></div>
+  <div class="layout">
+    <div>
+      <section class="board" aria-label="Loopboard">
+        <div class="cols" id="cols"></div>
+        <div class="path" aria-label="Pathway"><span>stem PATHWAY</span><span class="y">UK · MSc Data Science</span><span class="c">Sept 2027 intake</span></div>
+      </section>
+      <p class="note" style="margin-top:8px">Drag on desktop, or open a card and use “Move to” (phone and keyboard). Sample student: Aisha K., lab ID c1000000-…-0001.</p>
+    </div>
+    <aside class="insp" aria-label="API inspector">
+      <header><h3>API inspector</h3><p>Newest first. Select a call to see what the server does.</p></header>
+      <div class="log" id="log"></div>
+      <div class="detail" id="detail"></div>
+    </aside>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:8px"><div class="wrap">
+  <nav class="nav scroll" aria-label="Sections"><a href="#stack">Call stack</a><a href="#endpoints">Endpoints</a><a href="#perms">Permissions</a><a href="#db">Database</a><a href="#security">Security</a><a href="#gates">Build gates</a><a href="#open">Open questions</a></nav>
+
+  <section id="stack" style="margin-top:28px">
+    <h2>Call stack for the selected call</h2>
+    <p>Every write follows the same five layers. The selected call in the inspector lights up the layers it passes through. Student writes go through <code>security definer</code> RPCs so the database, not React, enforces the mentor’s permissions.</p>
+    <div class="stack" id="stackview"></div>
+  </section>
+
+  <section id="endpoints" style="margin-top:44px">
+    <h2>Endpoints</h2>
+    <p><span class="tag has">exists</span> already in the repo · <span class="tag ext">extend</span> existing route, new fields · <span class="tag new">new</span> to build. Student routes never take a student ID in the URL: it comes from the session.</p>
+    <div class="scroll"><table class="stack-t" id="eptable"><thead><tr><th>Method</th><th>Path</th><th>Who</th><th>Does</th><th>Writes</th><th>Gate</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section id="perms" style="margin-top:44px">
+    <h2>Who can do what</h2>
+    <p>The two mentor switches live in <code>student_board_permissions</code> and are checked on every call, so turning one off takes effect at once even if the student’s page is still open.</p>
+    <div class="scroll"><table class="stack-t" id="permtable"><thead><tr><th>Action</th><th>Student</th><th>Mentor (assigned)</th><th>Admin / Super Admin</th><th>Parent</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section id="db" style="margin-top:44px">
+    <h2>Database changes</h2>
+    <p>Existing tables <code>student_board_columns</code> and <code>student_tasks</code> stay the one source of truth. Students keep read-only RLS on tables; their writes go through the RPCs below.</p>
+    <div class="grid2">
+      <div><button type="button" class="btn ghost copy" data-copy="sql1">Copy</button><h3>Migration A: permissions, card fields, checklist</h3><pre class="sql" id="sql1"></pre></div>
+      <div><button type="button" class="btn ghost copy" data-copy="sql2">Copy</button><h3>Migration B: templates, review link, student RPCs</h3><pre class="sql" id="sql2"></pre></div>
+    </div>
+    <p class="note" style="margin-top:10px">Sketches for the developer to finish: they show the shape and the checks, not final SQL. Run through Supabase CLI migrations on the lab project first.</p>
+  </section>
+
+  <section id="security" style="margin-top:44px">
+    <h2>Security checks from day one</h2>
+    <div class="scroll"><table class="stack-t" id="sectable"><thead><tr><th>Risk</th><th>Protection</th><th>Error the client sees</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section id="gates" style="margin-top:44px">
+    <h2>Build gates, one at a time</h2>
+    <div class="scroll"><table class="stack-t" id="gatetable"><thead><tr><th>Gate</th><th>What ships</th><th>Files</th><th>DB</th><th>Done when</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section id="open" style="margin-top:44px">
+    <h2>Open questions for the owner</h2>
+    <div class="grid2" id="openq"></div>
+  </section>
+</div></div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Card details" aria-hidden="true"></aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const COLS=[{key:"journey_map",title:"Journey map"},{key:"in_progress",title:"In progress"},{key:"draft_phase",title:"Draft phase"},{key:"completed",title:"Completed"}];
+const ACC={pink:"#C340A1",purple:"#B57CFF",mint:"#93E396",green:"#009C70",black:"#000000"};
+const USERS={student:"Aisha K. (student)",mentor:"Rahul M. (assigned mentor)",guardian:"Mrs K. (parent, active)"};
+let seq=100;
+const uid=()=>"t"+(++seq);
+let cards=[
+ {id:"t1",col:"journey_map",title:"Shortlist 8 universities",details:"Mix of 2 reach, 4 match, 2 safe. Use the CMS university list.",kind:"ticket",accent:"pink",badge:"Important",due:"2027-01-10",origin:"mentor",check:[{t:"Check entry requirements",d:true},{t:"Compare fees",d:false},{t:"Agree list with mentor",d:false}],when:"",where:"",review:"none",pre:null},
+ {id:"t2",col:"journey_map",title:"Statement of purpose: first draft",details:"800–1000 words. Start after the shortlist is agreed.",kind:"ticket",accent:"purple",badge:"",due:"2027-02-01",origin:"mentor",check:[],when:"",where:"",review:"none",pre:"t1"},
+ {id:"t3",col:"journey_map",title:"Ask 2 professors for references",details:"Send them your CV and the course list.",kind:"task",accent:"",badge:"",due:"2027-01-20",origin:"mentor",check:[],when:"",where:"",review:"none",pre:null},
+ {id:"t4",col:"in_progress",title:"Book IELTS Academic",details:"Target overall 7.0, no band below 6.5.",kind:"ticket",accent:"pink",badge:"",due:"2026-12-20",origin:"mentor",check:[{t:"Pick test centre",d:true},{t:"Pay fee",d:false}],when:"Saturday morning",where:"Home laptop",review:"none",pre:null},
+ {id:"t5",col:"in_progress",title:"Collect attested transcripts",details:"All semesters, sealed envelopes from the registrar.",kind:"task",accent:"",badge:"",due:"2027-01-05",origin:"mentor",check:[{t:"Semesters 1–4",d:true},{t:"Semesters 5–6",d:true},{t:"Semesters 7–8",d:false}],when:"",where:"",review:"none",pre:null},
+ {id:"t6",col:"draft_phase",title:"CV: one page",details:"Academic CV, projects first.",kind:"ticket",accent:"purple",badge:"",due:"2026-12-15",origin:"mentor",check:[],when:"",where:"",review:"queued",pre:null},
+ {id:"t7",col:"draft_phase",title:"Practise IELTS writing task 2",details:"Two essays a week, my own card.",kind:"note",accent:"",badge:"",due:"",origin:"student",check:[],when:"Tue & Thu evenings",where:"Library",review:"none",pre:null},
+ {id:"t8",col:"completed",title:"Profile evaluation call",details:"Goals, budget and countries agreed.",kind:"ticket",accent:"green",badge:"",due:"",origin:"mentor",check:[],when:"",where:"",review:"approved",pre:null},
+ {id:"t9",col:"completed",title:"Passport valid to 2031",details:"Copy uploaded to documents.",kind:"ticket",accent:"black",badge:"",due:"",origin:"mentor",check:[],when:"",where:"",review:"approved",pre:null}
+];
+const perms={can_move:true,can_create:false};
+let role="student",openId=null,dragId=null,log=[],sel=null;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=s=>{if(!s)return"";const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})};
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const byId=id=>cards.find(c=>c.id===id);
+const colTitle=k=>COLS.find(c=>c.key===k).title;
+const isLocked=c=>!!c.pre&&byId(c.pre)&&byId(c.pre).col!=="completed";
+const uuid=id=>"9f0c"+id.replace(/\D/g,"").padStart(4,"0")+"-…";
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),2600)}
+
+/* ---------- inspector ---------- */
+const LAYERS=["ui","route","guard","db","after"];
+function api(o){o.n=log.length+1;o.role=role;log.unshift(o);sel=o;renderLog();if(o.status>=400)toast(o.status+" "+(o.res&&o.res.code||"refused")+": "+(o.res&&o.res.message||""))}
+function renderLog(){
+ $("#log").innerHTML=log.map(e=>`<button type="button" class="entry" data-n="${e.n}" aria-current="${e===sel}"><span class="m ${esc(e.m)}">${esc(e.m)}</span><span class="mono" style="font-size:13px">${esc(e.path)}</span><span class="st ${e.status<400?"ok":"no"}">${e.status}</span></button>`).join("");
+ const e=sel;
+ $("#detail").innerHTML=e?`<div><b>${esc(e.title)}</b> <span class="note">as ${esc(USERS[e.role])}</span></div>
+ ${e.body?`<h4>Request body</h4><pre>${esc(JSON.stringify(e.body,null,2))}</pre>`:""}
+ <h4>Server checks</h4><ul class="checks">${e.checks.map(c=>`<li class="${c[1]?"":"f"}">${esc(c[0])}</li>`).join("")}</ul>
+ <h4>Database</h4><pre>${esc(e.db)}</pre>
+ <h4>Response ${e.status}</h4><pre>${esc(JSON.stringify(e.res,null,2))}</pre>
+ ${e.after?`<h4>After commit</h4><pre>${esc(e.after)}</pre>`:""}
+ <div class="acts"><button type="button" class="btn ghost" id="copycall">Copy as fetch()</button></div>`:"";
+ renderStack();
+}
+function renderStack(){
+ const e=sel;const hit=e?e.layers:[];
+ const L=[["ui","1 · Browser","React component",e?e.ui:"StudentLoopboard / StaffLoopboard"],["route","2 · Next.js route","app/api/…/route.ts",e?e.m+" "+e.path:"route handler"],["guard","3 · Guard","requirePremiumActor()",e?e.guard:"actor + scope + permission"],["db","4 · Supabase","RPC or table + RLS",e?e.dbshort:"student_tasks …"],["after","5 · After commit","trigger + audit",e?e.aftershort:"notifications, premium_audit_logs"]];
+ $("#stackview").innerHTML=L.map(l=>`<div class="stage ${hit.includes(l[0])?"on":(e?"off":"")}"><b>${esc(l[1])}</b><strong>${esc(l[2])}</strong><code>${esc(l[3])}</code></div>`).join("");
+}
+$("#log").addEventListener("click",ev=>{const b=ev.target.closest(".entry");if(!b)return;sel=log.find(x=>x.n===Number(b.dataset.n));renderLog()});
+$("#detail").addEventListener("click",ev=>{if(ev.target.id!=="copycall"||!sel)return;const e=sel;const txt=`await fetch("${e.path}", {\n  method: "${e.m==="RPC"?"POST":e.m}",\n  headers: { "content-type": "application/json" },\n  body: ${JSON.stringify(JSON.stringify(e.body||{}))}\n});`;navigator.clipboard.writeText(txt).then(()=>toast("Copied"),()=>toast("Copy blocked by the browser"))});
+
+/* ---------- actions (mirror the server rules) ---------- */
+function stuPath(id,x){return "/api/student/board/tasks/"+uuid(id)+(x||"")}
+function staffPath(x){return "/api/staff/students/c1000000-…-0001/"+x}
+function loadBoard(){
+ const g=role==="guardian";
+ api({m:g?"RPC":"GET",path:g?"rpc/guardian_student_board":"/feed_track_progress (server render)",title:g?"Parent opens the board":"Page loads the board",layers:g?["ui","guard","db"]:["ui","route","guard","db"],
+ ui:g?"GuardianLoopboard (read-only)":"Server component → loadProgressBoard(studentId)",guard:g?"private.is_active_guardian_for(student)":"resolveStudentExperience() → requirePremiumActor()",
+ dbshort:g?"security definer RPC, safe columns only":"select columns, tasks, checklist, permissions",aftershort:"none (read)",
+ checks:g?[["Caller is an active guardian of this student",true],["Returns titles, stages, due dates, progress only",true],["Staff notes and comments are not returned",true]]:[["Signed in and Premium is active (or staff View-as)",true],["studentId comes from the session, not the URL",true],["RLS can_access_premium_student(student_id)",true]],
+ db:g?"select public.guardian_student_board(:student_id);":"select id,key,title,sort_order from student_board_columns where student_id=:sid order by sort_order;\nselect * from student_tasks where student_id=:sid order by column_id, sort_order;\nselect * from student_task_checklist_items where student_id=:sid;\nselect can_move,can_create from student_board_permissions where student_id=:sid;",
+ res:{columns:4,tasks:cards.length,permissions:g?undefined:perms},status:200});
+}
+function move(id,to,idx){
+ const c=byId(id);if(!c||c.col===to)return;
+ const order=idx??cards.filter(x=>x.col===to).length;
+ if(role==="mentor"){
+  const prev=c.col;c.col=to;if(to==="completed")c.review="approved";
+  api({m:"PATCH",path:staffPath("board/order"),title:"Mentor drags a card",layers:LAYERS,ui:"StaffLoopboard · dnd-kit onDragEnd",guard:"requirePremiumActor(studentId,'manage') · staff only",dbshort:"rpc staff_reorder_board (one transaction)",aftershort:"task_change notification + audit",
+  body:{moves:[{id:uuid(id),column_key:to,sort_order:order}]},checks:[["Actor is the assigned mentor or admin",true],["Every task belongs to this student",true],["Sort orders rewritten in one transaction",true]],
+  db:"select private.staff_reorder_board(:sid, :moves::jsonb);\n-- updates student_tasks.column_id, sort_order, updated_by",res:{ok:true},status:200,after:"trigger notify_student_task → notifications(\"Your progress board was updated\")\npremium_audit_logs(action='board.reorder', from='"+prev+"', to='"+to+"')"});
+  render();return;
+ }
+ if(role!=="student")return;
+ const chk=[["Signed-in student owns this task (student_id = auth.uid())",true]];
+ const base={m:"PATCH",path:stuPath(id,"/move"),title:"Student moves a card",body:{column_key:to,sort_order:order},layers:LAYERS,ui:"StudentLoopboard · drop / Move to",guard:"requirePremiumActor() · kind=student",dbshort:"rpc student_move_task()",aftershort:"notify mentor + audit"};
+ if(!perms.can_move){chk.push(["student_board_permissions.can_move is on",false]);api({...base,layers:["ui","route","guard","db"],checks:chk,db:"rpc raises 'BOARD_MOVE_NOT_ALLOWED' (checked inside the database too)",res:{code:"BOARD_MOVE_NOT_ALLOWED",message:"Your mentor hasn't turned on moving cards yet."},status:403});return}
+ chk.push(["student_board_permissions.can_move is on",true]);
+ if(to==="completed"){chk.push(["Target stage is not Completed (mentor sign-off only)",false]);api({...base,layers:["ui","route","guard","db"],checks:chk,db:"rpc raises 'COMPLETED_REQUIRES_MENTOR'",res:{code:"COMPLETED_REQUIRES_MENTOR",message:"Send this card for review. Your mentor moves it to Completed."},status:422});return}
+ chk.push(["Target stage is not Completed",true]);
+ if(isLocked(c)){chk.push(["Prerequisite card is completed",false]);api({...base,layers:["ui","route","guard","db"],checks:chk,db:"rpc raises 'PREREQUISITE_OPEN'",res:{code:"PREREQUISITE_OPEN",message:"Finish “"+byId(c.pre).title+"” first."},status:409});return}
+ chk.push(["Prerequisite card is completed (or none)",true],["Card is not waiting for review",c.review!=="queued"]);
+ if(c.review==="queued"){api({...base,layers:["ui","route","guard","db"],checks:chk,db:"rpc raises 'IN_REVIEW'",res:{code:"IN_REVIEW",message:"This card is with your mentor for review."},status:409});return}
+ c.col=to;
+ api({...base,checks:chk,db:"select public.student_move_task(:task_id, '"+to+"', "+order+");\n-- security definer: re-checks every rule above, then\n-- update student_tasks set column_id=…, sort_order=…, updated_by=auth.uid()",res:{ok:true},status:200,after:"notifications → assigned mentor (\"Aisha moved a card\")\npremium_audit_logs(action='board.student_move')"});
+ render();
+}
+function createCard(title,details,accent){
+ const body={title,details,column_key:"journey_map"};
+ if(role==="mentor"){
+  const c={id:uid(),col:"journey_map",title,details,kind:accent?"ticket":"task",accent,badge:"",due:"",origin:"mentor",check:[],when:"",where:"",review:"none",pre:null};cards.push(c);
+  api({m:"POST",path:staffPath("workspace/tasks"),title:"Mentor adds a card",body:{...body,kind:c.kind,accent:accent||null},layers:LAYERS,ui:"StaffLoopboard · Add card",guard:"requirePremiumActor(studentId,'manage')",dbshort:"insert student_tasks (origin='mentor')",aftershort:"notify student + audit",checks:[["Actor is the assigned mentor or admin",true],["Title 1–255 chars, details ≤ 6000",true],["column_id belongs to this student (composite FK)",true]],db:"insert into student_tasks(student_id,column_id,title,details,kind,accent,origin,created_by,updated_by) values (…, 'mentor', auth.uid(), auth.uid());",res:{ok:true,id:uuid(c.id)},status:201,after:"trigger notify_student_task → student notification"});
+  render();return;
+ }
+ const chk=[["Signed-in student, Premium active",true]];
+ if(!perms.can_create){chk.push(["student_board_permissions.can_create is on",false]);api({m:"POST",path:"/api/student/board/tasks",title:"Student tries to add a card (forged request)",body,layers:["ui","route","guard","db"],ui:"No button is shown; this call was sent by hand",guard:"requirePremiumActor() · kind=student",dbshort:"rpc student_create_task() refuses",aftershort:"denied audit only",checks:chk,db:"rpc raises 'BOARD_CREATE_NOT_ALLOWED'\nrecordDeniedAuditEvent(reason_code='board_create_not_allowed')",res:{code:"BOARD_CREATE_NOT_ALLOWED",message:"Your mentor hasn't turned on adding your own cards."},status:403});return}
+ const own=cards.filter(x=>x.origin==="student").length;
+ chk.push(["student_board_permissions.can_create is on",true],["Student cards on this board < 50 (has "+own+")",true],["Column is Journey map or In progress",true],["Rate limit: 20 writes / minute",true]);
+ const c={id:uid(),col:"journey_map",title,details,kind:"note",accent:"",badge:"",due:"",origin:"student",check:[],when:"",where:"",review:"none",pre:null};cards.push(c);
+ api({m:"POST",path:"/api/student/board/tasks",title:"Student adds own card",body,layers:LAYERS,ui:"StudentLoopboard · Add card (shown only when allowed)",guard:"requirePremiumActor() · kind=student",dbshort:"rpc student_create_task() (origin='student')",aftershort:"notify mentor + audit",checks:chk,db:"select public.student_create_task(:title, :details, 'journey_map');\n-- inserts student_tasks with origin='student', created_by=auth.uid()",res:{ok:true,id:uuid(c.id)},status:201,after:"notifications → assigned mentor\npremium_audit_logs(action='board.student_create')"});
+ render();
+}
+function toggleCheck(id,i){
+ const c=byId(id);const item=c.check[i];
+ if(role==="guardian")return;
+ item.d=!item.d;
+ const st=role==="student";
+ api({m:st?"PATCH":"PATCH",path:st?stuPath(id,"/checklist/"+(i+1)):staffPath("workspace/checklist"),title:(st?"Student":"Mentor")+" ticks a checklist item",body:{done:item.d},layers:["ui","route","guard","db","after"],ui:"Card drawer · checklist",guard:st?"requirePremiumActor() · kind=student":"requirePremiumActor(studentId,'manage')",dbshort:st?"rpc student_toggle_checklist()":"update student_task_checklist_items",aftershort:"audit",checks:[["Item belongs to a task on this student's board",true],[st?"Students may tick items on any of their cards (no permission switch needed)":"Mentor may edit any item",true]],db:"update student_task_checklist_items set done="+item.d+", done_at=now(), done_by=auth.uid() where id=:item and student_id=:sid;",res:{ok:true,progress:c.check.filter(x=>x.d).length+"/"+c.check.length},status:200,after:"premium_audit_logs(action='board.checklist')"});
+ render();openCard(id);
+}
+function savePlan(id,when,where){
+ const c=byId(id);c.when=when;c.where=where;
+ api({m:"PATCH",path:stuPath(id,"/plan"),title:"Student saves when / where plan",body:{plan_when:when,plan_where:where},layers:["ui","route","guard","db"],ui:"Card drawer · My plan",guard:"requirePremiumActor() · kind=student",dbshort:"rpc student_set_task_plan()",aftershort:"",checks:[["Task is on the student's own board",true],["Each field ≤ 120 chars, plain text",true]],db:"update student_tasks set plan_when=:when, plan_where=:where where id=:task and student_id=auth.uid();  -- via RPC",res:{ok:true},status:200});
+ render();openCard(id);
+}
+function submitReview(id){
+ const c=byId(id);
+ const chk=[["Task is on the student's board",true],["Card is in Draft phase",c.col==="draft_phase"],["Not already waiting for review",c.review!=="queued"]];
+ if(c.col!=="draft_phase"||c.review==="queued"){api({m:"POST",path:stuPath(id,"/submit-review"),title:"Student sends for review",layers:["ui","route","guard","db"],ui:"Card drawer",guard:"requirePremiumActor() · kind=student",dbshort:"rpc refuses",aftershort:"",checks:chk,db:"rpc raises 'NOT_IN_DRAFT' or 'IN_REVIEW'",res:{code:"NOT_IN_DRAFT",message:"Move the card to Draft phase first."},status:409});return}
+ c.review="queued";
+ api({m:"POST",path:stuPath(id,"/submit-review"),title:"Student sends card for review",layers:LAYERS,ui:"Card drawer · Send for review",guard:"requirePremiumActor() · kind=student",dbshort:"rpc student_submit_task_review()",aftershort:"review queue + notify mentor",checks:chk,db:"begin;\n update student_tasks set review_state='queued' where id=:task;\n insert into review_queue_items(student_id,title,status,source_task_id,created_by,updated_by)\n   values (auth.uid(), :title, 'queued', :task, auth.uid(), auth.uid());\ncommit;",res:{ok:true,review_item_id:"rq-…"},status:201,after:"#reviewQueue on Track Progress shows the item\nnotifications → mentor (\"Review requested: "+c.title+"\")"});
+ render();openCard(id);
+}
+function decide(id,approve){
+ const c=byId(id);c.review=approve?"approved":"changes_requested";if(approve)c.col="completed";
+ api({m:"POST",path:staffPath("board/reviews/"+uuid(id)+"/decision"),title:"Mentor "+(approve?"approves":"requests changes"),body:{decision:approve?"approve":"changes",note:approve?"":"Tighten paragraph 2."},layers:LAYERS,ui:"StaffLoopboard · review card",guard:"requirePremiumActor(studentId,'manage')",dbshort:"rpc staff_decide_task_review()",aftershort:"notify student + audit",checks:[["Actor is the assigned mentor or admin",true],["Card review_state is 'queued'",true]],db:approve?"update student_tasks set review_state='approved', column_id=(completed) …;\nupdate review_queue_items set status='completed' where source_task_id=:task;":"update student_tasks set review_state='changes_requested';\nupdate review_queue_items set status='changes_requested' where source_task_id=:task;\ninsert into counselor_notes(… 'student_visible')  -- optional note",res:{ok:true},status:200,after:"notifications → student\npremium_audit_logs(action='board.review_"+(approve?"approve":"changes")+"')"});
+ render();openCard(id);
+}
+function delCard(id){
+ const c=byId(id);const st=role==="student";
+ if(st&&c.origin!=="student"){api({m:"DELETE",path:stuPath(id),title:"Student tries to delete a mentor card",layers:["ui","route","guard","db"],ui:"(button hidden; forged)",guard:"requirePremiumActor() · kind=student",dbshort:"rpc refuses",aftershort:"denied audit",checks:[["Card was created by this student (origin='student')",false]],db:"rpc raises 'NOT_YOUR_CARD'",res:{code:"NOT_FOUND",message:"Card not found."},status:404});return}
+ cards=cards.filter(x=>x.id!==id);closeCard();
+ api({m:"DELETE",path:st?stuPath(id):staffPath("workspace/tasks"),title:(st?"Student":"Mentor")+" deletes a card",body:st?undefined:{id:uuid(id)},layers:LAYERS,ui:"Card drawer · Delete",guard:st?"requirePremiumActor() · kind=student":"requirePremiumActor(studentId,'manage')",dbshort:st?"rpc student_delete_task()":"delete student_tasks",aftershort:"audit",checks:st?[["Card origin is 'student' and created_by = auth.uid()",true]]:[["Actor is the assigned mentor or admin",true]],db:"delete from student_tasks where id=:task and student_id=:sid;  -- checklist rows cascade",res:{ok:true},status:200,after:"premium_audit_logs(action='board.delete')"});
+ render();
+}
+function setPerm(key,val){
+ perms[key]=val;
+ api({m:"PUT",path:staffPath("board/permissions"),title:"Mentor changes student permissions",body:{can_move:perms.can_move,can_create:perms.can_create},layers:LAYERS,ui:"Ops student page · Loopboard settings",guard:"requirePremiumActor(studentId,'manage') · staff only",dbshort:"upsert student_board_permissions",aftershort:"audit (who, old → new)",checks:[["Actor is the assigned mentor or admin",true],["Body is two booleans, nothing else accepted",true]],db:"insert into student_board_permissions(student_id,can_move,can_create,updated_by)\nvalues (:sid,"+perms.can_move+","+perms.can_create+",auth.uid())\non conflict (student_id) do update set …, updated_at=now();",res:{ok:true,...perms},status:200,after:"premium_audit_logs(action='board.permissions', "+key+"="+val+")"});
+ render();
+}
+function applyTemplate(){
+ const intake=new Date(2027,8,15);
+ const items=[["Shortlist confirmed with mentor","journey_map","pink",270],["Book IELTS second attempt (if needed)","journey_map","purple",210],["Submit first 3 applications","journey_map","pink",240],["CAS & visa document checklist","journey_map","green",90]];
+ const made=items.map(([t,col,acc,off])=>{const d=new Date(intake);d.setDate(d.getDate()-off);const c={id:uid(),col,title:t,details:"From template UK MSc · Sept intake ("+off+" days before intake).",kind:"ticket",accent:acc,badge:"",due:ymd(d),origin:"template",check:[],when:"",where:"",review:"none",pre:null};cards.push(c);return c});
+ api({m:"POST",path:staffPath("board/apply-template"),title:"Mentor applies a template",body:{template_id:"uk-msc-sept",intake_date:"2027-09-15"},layers:LAYERS,ui:"StaffLoopboard · Templates menu",guard:"requirePremiumActor(studentId,'manage')",dbshort:"rpc staff_apply_board_template()",aftershort:"one notification + audit",checks:[["Actor is the assigned mentor or admin",true],["Template is active",true],["Idempotent: items already applied are skipped (template_item_id)",true]],db:"select private.staff_apply_board_template(:sid, :template_id, '2027-09-15');\n-- for each board_template_items row: due_at = intake - offset_days_before_intake\n-- inserts student_tasks with origin='template', template_item_id",res:{ok:true,created:made.length,due_dates:made.map(c=>c.due)},status:201,after:"one notification \"Your mentor added 4 steps\" (batched, not 4)"});
+ render();
+}
+
+/* ---------- render ---------- */
+function cardHTML(c){
+ const tint=c.kind==="ticket"&&c.accent;
+ const done=c.check.filter(x=>x.d).length;
+ const lk=isLocked(c);
+ const draggable=(role==="mentor")||(role==="student"&&perms.can_move&&!lk&&c.review!=="queued");
+ const style=tint?` style="background:${ACC[c.accent]}"`:"";
+ const meta=[];
+ if(c.due)meta.push(`<span class="pill">Due ${esc(fmt(c.due))}</span>`);
+ if(c.review==="queued")meta.push(`<span class="pill q">In review</span>`);
+ if(c.review==="changes_requested")meta.push(`<span class="pill ch">Changes requested</span>`);
+ if(c.origin==="student")meta.push(`<span class="pill">My card</span>`);
+ if(c.origin==="template")meta.push(`<span class="pill">Template</span>`);
+ if(c.when&&role!=="guardian")meta.push(`<span class="pill">${esc(c.when)}</span>`);
+ return `<button type="button" class="card ${tint?"tint "+esc(c.accent):""} ${lk?"locked":""}" data-id="${esc(c.id)}" draggable="${draggable}"${style}>
+  ${c.badge&&!lk?`<span class="badge">${esc(c.badge)}</span>`:""}${lk?`<span class="lockico" aria-label="Locked">🔒</span>`:""}
+  <span class="t">${esc(c.title)}</span>${c.details?`<span class="d">${esc(c.details)}</span>`:""}
+  ${c.check.length?`<span class="bar2" aria-label="${done} of ${c.check.length} done"><i style="width:${Math.round(done/c.check.length*100)}%"></i></span>`:""}
+  ${meta.length?`<span class="meta">${meta.join("")}</span>`:""}</button>`;
+}
+function render(){
+ document.querySelectorAll(".roles button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.role===role)));
+ const bar=$("#bar");
+ if(role==="mentor")bar.innerHTML=`<span class="who">${esc(USERS.mentor)}</span><label class="switch"><input type="checkbox" id="pmove" ${perms.can_move?"checked":""}> Student can move cards</label><label class="switch"><input type="checkbox" id="pcreate" ${perms.can_create?"checked":""}> Student can create cards</label><button type="button" class="btn" id="tpl">Apply template: UK MSc · Sept 2027</button>`;
+ else if(role==="student")bar.innerHTML=`<span class="who">${esc(USERS.student)}</span><span>Move cards: <b>${perms.can_move?"on":"off"}</b></span><span>Create cards: <b>${perms.can_create?"on":"off"}</b></span><span class="note">Set by your mentor</span>${perms.can_create?"":`<button type="button" class="btn ghost" id="forge">Send a forged “create card” call</button>`}`;
+ else bar.innerHTML=`<span class="who">${esc(USERS.guardian)}</span><span>Read-only view. Staff notes, comments and plans are hidden.</span>`;
+ const canAdd=role==="mentor"||(role==="student"&&perms.can_create);
+ $("#cols").innerHTML=COLS.map(col=>{
+  const list=cards.filter(c=>c.col===col.key);
+  const add=col.key==="journey_map"&&canAdd?`<form class="add" id="addf"><input id="addt" required maxlength="255" placeholder="${role==="mentor"?"New step for the student":"Add my own card"}" aria-label="Card title"><div class="row">${role==="mentor"?`<select id="adda" aria-label="Colour"><option value="">White task</option><option value="pink">Pink</option><option value="purple">Purple</option><option value="green">Green</option><option value="black">Black</option></select>`:""}<button class="btn solid" style="flex:none">Add</button></div></form>`:"";
+  return `<div class="col" data-col="${col.key}"><div class="colhead"><h3>${esc(col.title)}</h3><span>${list.length}</span></div>${add}${list.map(cardHTML).join("")||`<p class="empty">${role==="student"?"Your mentor will add steps here.":"No cards in this stage."}</p>`}</div>`;
+ }).join("");
+}
+function openCard(id){
+ const c=byId(id);if(!c)return;openId=id;
+ const st=role==="student",mt=role==="mentor",g=role==="guardian",lk=isLocked(c);
+ const moveOpts=COLS.filter(x=>x.key!==c.col).map(x=>`<option value="${x.key}">${esc(x.title)}</option>`).join("");
+ const canMove=mt||(st&&perms.can_move);
+ $("#drawer").innerHTML=`<button type="button" class="btn ghost" id="closeD" style="float:right">Close</button>
+ <h2 style="font-size:34px;margin-top:4px">${esc(c.title)}</h2>
+ <p class="note">${esc(colTitle(c.col))} · ${c.origin==="student"?"created by student":c.origin==="template"?"from template":"created by mentor"}${c.due?" · due "+esc(fmt(c.due)):""}</p>
+ ${lk?`<p><b>Locked:</b> finish “${esc(byId(c.pre).title)}” first.</p>`:""}
+ <p>${esc(c.details)}</p>
+ ${c.check.length?`<h3>Checklist</h3><ul class="cl">${c.check.map((x,i)=>`<li><label><input type="checkbox" data-ci="${i}" ${x.d?"checked":""} ${g?"disabled":""}> ${esc(x.t)}</label></li>`).join("")}</ul>`:""}
+ ${g?"":`<form id="planf"><h3 style="margin-top:14px">My plan</h3><p class="note">When and where you will do this. Plans like this roughly double follow-through in research on implementation intentions.</p>
+ <div class="f"><label for="pw">When</label><input id="pw" maxlength="120" value="${esc(c.when)}" ${st?"":"disabled"} placeholder="e.g. Saturday 9am"></div>
+ <div class="f"><label for="pl">Where</label><input id="pl" maxlength="120" value="${esc(c.where)}" ${st?"":"disabled"} placeholder="e.g. College library"></div>
+ ${st?`<button class="btn">Save plan</button>`:""}</form>`}
+ ${canMove&&!g?`<div class="f"><label for="mv">Move to</label><div class="add row" style="background:none;padding:0"><select id="mv">${moveOpts}</select><button type="button" class="btn" id="mvb" style="flex:none">Move</button></div></div>`:""}
+ <div class="acts">
+ ${st&&c.col==="draft_phase"&&c.review!=="queued"?`<button type="button" class="btn solid" id="rv">Send for review</button>`:""}
+ ${mt&&c.review==="queued"?`<button type="button" class="btn solid" id="ap">Approve → Completed</button><button type="button" class="btn warn" id="chg">Request changes</button>`:""}
+ ${(mt||(st&&c.origin==="student"))?`<button type="button" class="btn warn" id="del">Delete card</button>`:""}
+ ${st&&c.origin!=="student"?`<button type="button" class="btn ghost" id="fdel">Send a forged delete</button>`:""}
+ </div>`;
+ $("#drawer").classList.add("open");$("#drawer").setAttribute("aria-hidden","false");$("#scrim").classList.add("open");
+}
+function closeCard(){openId=null;$("#drawer").classList.remove("open");$("#drawer").setAttribute("aria-hidden","true");$("#scrim").classList.remove("open")}
+
+/* ---------- events ---------- */
+document.querySelector(".roles").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;role=b.dataset.role;closeCard();render();loadBoard()});
+$("#bar").addEventListener("change",e=>{if(e.target.id==="pmove")setPerm("can_move",e.target.checked);if(e.target.id==="pcreate")setPerm("can_create",e.target.checked)});
+$("#bar").addEventListener("click",e=>{if(e.target.id==="tpl")applyTemplate();if(e.target.id==="forge")createCard("Extra card I added","",null)});
+$("#cols").addEventListener("submit",e=>{if(e.target.id!=="addf")return;e.preventDefault();const t=$("#addt").value.trim();if(!t)return;createCard(t,"",$("#adda")?$("#adda").value:null)});
+$("#cols").addEventListener("click",e=>{const c=e.target.closest(".card");if(c)openCard(c.dataset.id)});
+$("#cols").addEventListener("dragstart",e=>{const c=e.target.closest(".card");if(!c)return;dragId=c.dataset.id;e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",dragId)});
+$("#cols").addEventListener("dragover",e=>{const col=e.target.closest(".col");if(!col||!dragId)return;e.preventDefault();document.querySelectorAll(".col").forEach(x=>x.classList.remove("over","deny"));col.classList.add(role==="student"&&col.dataset.col==="completed"?"deny":"over")});
+$("#cols").addEventListener("dragleave",e=>{const col=e.target.closest(".col");if(col&&!col.contains(e.relatedTarget))col.classList.remove("over","deny")});
+$("#cols").addEventListener("drop",e=>{const col=e.target.closest(".col");document.querySelectorAll(".col").forEach(x=>x.classList.remove("over","deny"));if(!col||!dragId)return;e.preventDefault();const id=dragId;dragId=null;move(id,col.dataset.col)});
+$("#cols").addEventListener("dragend",()=>{dragId=null;document.querySelectorAll(".col").forEach(x=>x.classList.remove("over","deny"))});
+$("#scrim").addEventListener("click",closeCard);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&openId)closeCard()});
+$("#drawer").addEventListener("click",e=>{const id=openId;const t=e.target.id;
+ if(t==="closeD")closeCard();else if(t==="mvb"){move(id,$("#mv").value);openCard(id)}
+ else if(t==="rv")submitReview(id);else if(t==="ap")decide(id,true);else if(t==="chg")decide(id,false);
+ else if(t==="del"||t==="fdel")delCard(id)});
+$("#drawer").addEventListener("change",e=>{if(e.target.dataset.ci!=null)toggleCheck(openId,Number(e.target.dataset.ci))});
+$("#drawer").addEventListener("submit",e=>{if(e.target.id!=="planf")return;e.preventDefault();savePlan(openId,$("#pw").value.trim(),$("#pl").value.trim())});
+document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",()=>{navigator.clipboard.writeText($("#"+b.dataset.copy).textContent).then(()=>toast("SQL copied"),()=>toast("Copy blocked by the browser"))}));
+
+/* ---------- spec tables ---------- */
+const EP=[
+ ["GET","/feed_track_progress","Student (Premium)","Server render; loadProgressBoard(studentId) reads columns, tasks, checklist, permissions","none","new","B6a"],
+ ["POST","/api/staff/students/{id}/workspace/tasks","Mentor, Admin","Create card; add kind, accent, badge, prerequisite_task_id, checklist","student_tasks","ext","B6b/B6c"],
+ ["PATCH","/api/staff/students/{id}/workspace/tasks","Mentor, Admin","Edit card text, due date, colour","student_tasks","ext","B6b/B6c"],
+ ["DELETE","/api/staff/students/{id}/workspace/tasks","Mentor, Admin","Delete card (checklist cascades)","student_tasks","has","B6b"],
+ ["PATCH","/api/staff/students/{id}/board/order","Mentor, Admin","Bulk reorder after drag, one transaction","rpc staff_reorder_board","new","B6b"],
+ ["PUT","/api/staff/students/{id}/board/permissions","Mentor, Admin","Set can_move / can_create","student_board_permissions","new","B6f"],
+ ["POST","/api/staff/students/{id}/board/reviews/{taskId}/decision","Mentor, Admin","Approve (→ Completed) or request changes","student_tasks, review_queue_items","new","B6d"],
+ ["POST","/api/staff/students/{id}/board/apply-template","Mentor, Admin","Create cards from a template, due = intake − offset","rpc staff_apply_board_template","new","B6e"],
+ ["GET","/workspace/loopboard","Mentor, Admin","Cockpit: overdue, stuck > 14 days, waiting review, across assigned students only","read only","new","B6g"],
+ ["POST","/api/student/board/tasks","Student","Create own card, only if can_create","rpc student_create_task","new","B6f"],
+ ["PATCH","/api/student/board/tasks/{taskId}/move","Student","Move, only if can_move; never into Completed; prerequisite must be done","rpc student_move_task","new","B6f"],
+ ["PATCH","/api/student/board/tasks/{taskId}/checklist/{itemId}","Student","Tick or untick an item","rpc student_toggle_checklist","new","B6c"],
+ ["PATCH","/api/student/board/tasks/{taskId}/plan","Student","Save when / where plan","rpc student_set_task_plan","new","B6c"],
+ ["POST","/api/student/board/tasks/{taskId}/submit-review","Student","Send a Draft-phase card for review","rpc student_submit_task_review","new","B6d"],
+ ["PATCH / DELETE","/api/student/board/tasks/{taskId}","Student","Edit or delete own cards only (origin='student')","rpc student_update_task / student_delete_task","new","B6f"],
+ ["RPC","guardian_student_board(student_id)","Parent (active)","Read-only board: titles, stages, due dates, progress","read only","new","B6h"]
+];
+const tag=t=>`<span class="tag ${t}">${t==="has"?"exists":t==="ext"?"extend":"new"}</span>`;
+$("#eptable tbody").innerHTML=EP.map(r=>`<tr><td data-l="Method"><span class="m ${esc(r[0].split(" ")[0])}">${esc(r[0])}</span></td><td data-l="Path"><code>${esc(r[1])}</code></td><td data-l="Who">${esc(r[2])}</td><td data-l="Does">${esc(r[3])}</td><td data-l="Writes"><code>${esc(r[4])}</code></td><td data-l="Gate">${tag(r[5])} ${esc(r[6])}</td></tr>`).join("");
+const PM=[["See the board","Own only","Assigned students","All","Own child, read-only"],["Move cards","If mentor allows","Yes","Yes","No"],["Move into Completed","Never","Yes (approve)","Yes","No"],["Create cards","If mentor allows (max 50)","Yes","Yes","No"],["Edit or delete a card","Own cards only","Any","Any","No"],["Tick checklist items","Yes","Yes","Yes","No"],["Write when / where plan","Yes","Read","Read","Hidden"],["Send for review","From Draft phase","n/a","n/a","No"],["Change permissions","No","Yes","Yes","No"],["Apply templates","No","Yes","Yes","No"]];
+$("#permtable tbody").innerHTML=PM.map(r=>`<tr>${r.map((v,i)=>`<td data-l="${["Action","Student","Mentor","Admin","Parent"][i]}">${i?esc(v):`<b>${esc(v)}</b>`}</td>`).join("")}</tr>`).join("");
+$("#sql1").textContent=`-- A1 · mentor switches (one row per student)
+create table public.student_board_permissions (
+  student_id  uuid primary key references public.profiles(id) on delete cascade,
+  can_move    boolean not null default false,
+  can_create  boolean not null default false,
+  updated_by  uuid not null references auth.users(id),
+  updated_at  timestamptz not null default now()
+);
+alter table public.student_board_permissions enable row level security;
+create policy "read own or assigned" on public.student_board_permissions
+  for select to authenticated using (private.can_access_premium_student(student_id));
+create policy "staff manage" on public.student_board_permissions
+  for all to authenticated
+  using (private.is_active_mentor(student_id) or private.is_privileged_staff())
+  with check (private.is_active_mentor(student_id) or private.is_privileged_staff());
+
+-- A2 · card fields the Figma board needs
+alter table public.student_tasks
+  add column kind text not null default 'task' check (kind in ('task','ticket','note','media')),
+  add column accent text check (accent in ('pink','purple','mint','green','black')),
+  add column badge text check (char_length(badge) <= 24),
+  add column origin text not null default 'mentor' check (origin in ('mentor','student','template')),
+  add column prerequisite_task_id uuid references public.student_tasks(id) on delete set null,
+  add column review_state text not null default 'none'
+    check (review_state in ('none','queued','changes_requested','approved')),
+  add column plan_when text check (char_length(plan_when) <= 120),
+  add column plan_where text check (char_length(plan_where) <= 120),
+  add column template_item_id uuid;
+
+-- A3 · checklist inside a card
+create table public.student_task_checklist_items (
+  id uuid primary key default gen_random_uuid(),
+  task_id uuid not null references public.student_tasks(id) on delete cascade,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  body text not null check (char_length(body) between 1 and 255),
+  done boolean not null default false,
+  sort_order integer not null default 0,
+  done_at timestamptz, done_by uuid references auth.users(id)
+);
+-- RLS: select = can_access_premium_student; write = staff; students via RPC`;
+$("#sql2").textContent=`-- B1 · templates (mentor picks, cards copy in)
+create table public.board_templates (
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null, title text not null,
+  country text, level text, active boolean not null default true
+);
+create table public.board_template_items (
+  id uuid primary key default gen_random_uuid(),
+  template_id uuid not null references public.board_templates(id) on delete cascade,
+  column_key text not null, title text not null, details text default '',
+  kind text default 'ticket', accent text,
+  offset_days_before_intake integer not null check (offset_days_before_intake >= 0),
+  prerequisite_item_id uuid references public.board_template_items(id),
+  sort_order integer not null default 0
+);
+
+-- B2 · link review queue back to the card
+alter table public.review_queue_items
+  add column source_task_id uuid references public.student_tasks(id) on delete set null;
+
+-- B3 · every student write is an RPC that re-checks the rules
+create or replace function public.student_move_task(
+  p_task uuid, p_column_key text, p_sort integer)
+returns void language plpgsql security definer set search_path = '' as $$
+declare t public.student_tasks; perm public.student_board_permissions;
+begin
+  select * into t from public.student_tasks
+    where id = p_task and student_id = auth.uid() for update;
+  if not found then raise exception 'NOT_FOUND'; end if;
+  select * into perm from public.student_board_permissions
+    where student_id = auth.uid();
+  if not coalesce(perm.can_move, false) then raise exception 'BOARD_MOVE_NOT_ALLOWED'; end if;
+  if p_column_key = 'completed' then raise exception 'COMPLETED_REQUIRES_MENTOR'; end if;
+  if t.review_state = 'queued' then raise exception 'IN_REVIEW'; end if;
+  if t.prerequisite_task_id is not null and not exists (
+     select 1 from public.student_tasks p
+     join public.student_board_columns c on c.id = p.column_id
+     where p.id = t.prerequisite_task_id and c.key = 'completed')
+  then raise exception 'PREREQUISITE_OPEN'; end if;
+  update public.student_tasks set
+    column_id = (select id from public.student_board_columns
+                 where student_id = auth.uid() and key = p_column_key),
+    sort_order = greatest(p_sort, 0), updated_by = auth.uid(), updated_at = now()
+  where id = p_task;
+end $$;
+-- same pattern: student_create_task (can_create, cap 50),
+-- student_toggle_checklist, student_set_task_plan,
+-- student_submit_task_review, student_update_task, student_delete_task
+-- guardian_student_board: security definer + private.is_active_guardian_for()`;
+const SEC=[["Student reads or edits another student's board","Student routes take no student ID; RPCs use auth.uid(). Staff routes check active mentor_assignments. RLS can_access_premium_student stays on every table.","404 Card not found (same for missing or not yours)"],["Student forges a call when the switch is off","Checked in the route and again inside the RPC; the database refuses even if the route has a bug","403 BOARD_CREATE_NOT_ALLOWED / BOARD_MOVE_NOT_ALLOWED"],["Student moves own card to Completed","RPC refuses; only staff_decide_task_review sets Completed","422 COMPLETED_REQUIRES_MENTOR"],["Student edits a mentor card's title through a direct table update","No student UPDATE policy on student_tasks; only RPCs that touch allowed columns","RLS denial, logged"],["Skipping a locked step","prerequisite_task_id checked inside student_move_task","409 PREREQUISITE_OPEN"],["Card spam","Max 50 student cards per board; 20 writes a minute per user","429 / 422 CARD_LIMIT"],["Parent sees private notes","guardian_student_board returns only title, stage, due date, checklist progress","n/a"],["Script in card text","Plain text only, length checks in DB; React renders text, never HTML","400 Invalid card"],["Who changed what","premium_audit_logs on every write, including denied attempts with reason_code","n/a"]];
+$("#sectable tbody").innerHTML=SEC.map(r=>`<tr><td data-l="Risk"><b>${esc(r[0])}</b></td><td data-l="Protection">${esc(r[1])}</td><td data-l="Error"><code>${esc(r[2])}</code></td></tr>`).join("");
+const GT=[["B6a","Figma board shows real cards, read-only, Premium only","load-progress-board.ts · feed-track-progress-board.tsx · premium shell · page.tsx","No","Lab student sees mentor cards in the black panel; anon/Standard unchanged"],["B6b","One board for Ops with dnd-kit; old staff form board removed","StaffLoopboard (reuses board view) · board/order route · staff_reorder_board","RPC only","Mentor drags in Ops → student sees it on refresh"],["B6c","Card colour, badge, checklist, plan fields","Migration A2–A3 · card + drawer UI · checklist routes","Yes","Figma card kinds render from data; student ticks items"],["B6d","Send for review → #reviewQueue; mentor approve → Completed","submit-review + decision routes · review_queue_items.source_task_id","Small","Card round-trips student → mentor → Completed"],["B6e","Templates with due dates counted back from intake","Migration B1 · apply-template route · Ops template picker","Yes","Applying twice creates no duplicates"],["B6f","Mentor switches; student move / create / own edit","Migration A1 + B3 RPCs · student routes · Ops toggles","Yes","All forged calls in this lab return the listed errors"],["B6g","Global mentor cockpit at /workspace/loopboard","workspace page + server loader","No","Mentor sees only assigned students"],["B6h","Board inside the guardian portal","guardian_student_board RPC · guardian page section","RPC","Parent sees stages, no notes or plans"]];
+$("#gatetable tbody").innerHTML=GT.map(r=>`<tr><td data-l="Gate"><b>${esc(r[0])}</b></td><td data-l="Ships">${esc(r[1])}</td><td data-l="Files"><code>${esc(r[2])}</code></td><td data-l="DB">${esc(r[3])}</td><td data-l="Done when">${esc(r[4])}</td></tr>`).join("");
+const OQ=[["Completed","Students move cards up to Draft phase; only the mentor's approval moves a card to Completed. Correct?"],["Templates","Fixed templates per country and course, which the mentor can still edit after applying. Correct? Which templates first?"],["Student delete","May students delete their own cards, or only archive them so the mentor still sees history?"],["Parent detail","Should parents see card details and checklists, or only titles, stages and due dates?"],["Realtime","Refresh on page load (today's pattern) or live updates with Supabase Realtime? Live adds cost and needs its own security review."]];
+$("#openq").innerHTML=OQ.map(q=>`<div class="box"><h3>${esc(q[0])}</h3><p style="margin:0">${esc(q[1])}</p></div>`).join("");
+
+render();loadBoard();
+}
+</script>
+</body>
+</html>
