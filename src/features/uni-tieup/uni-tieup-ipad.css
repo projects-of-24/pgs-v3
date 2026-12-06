@@ -1,0 +1,81 @@
+/**
+ * Uni Tie-up — iPad pass (601–1366) · 2026-12-05 · LAB ONLY (data-cutover="preview").
+ * No iPad Figma; page has no hero card (opens with a text intro) → body = desk layout scaled:
+ * intro + partnership panel on min(desk × 0.8, 85%), body start 47.88; fonts kept.
+ * Initiatives faces = desk faces via generated face-card/face-ipad-desk.css (were empty on iPad).
+ * Notes: docs/UNI-TIEUP-IPAD.md
+ */
+
+/* ── UT-iPad-1 · intro + partnership panel ── */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .uni-tieup-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover="preview"] .uni-tieup-intro {
+    padding-top: 47.88px;
+    padding-inline: 0;
+  }
+
+  html[data-pgs-zoom-free] .uni-tieup-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover="preview"] .uni-tieup-intro__lead {
+    /* clear the fixed chrome toggle (left ~7.5% + 60) on both sides */
+    width: min(512.8px, calc(100% - 260px));
+    max-width: none;
+    margin-inline: auto;
+  }
+
+  html[data-pgs-zoom-free] .uni-tieup-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover="preview"] .uni-tieup-hero {
+    padding-inline: 0;
+  }
+
+  html[data-pgs-zoom-free] .uni-tieup-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover="preview"] .uni-tieup-hero__panel {
+    width: min(1013.6px, 85%);
+    max-width: none;
+    margin-inline: auto;
+  }
+}
+
+/* ── UT-iPad-2 · Co-developed initiatives — desk faces (304) · iPad page of 4 as 2×2 ── */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .uni-tieup-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover="preview"] .uni-tieup-initiatives {
+    padding-inline: 0;
+  }
+
+  html[data-pgs-zoom-free] .uni-tieup-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover="preview"] .uni-tieup-initiatives__grid {
+    grid-template-columns: repeat(2, auto);
+    gap: 24px 24px;
+  }
+}
+
+/* compact iPad: two 304 faces don't fit 511 → zoom 0.8 (2×243+16 = 502) */
+@media (min-width: 601px) and (max-width: 800px) {
+  html[data-pgs-zoom-free] .uni-tieup-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover="preview"] .uni-tieup-initiatives__grid {
+    gap: 16px;
+  }
+
+  html[data-pgs-zoom-free] .uni-tieup-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover="preview"] .uni-tieup-initiatives__cell .program-compact-face {
+    zoom: 0.8;
+  }
+}
+
+/* ── UT-iPad-0 · seams — intro → panel 54 (hero gap), then 72 between sections; no stacked padding ── */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .uni-tieup-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover="preview"] .uni-tieup-intro {
+    padding-bottom: 0;
+  }
+
+  html[data-pgs-zoom-free] .uni-tieup-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover="preview"] .uni-tieup-hero {
+    margin-top: 54px;
+    padding-block: 0;
+  }
+
+  html[data-pgs-zoom-free] .uni-tieup-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover="preview"] .uni-tieup-initiatives {
+    margin-top: 72px;
+    padding-block: 0;
+  }
+
+  html[data-pgs-zoom-free] .uni-tieup-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover="preview"] .uni-tieup-hl {
+    margin-top: 72px;
+    padding-top: 0;
+  }
+
+  html[data-pgs-zoom-free] .uni-tieup-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover="preview"] .uni-tieup-hl .premium-highlights {
+    margin-top: 0;
+  }
+}

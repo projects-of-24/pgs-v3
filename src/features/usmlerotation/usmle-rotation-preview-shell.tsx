@@ -21,6 +21,8 @@ import type { UsmlePicksCourseCard } from "./usmle-picks-types";
 import "./usmle-rotation-preview-shell.css";
 /* ZOOM-13 (2026-12-03): generated ×0.9 bake — only active on zoom-free routes (docs/ZOOM-REMOVAL-PLAN.md) */
 import "./usmle-rotation-zoom-baked.css";
+/* iPad 601–1366 pass (lab only, data-pgs-ipad-lab) — docs/USMLE-ROTATION-IPAD.md */
+import "./usmle-rotation-ipad.css";
 
 type Props = {
   courses?: UsmleExploreCourseCards[];
@@ -29,6 +31,8 @@ type Props = {
   initialSavedIds?: string[];
   /** Live route — hide side-test banner / deferred note. */
   live?: boolean;
+  /** iPad 601–1366 lab pass (2026-12-05) — lab page only; live stays on the Oct iPad rules. */
+  ipadLab?: boolean;
 };
 
 export function UsmleRotationPreviewShell({
@@ -36,7 +40,8 @@ export function UsmleRotationPreviewShell({
   picksCourses = [],
   isLoggedIn = false,
   initialSavedIds = [],
-  live = false
+  live = false,
+  ipadLab = false
 }: Props) {
   return (
     <div
@@ -44,6 +49,7 @@ export function UsmleRotationPreviewShell({
       data-pgs-module="usmle-rotation-preview"
       data-cutover={live ? "LIVE" : "preview"}
       data-pgs-zoom-baked=""
+      data-pgs-ipad-lab={ipadLab ? "" : undefined}
     >
       {live ? null : (
         <p className="usmle-preview-shell__banner" role="status">

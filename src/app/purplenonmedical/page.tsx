@@ -32,6 +32,7 @@ export default async function PurpleNonMedicalPage() {
     <LegacyPage page="purplenonmedical" studentState={studentState}>
       <LivePublicChromeTop state={state && state.kind !== "anonymous" ? state : null} />
       <PremiumNonmedical2Shell
+        live
         picks={picksCourses.map((row) => ({
           id: row.card.id,
           href: row.card.href,

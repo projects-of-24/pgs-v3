@@ -27,6 +27,9 @@ import type { ProgressReviewRow } from "./load-progress-reviews";
 import "./feed-track-progress-preview.css";
 /* ZOOM-17 (2026-12-03): generated ×0.9 bake — only active on zoom-free routes (docs/ZOOM-REMOVAL-PLAN.md) */
 import "./feed-track-progress-premium-zoom-baked.css";
+/* iPad pass (2026-12-06) — lab-only rules under [data-pgs-ipad-lab]; docs/FEED-TRACK-PROGRESS-IPAD.md */
+import "./feed-track-progress-ipad-desk.css";
+import "./feed-track-progress-premium-ipad.css";
 
 type FeedTrackProgressPremiumShellProps = {
   /** B1 — from `loadProgressAlerts`. */
@@ -44,6 +47,8 @@ type FeedTrackProgressPremiumShellProps = {
   tipSlides?: readonly ProgressTipSlide[];
   /** B7c — from `loadProgressResources` (omit = fixture). */
   resourceItems?: readonly ProgressResourceItem[];
+  /** iPad pass (2026-12-06) — lab only: `/preview/feed-track-progress-premium` passes it → `data-pgs-ipad-lab`. Live never does. */
+  ipadLab?: boolean;
 };
 
 export function FeedTrackProgressPremiumShell({
@@ -55,7 +60,8 @@ export function FeedTrackProgressPremiumShell({
   noteRows,
   noteWindowSize,
   tipSlides,
-  resourceItems
+  resourceItems,
+  ipadLab = false
 }: FeedTrackProgressPremiumShellProps) {
   return (
     <div
@@ -71,6 +77,7 @@ export function FeedTrackProgressPremiumShell({
       data-notes-gate="b4"
       data-tips-gate="b7c"
       data-drop-gate="b7c"
+      data-pgs-ipad-lab={ipadLab ? "" : undefined}
     >
       <div className="ftp-preview-shell__body">
         <FeedTrackProgressHero locked={false} alertItems={alertItems} />

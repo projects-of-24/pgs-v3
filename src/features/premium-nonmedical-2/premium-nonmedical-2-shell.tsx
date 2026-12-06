@@ -29,12 +29,16 @@ import { PgsPicks, type PgsPicksCard } from "../shared/pgs-picks/pgs-picks";
 import "./premium-nonmedical-2-shell.css";
 /* ZOOM-12 (2026-12-02): generated ×0.9 bake — only active on zoom-free routes (docs/ZOOM-REMOVAL-PLAN.md) */
 import "./premium-nonmedical-2-zoom-baked.css";
+/* iPad-NM-* (2026-12-05): iPad body 601–1366 from owner Figma 54:6513, lab only ([data-cutover="preview"]) until owner QC */
+import "./premium-nonmedical-2-ipad.css";
 
 type PremiumNonmedical2ShellProps = {
   picks?: PgsPicksCard[];
+  /** Live `/purplenonmedical` — marks `data-cutover=LIVE` so lab-only iPad rules stay off live. */
+  live?: boolean;
 };
 
-export function PremiumNonmedical2Shell({ picks = [] }: PremiumNonmedical2ShellProps) {
+export function PremiumNonmedical2Shell({ picks = [], live = false }: PremiumNonmedical2ShellProps) {
   return (
     <div
       className="premium-nonmedical-2-shell"
@@ -46,7 +50,7 @@ export function PremiumNonmedical2Shell({ picks = [] }: PremiumNonmedical2ShellP
       data-figma-dashboard="1393:10773"
       data-figma-enroll="1395:10868"
       data-figma-questions="usmle-u28"
-      data-cutover="preview"
+      data-cutover={live ? "LIVE" : "preview"}
       data-pgs-zoom-baked=""
     >
       <div className="premium-nonmedical-2-shell__body">
