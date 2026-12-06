@@ -76,7 +76,7 @@ code,.mono{font-family:"Roboto Mono",ui-monospace,monospace;font-size:14px;overf
 .dragghost{position:fixed!important;z-index:50;pointer-events:none;margin:0;transform:rotate(2.5deg) scale(1.03);box-shadow:0 14px 34px rgba(0,0,0,.4)}
 .ph{border:2px dashed var(--purple);border-radius:9px;background:color-mix(in srgb,var(--purple) 14%,transparent);flex:none}
 .card .t{font-weight:700;font-size:16px;line-height:1.3;display:block;padding-right:26px}
-.card .d{display:block;font-size:14px;line-height:1.4;opacity:.92;margin-top:4px}
+.card .d{display:block;font-size:14px;line-height:1.4;opacity:.92;margin-top:4px;max-height:8.6em;overflow:hidden}
 .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:13px}
 .pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;background:rgba(0,0,0,.14);white-space:nowrap}
 .card:not(.tint) .pill{background:#eceef4}
@@ -162,7 +162,68 @@ pre.sql{background:var(--panel);border:1px solid var(--line);border-radius:10px;
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .help{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--soft);font-size:14px;margin-top:8px}
 kbd{font:12px "Roboto Mono",monospace;border:1px solid var(--line);border-radius:4px;padding:0 4px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}.dragghost{transform:none}}
+.md p{margin:0 0 6px}
+.md>*:last-child{margin-bottom:0}
+.md h4,.md h5,.md h6{font-size:16px;margin:6px 0 2px}
+.md ul,.md ol{margin:2px 0 6px;padding-left:20px}
+.md li.tk{list-style:none;margin-left:-20px}
+.md li.tk input{width:14px;height:14px;vertical-align:-2px;margin:0 4px 0 0}
+.md blockquote{margin:4px 0 6px;padding:2px 0 2px 10px;border-left:3px solid currentColor;opacity:.92}
+.md code{font:13px "Roboto Mono",monospace;background:rgba(127,127,127,.18);padding:0 4px;border-radius:4px}
+.md pre{background:rgba(127,127,127,.15);padding:8px;border-radius:6px;overflow-x:auto;margin:4px 0}
+.md a{color:inherit;text-decoration:underline}
+.card .md a{pointer-events:none}
+.cimg{display:block;margin:-11px -12px 10px;border-radius:9px 9px 0 0;overflow:hidden;aspect-ratio:2.6/1;background:#ddd}
+.cimg img{width:100%;height:100%;object-fit:cover;display:block}
+.card.isq:not(.tint){background:#111;color:#fff}
+.qm{display:block;font:400 56px/.55 "Bebas Neue",Georgia,serif;margin:12px 0 4px;opacity:.85}
+.card.isq .d{font-size:16px;font-style:italic;max-height:none;opacity:1}
+.card .qa{font-weight:500;font-size:14px;margin-top:8px;opacity:.85;padding-right:0}
+.card .qa::before{content:"— "}
+.sws{display:flex;flex-wrap:wrap;gap:2px}
+.sw{width:40px;height:40px;border-radius:50%;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
+.sw::before{content:"";width:26px;height:26px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}
+.sw[aria-pressed=true]::before{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.row.wrap{flex-wrap:wrap}
+.mdbar{display:flex;flex-wrap:wrap;gap:2px;align-items:center;padding:4px;border:1px solid #b9b9c6;border-bottom:0;border-radius:8px 8px 0 0;background:var(--panel)}
+.mdbar button{min-height:36px;min-width:36px;padding:0 8px;border:0;border-radius:6px;background:none;color:var(--ink);font:500 14px Roboto,sans-serif;cursor:pointer}
+.mdbar button:hover,.mdbar button[aria-pressed=true]{background:var(--bg)}
+.mdbar .sp{flex:1}
+.f textarea#ed{border-radius:0 0 8px 8px;min-height:160px;font:15px/1.5 "Roboto Mono",monospace}
+.mdprev{border:1px solid #b9b9c6;border-radius:0 0 8px 8px;padding:10px 12px;min-height:160px}
+.mdview{margin:8px 0}
+.att{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.att small{display:block;color:var(--soft);font-size:13px}
+.att b{overflow-wrap:anywhere}
+.att a{color:inherit}
+.att .ico{display:grid;place-items:center;min-width:44px;height:44px;border-radius:8px;background:var(--panel);font-size:12px;font-weight:700;padding:0 4px}
+.thumb{padding:0;border:0;background:none;cursor:zoom-in;width:64px;height:44px;border-radius:6px;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.filebtn{display:inline-flex;align-items:center;position:relative;overflow:hidden}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.filebtn:focus-within{outline:3px solid var(--purple);outline-offset:2px}
+.inp{font:16px Roboto,sans-serif;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid #b9b9c6;background:var(--bg);color:var(--ink);flex:1}
+.modal{position:fixed;left:50%;top:4vh;transform:translateX(-50%);width:min(940px,94vw);max-height:92vh;overflow:auto;background:var(--bg);z-index:25;border-radius:14px;padding:0 20px 20px;display:none;border:1px solid var(--line)}
+.modal.open{display:block}
+.mhead{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:14px 0 10px;z-index:1}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px;margin:8px 0 18px}
+.tpl{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column}
+.tpl h4{margin:0 0 4px;font-size:17px}
+.tpl ol{list-style:none;padding:0;margin:6px 0 12px;flex:1}
+.tpl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:3px 0;font-size:15px}
+.tpl small{color:var(--soft);white-space:nowrap;font-size:13px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.tplc{border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left;background:var(--card);color:var(--cardink);font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:150px;transition:transform .12s}
+.tplc:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.15)}
+.tplc.isq{background:#111;color:#fff}
+.tplc .md{font-size:14px;max-height:7.5em;overflow:hidden}
+.tplc small{opacity:.8}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:70;display:none;place-items:center;padding:20px}
+.lightbox.open{display:grid}
+.lightbox figure{margin:0;max-width:100%;text-align:center}
+.lightbox img{max-width:100%;max-height:80vh;border-radius:8px;background:#fff}
+.lightbox figcaption{color:#fff;margin-top:10px;display:flex;gap:12px;justify-content:center;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.dragghost{transform:none}.tplc:hover{transform:none}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack-t thead{display:none}.stack-t tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack-t td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack-t td::before{content:attr(data-l);font-weight:700;flex:none;width:7.5em}.f2{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -171,7 +232,7 @@ kbd{font:12px "Roboto Mono",monospace;border:1px solid var(--line);border-radius
   <div class="top">
     <div>
       <h1>#PGS Loopboard lab</h1>
-      <p>A working mock of the shared student board. Switch roles, drag cards (mouse, long-press on touch, or keyboard), edit them, comment, and send for review. Every action prints its API call, server checks and database writes on the right. Sample data, saved in this browser only; nothing touches Supabase.</p>
+      <p>A working mock of the shared student board. Switch roles, add cards from templates, pick colours, write in markdown, attach images, documents and links, drag cards (mouse, long-press on touch, or keyboard), comment and send for review. Every action prints its API call, server checks and database writes on the right. Sample data, saved in this browser only; nothing touches Supabase.</p>
     </div>
     <div class="roles" role="group" aria-label="View as">
       <button type="button" data-role="student" aria-pressed="true">Student</button>
@@ -259,14 +320,25 @@ kbd{font:12px "Roboto Mono",monospace;border:1px solid var(--line);border-radius
 <aside class="drawer" id="drawer" aria-label="Card details" aria-hidden="true"></aside>
 <div class="toast" id="toast" role="status"></div>
 <div class="sr" id="sr" aria-live="assertive"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Templates"></div>
+<div class="lightbox" id="lb" role="dialog" aria-label="Image"></div>
 
 <script>
 {
 const COLS=[{key:"journey_map",title:"Journey map"},{key:"in_progress",title:"In progress"},{key:"draft_phase",title:"Draft phase"},{key:"completed",title:"Completed"}];
 const ACC={pink:"#C340A1",purple:"#B57CFF",mint:"#93E396",green:"#009C70",black:"#000000"};
 const USERS={student:"Aisha K. (student)",mentor:"Rahul M. (assigned mentor)",guardian:"Mrs K. (parent, active)"};
-const KEY="pgs-loopboard-lab-v2";
-const SEED=()=>({seq:100,perms:{can_move:true,can_create:false},cards:[
+const KEY="pgs-loopboard-lab-v3";
+const FUJI="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 200"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B57CFF"/><stop offset="1" stop-color="#ffd6ec"/></linearGradient></defs><rect width="520" height="200" fill="url(#s)"/><circle cx="410" cy="58" r="26" fill="#fff3c4"/><path d="M0 200 L170 70 Q190 58 210 70 L380 200Z" fill="#3b2a6b"/><path d="M150 88 L170 70 Q190 58 210 70 L230 88 L210 84 L195 95 L180 84Z" fill="#fff"/><path d="M260 200 L400 110 L520 180 L520 200Z" fill="#5a3f99"/></svg>');
+function extras(s){const g=id=>s.cards.find(c=>c.id===id);s.cards.forEach(c=>{c.att=[]});
+ g("t1").att=[{id:"a1",kind:"link",url:"https://www.ucas.com",title:"UCAS course search",host:"www.ucas.com",by:"mentor",at:"1 Dec 2026, 11:00"}];
+ g("t4").att=[{id:"a2",kind:"link",url:"https://ielts.org",title:"IELTS: find a test date",host:"ielts.org",by:"mentor",at:"2 Dec 2026, 09:30"}];
+ g("t6").att=[{id:"a3",kind:"file",name:"Aisha_CV_v3.pdf",mime:"application/pdf",size:182000,by:"student",at:"5 Dec 2026, 18:20"}];
+ g("t8").att=[{id:"a4",kind:"image",name:"goal-board.png",mime:"image/png",size:48213,src:FUJI,by:"mentor",at:"28 Nov 2026, 15:00"}];
+ g("t2").details="800–1000 words. Start after the shortlist is agreed.\n\n**Answer three things:**\n- Why this course\n- Why now\n- Why you";
+ s.cards.splice(3,0,{id:"t10",col:"journey_map",title:"Rahul M.",details:"Your SOP should sound like _you on your best day_, not like a brochure.",kind:"quote",accent:"black",badge:"",due:"",origin:"mentor",check:[],when:"",where:"",review:"none",pre:null,comments:[],att:[]});
+ return s}
+const SEED=()=>extras({seq:100,perms:{can_move:true,can_create:false},cards:[
  {id:"t1",col:"journey_map",title:"Shortlist 8 universities",details:"Mix of 2 reach, 4 match, 2 safe. Use the CMS university list.",kind:"ticket",accent:"pink",badge:"Important",due:"2027-01-10",origin:"mentor",check:[{t:"Check entry requirements",d:true},{t:"Compare fees",d:false},{t:"Agree list with mentor",d:false}],when:"",where:"",review:"none",pre:null,comments:[{by:"mentor",vis:"student_visible",text:"Add one Scottish university as a safe option.",at:"4 Dec 2026, 10:12"}]},
  {id:"t2",col:"journey_map",title:"Statement of purpose: first draft",details:"800–1000 words. Start after the shortlist is agreed.",kind:"ticket",accent:"purple",badge:"",due:"2027-02-01",origin:"mentor",check:[],when:"",where:"",review:"none",pre:"t1",comments:[]},
  {id:"t3",col:"journey_map",title:"Ask 2 professors for references",details:"Send them your CV and the course list.",kind:"task",accent:"",badge:"",due:"2027-01-20",origin:"mentor",check:[],when:"",where:"",review:"none",pre:null,comments:[]},
@@ -279,6 +351,7 @@ const SEED=()=>({seq:100,perms:{can_move:true,can_create:false},cards:[
 ]});
 let S=SEED();
 try{const raw=localStorage.getItem(KEY);if(raw){const v=JSON.parse(raw);if(v&&Array.isArray(v.cards))S=v}}catch(e){}
+S.cards.forEach(c=>{c.att=c.att||[];c.comments=c.comments||[];c.check=c.check||[]});
 let role="student",openId=null,log=[],sel=null,hist=[],filt="all",q="",drag=null,kb=null,suppress=false;
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -294,7 +367,7 @@ const isLocked=c=>!!c.pre&&!!byId(c.pre)&&byId(c.pre).col!=="completed";
 const overdue=c=>c.due&&c.col!=="completed"&&pd(c.due)<today();
 const uuid=id=>"9f0c"+String(id).replace(/\D/g,"").padStart(4,"0")+"-…";
 const uid=()=>"t"+(++S.seq);
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));save.ok=true}catch(e){save.ok=false}};
 const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift()};
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),2800)}
 const say=m=>{$("#sr").textContent=m};
@@ -377,21 +450,24 @@ function move(id,to,idx){
  api({...base,layers:LAYERS,checks:chk,db:"select public.student_move_task(:task_id, '"+to+"', :before_task_id);\n-- security definer: re-checks the rules above, then\n-- sort_order = midpoint between neighbours (renumber column in 1024 steps if no gap)",res:{ok:true},status:200,after:same?"premium_audit_logs(action='board.student_reorder')":"notifications → assigned mentor (\"Aisha moved "+c.title+"\")\npremium_audit_logs(action='board.student_move')"});
  render();
 }
-function createCard(title,accent){
- const body={title,details:"",column_key:"journey_map"};
+function createCard(title,o){
+ o=o||{};const accent=o.accent||"",kind=o.kind||(accent?"ticket":(role==="student"?"note":"task"));
+ const details=o.details||"",check=(o.check||[]).map(t=>({t,d:false}));
+ const body={title,details,column_key:"journey_map",kind,accent:accent||null,checklist:o.check&&o.check.length?o.check:undefined,card_template_id:o.tid||undefined};
+ const make=origin=>({id:uid(),col:"journey_map",title,details,kind,accent,badge:"",due:"",origin,check,when:"",where:"",review:"none",pre:null,comments:[],att:[]});
  if(role==="mentor"){
-  snap();const c={id:uid(),col:"journey_map",title,details:"",kind:accent?"ticket":"task",accent:accent||"",badge:"",due:"",origin:"mentor",check:[],when:"",where:"",review:"none",pre:null,comments:[]};place(c,"journey_map",0);
-  api({m:"POST",path:staffPath("workspace/tasks"),title:"Mentor adds a card",body:{...body,kind:c.kind,accent:accent||null},layers:LAYERS,ui:"StaffLoopboard · Add card",guard:STAFF,dbshort:"insert student_tasks (origin='mentor')",aftershort:"notify student + audit",checks:[["Actor is the assigned mentor or admin",true],["Title 1–255 chars",true],["column_id belongs to this student (composite FK)",true]],db:"insert into student_tasks(student_id,column_id,title,kind,accent,origin,sort_order,created_by,updated_by)\nvalues (:sid, :journey_map, :title, :kind, :accent, 'mentor', 0, auth.uid(), auth.uid());",res:{ok:true,id:uuid(c.id)},status:201,after:"trigger notify_student_task → student notification"});
-  render();return;
+  snap();const c=make("mentor");place(c,"journey_map",0);
+  api({m:"POST",path:staffPath("workspace/tasks"),title:o.tid?"Mentor adds a card from a template":"Mentor adds a card",body,layers:LAYERS,ui:"StaffLoopboard · Quick add / Templates",guard:STAFF,dbshort:"insert student_tasks (origin='mentor')",aftershort:"notify student + audit",checks:[["Actor is the assigned mentor or admin",true],["Title 1–255 chars, details (markdown) ≤ 6000",true],["kind and accent in allowed lists",true],["column_id belongs to this student (composite FK)",true]],db:"insert into student_tasks(student_id,column_id,title,details,kind,accent,origin,sort_order,created_by,updated_by)\nvalues (:sid, :journey_map, :title, :details, '"+kind+"', "+(accent?"'"+accent+"'":"null")+", 'mentor', 0, auth.uid(), auth.uid());"+(check.length?"\ninsert into student_task_checklist_items(task_id,student_id,body,sort_order) values … ("+check.length+" rows)":""),res:{ok:true,id:uuid(c.id)},status:201,after:"trigger notify_student_task → student notification"});
+  render();return c;
  }
  const chk=[["Signed-in student, Premium active",true]];
  if(!S.perms.can_create){chk.push(["can_create is on",false]);api({m:"POST",path:"/api/student/board/tasks",title:"Student tries to add a card (forged request)",body,layers:DENY,ui:"No button is shown; this call was sent by hand",guard:STU,dbshort:"rpc student_create_task() refuses",aftershort:"",checks:chk,db:"rpc raises 'BOARD_CREATE_NOT_ALLOWED'\nrecordDeniedAuditEvent(reason_code='board_create_not_allowed')",res:{code:"BOARD_CREATE_NOT_ALLOWED",message:"Your mentor hasn't turned on adding your own cards."},status:403});return}
  const own=S.cards.filter(x=>x.origin==="student").length;
  if(own>=50){chk.push(["Student cards on this board < 50",false]);api({m:"POST",path:"/api/student/board/tasks",title:"Student adds own card",body,layers:DENY,ui:"",guard:STU,dbshort:"rpc refuses",aftershort:"",checks:chk,db:"rpc raises 'CARD_LIMIT'",res:{code:"CARD_LIMIT",message:"You have 50 cards. Finish or delete some first."},status:422});return}
- chk.push(["can_create is on",true],["Student cards on this board < 50 (has "+own+")",true],["Rate limit: 20 writes / minute",true]);
- snap();const c={id:uid(),col:"journey_map",title,details:"",kind:"note",accent:"",badge:"",due:"",origin:"student",check:[],when:"",where:"",review:"none",pre:null,comments:[]};place(c,"journey_map",0);
- api({m:"POST",path:"/api/student/board/tasks",title:"Student adds own card",body,layers:LAYERS,ui:"StudentLoopboard · Add card (shown only when allowed)",guard:STU,dbshort:"rpc student_create_task() (origin='student')",aftershort:"notify mentor + audit",checks:chk,db:"select public.student_create_task(:title, '', 'journey_map');\n-- inserts student_tasks with origin='student', created_by=auth.uid()",res:{ok:true,id:uuid(c.id)},status:201,after:"notifications → assigned mentor\npremium_audit_logs(action='board.student_create')"});
- render();
+ chk.push(["can_create is on",true],["Student cards on this board < 50 (has "+own+")",true],["kind and accent in allowed lists",true],["Rate limit: 20 writes / minute",true]);
+ snap();const c=make("student");place(c,"journey_map",0);
+ api({m:"POST",path:"/api/student/board/tasks",title:o.tid?"Student adds a card from a template":"Student adds own card",body,layers:LAYERS,ui:"StudentLoopboard · Quick add (shown only when allowed)",guard:STU,dbshort:"rpc student_create_task() (origin='student')",aftershort:"notify mentor + audit",checks:chk,db:"select public.student_create_task(:title, :details, '"+kind+"', "+(accent?"'"+accent+"'":"null")+", :checklist);\n-- inserts student_tasks with origin='student', created_by=auth.uid()",res:{ok:true,id:uuid(c.id)},status:201,after:"notifications → assigned mentor\npremium_audit_logs(action='board.student_create')"});
+ render();return c;
 }
 function canEdit(c){return role==="mentor"||(role==="student"&&c.origin==="student")}
 function updateCard(id,f){
@@ -453,14 +529,134 @@ function setPerm(key,val){
  api({m:"PUT",path:staffPath("board/permissions"),title:"Mentor changes student permissions",body:{...S.perms},layers:LAYERS,ui:"Ops student page · Loopboard settings",guard:STAFF,dbshort:"upsert student_board_permissions",aftershort:"audit (who, old → new)",checks:[["Actor is the assigned mentor or admin",true],["Body is two booleans, nothing else accepted",true]],db:"insert into student_board_permissions(student_id,can_move,can_create,updated_by)\nvalues (:sid,"+S.perms.can_move+","+S.perms.can_create+",auth.uid())\non conflict (student_id) do update set …, updated_at=now();",res:{ok:true,...S.perms},status:200,after:"premium_audit_logs(action='board.permissions', "+key+"="+val+")\nStudent's next call is checked against the new value"});
  render();
 }
-function applyTemplate(){
- const intake=new Date(2027,8,15);
- const items=[["tpl1","Shortlist confirmed with mentor","pink",270],["tpl2","Submit first 3 applications","pink",240],["tpl3","Book IELTS second attempt (if needed)","purple",210],["tpl4","CAS & visa document checklist","green",90]];
- const fresh=items.filter(([k])=>!S.cards.some(c=>c.tpl===k));
+/* ---------- templates ---------- */
+const BOARD_TPLS=[
+ {id:"uk-msc-sept",name:"UK MSc · September intake",intake:"2027-09-15",items:[["Shortlist confirmed with mentor","pink",270],["Statement of purpose final","purple",240],["Submit first 3 applications","pink",220],["Test scores sent (IELTS or other)","purple",200],["Accept offer and pay deposit","green",120],["CAS and visa documents","green",90]]},
+ {id:"usa-ms-fall",name:"USA MS · Fall intake",intake:"2027-08-20",items:[["Shortlist and test plan (GRE if your programs ask)","pink",330],["Statement of purpose and resume","purple",300],["Submit applications","pink",260],["Financial documents for the I-20","green",150],["Visa interview practice","green",90]]},
+ {id:"ca-pg-sept",name:"Canada PG · September intake",intake:"2027-09-05",items:[["Shortlist colleges and programs","pink",300],["Submit applications","pink",250],["Proof of funds ready","green",180],["Study permit application","green",120]]},
+ {id:"de-msc-winter",name:"Germany MSc · Winter semester",intake:"2027-10-01",items:[["Shortlist programs (check teaching language)","pink",330],["Document checks and applications","purple",270],["Blocked account or proof of funds","green",150],["Visa appointment","green",100]]},
+ {id:"au-feb",name:"Australia Masters · February intake",intake:"2028-02-20",items:[["Shortlist universities","pink",300],["Submit applications","pink",240],["Accept offer and receive CoE","green",120],["Student visa application","green",90]]}
+];
+const CARD_TPLS=[
+ {id:"ielts",name:"IELTS 4-week plan",accent:"pink",kind:"ticket",title:"IELTS 4-week plan",details:"Target **7.0 overall**, no band below 6.5.\n\n> Little and often beats one long weekend session.",check:["Week 1: diagnostic test","Week 2: three writing task 2 essays","Week 3: speaking mock with mentor","Week 4: two full timed tests"]},
+ {id:"sop",name:"SOP draft",accent:"purple",kind:"ticket",title:"Statement of purpose draft",details:"## Why this course\n\n## Why now\n\n## Why me\n\n_800–1000 words. Write it badly first, then fix it._",check:["Outline","First draft","Send for review"]},
+ {id:"lor",name:"Reference request",accent:"mint",kind:"ticket",title:"Ask for a reference",details:"Email to send:\n\n> Dear Professor ___, I am applying for ___ and would be grateful for a reference. My CV and course list are attached.",check:["Pick 2 referees","Send CV and course list","Confirm they submitted"]},
+ {id:"scholar",name:"Scholarship hunt",accent:"green",kind:"ticket",title:"Scholarship shortlist",details:"For each one note the **deadline** and **amount**.\n\n- University merit awards\n- Government schemes\n- Private foundations",check:[]},
+ {id:"weekly",name:"Weekly check-in",accent:"",kind:"task",title:"Weekly check-in",details:"- [ ] What did I finish?\n- [ ] What is blocked?\n- [ ] What is next?",check:[]},
+ {id:"quote",name:"Quote or note",accent:"black",kind:"quote",title:"Note",details:"Write a short note or a quote to remember.",check:[]}
+];
+const tplIntake={};
+function tplDue(intake,off){const d=pd(intake);d.setDate(d.getDate()-off);return d}
+function applyBoardTemplate(tid){
+ const t=BOARD_TPLS.find(x=>x.id===tid);const intake=tplIntake[tid]||t.intake;
+ const fresh=t.items.map((it,i)=>[tid+":"+i,...it]).filter(([k])=>!S.cards.some(c=>c.tpl===k));
  if(fresh.length)snap();
- const made=fresh.map(([k,t,acc,off])=>{const d=new Date(intake);d.setDate(d.getDate()-off);const c={id:uid(),tpl:k,col:"journey_map",title:t,details:"From template UK MSc · Sept intake ("+off+" days before intake).",kind:"ticket",accent:acc,badge:"",due:ymd(d),origin:"template",check:[],when:"",where:"",review:"none",pre:null,comments:[]};S.cards.push(c);return c});
- api({m:"POST",path:staffPath("board/apply-template"),title:"Mentor applies a template",body:{template_id:"uk-msc-sept",intake_date:"2027-09-15"},layers:made.length?LAYERS:["ui","route","guard","db"],ui:"StaffLoopboard · Templates",guard:STAFF,dbshort:"rpc staff_apply_board_template()",aftershort:"one batched notification + audit",checks:[["Actor is the assigned mentor or admin",true],["Template is active",true],["Idempotent: items already applied are skipped (template_item_id)",true]],db:"select private.staff_apply_board_template(:sid, :template_id, '2027-09-15');\n-- for each board_template_items row not yet on this board:\n--   due_at = intake − offset_days_before_intake; origin='template'",res:{ok:true,created:made.length,skipped:items.length-made.length,due_dates:made.map(c=>c.due)},status:made.length?201:200,after:made.length?"one notification \"Your mentor added "+made.length+" steps\" (batched)":""});
- render();
+ const made=fresh.map(([k,title,acc,off])=>{const c={id:uid(),tpl:k,col:"journey_map",title,details:"From template **"+t.name+"** · "+off+" days before intake.",kind:"ticket",accent:acc,badge:"",due:ymd(tplDue(intake,off)),origin:"template",check:[],when:"",where:"",review:"none",pre:null,comments:[],att:[]};S.cards.push(c);return c});
+ api({m:"POST",path:staffPath("board/apply-template"),title:"Mentor applies "+t.name,body:{template_id:tid,intake_date:intake},layers:made.length?LAYERS:["ui","route","guard","db"],ui:"Templates gallery · Add steps",guard:STAFF,dbshort:"rpc staff_apply_board_template()",aftershort:"one batched notification + audit",checks:[["Actor is the assigned mentor or admin",true],["Template is active",true],["intake_date is a valid future date",true],["Idempotent: steps already on the board are skipped (template_item_id)",true]],db:"select private.staff_apply_board_template(:sid, '"+tid+"', '"+intake+"');\n-- for each board_template_items row not yet on this board:\n--   due_at = intake − offset_days_before_intake; origin='template'",res:{ok:true,created:made.length,skipped:t.items.length-made.length,due_dates:made.map(c=>c.due)},status:made.length?201:200,after:made.length?"one notification \"Your mentor added "+made.length+" steps\" (batched)":""});
+ render();toast(made.length?"Added "+made.length+" steps to Journey map":"All steps from this template are already on the board");
+}
+function useCardTemplate(tid){const t=CARD_TPLS.find(x=>x.id===tid);closeTpl();const c=createCard(t.title,{accent:t.accent,kind:t.kind,details:t.details,check:t.check,tid});if(c)openCard(c.id)}
+function openTpl(){
+ const mt=role==="mentor";
+ $("#modal").innerHTML=`<div class="mhead"><h2>Templates</h2><button type="button" class="btn ghost sm" id="mclose">Close</button></div>
+ ${mt?`<h3>Whole journey</h3><p class="note">Adds every step to Journey map, with due dates counted back from the intake date. Sample steps: your team sets the real ones.</p>
+ <div class="tgrid">${BOARD_TPLS.map(t=>{const iv=tplIntake[t.id]||t.intake;return `<article class="tpl"><h4>${esc(t.name)}</h4><div class="f"><label for="in-${t.id}">Intake date</label><input type="date" id="in-${t.id}" data-intake="${t.id}" value="${esc(iv)}"></div><ol>${t.items.map(i=>`<li><span class="dot" style="background:${ACC[i[1]]}"></span><span>${esc(i[0])}</span><small>${esc(fmt(ymd(tplDue(iv,i[2]))))}</small></li>`).join("")}</ol><button type="button" class="btn solid" data-apply="${t.id}">Add ${t.items.length} steps</button></article>`}).join("")}</div>`:""}
+ <h3>Single cards</h3><p class="note">One click adds a ready-made card${mt?"":" to your Journey map"} and opens it so you can edit.</p>
+ <div class="tgrid">${CARD_TPLS.map(t=>`<button type="button" class="tplc ${t.kind==="quote"?"isq":""}" data-card="${t.id}" style="${t.accent?`background:${ACC[t.accent]};color:${t.accent==="mint"?"#0d3320":"#fff"}`:""}"><b>${esc(t.name)}</b><span class="md">${md(t.details)}</span>${t.check.length?`<small>${t.check.length} checklist items</small>`:""}</button>`).join("")}</div>`;
+ $("#modal").classList.add("open");$("#scrim").classList.add("open");$("#mclose").focus();
+}
+function closeTpl(){$("#modal").classList.remove("open");if(!openId)$("#scrim").classList.remove("open")}
+
+/* ---------- colour and style ---------- */
+function setStyle(id,ch){
+ const c=byId(id);if(!c||!canEdit(c))return;
+ const next={accent:"accent" in ch?ch.accent:c.accent,kind:"kind" in ch?ch.kind:c.kind};
+ if(next.kind!=="quote")next.kind=next.accent?"ticket":(c.origin==="student"?"note":"task");
+ if(next.accent===c.accent&&next.kind===c.kind)return;
+ snap();Object.assign(c,next);const st=role==="student";
+ api({m:"PATCH",path:st?stuPath(id):staffPath("workspace/tasks"),title:(st?"Student":"Mentor")+" changes card style",body:st?{accent:next.accent||null,kind:next.kind}:{id:uuid(id),accent:next.accent||null,kind:next.kind},layers:LAYERS,ui:"Card drawer · colour swatches",guard:st?STU:STAFF,dbshort:st?"rpc student_update_task()":"update student_tasks",aftershort:"audit",checks:[[st?"Own card only (origin='student')":"Assigned mentor or admin",true],["accent ∈ pink, purple, mint, green, black or null",true],["kind ∈ task, ticket, note, quote",true]],db:"update student_tasks set accent="+(next.accent?"'"+next.accent+"'":"null")+", kind='"+next.kind+"', updated_by=auth.uid() where id=:task and student_id=:sid;",res:{ok:true},status:200});
+ render();openCard(id);
+}
+
+/* ---------- attachments ---------- */
+const IMG_TYPES=["image/jpeg","image/png","image/webp","image/gif"];
+const DOC_TYPES={"application/pdf":"PDF","application/msword":"Word","application/vnd.openxmlformats-officedocument.wordprocessingml.document":"Word","text/plain":"Text"};
+const MAXB=10*1024*1024;
+const kb_=n=>n>1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB";
+const attPath=(id,x)=>role==="student"?stuPath(id,"/attachments"+(x||"")):staffPath("workspace/attachments"+(x||""));
+function readImage(file){return new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=no;fr.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height));const cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(im.width*k));cv.height=Math.max(1,Math.round(im.height*k));cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);ok(cv.toDataURL("image/jpeg",.8))};im.src=fr.result};fr.readAsDataURL(file)})}
+async function addFile(id,file,wantImage){
+ const c=byId(id);if(!c||!file)return;const st=role==="student";
+ const isImg=IMG_TYPES.includes(file.type),isDoc=!!DOC_TYPES[file.type];
+ const okType=wantImage?isImg:isDoc,okSize=file.size<=MAXB,okCount=c.att.length<20;
+ const body={kind:wantImage?"image":"file",name:file.name,mime:file.type||"unknown",size_bytes:file.size};
+ const checks=[[st?"Task is on the student's own board":"Assigned mentor or admin",true],["MIME and extension on the allowlist ("+(wantImage?"jpg, png, webp, gif":"pdf, doc, docx, txt")+")",okType],["Size ≤ 10 MB ("+kb_(file.size)+")",okSize],["Fewer than 20 attachments on this card",okCount]];
+ if(!okType||!okSize||!okCount){const code=!okType?"UNSUPPORTED_TYPE":!okSize?"FILE_TOO_LARGE":"ATTACHMENT_LIMIT";api({m:"POST",path:attPath(id,"/upload-url"),title:"Upload refused",body,layers:["ui","route","guard"],ui:"Card drawer · Add "+(wantImage?"image":"document"),guard:st?STU:STAFF,dbshort:"",aftershort:"",checks,db:"(nothing written — refused before a signed URL is issued)",res:{code,message:!okType?"That file type isn't allowed here.":!okSize?"Files must be 10 MB or smaller.":"This card already has 20 attachments."},status:!okType?415:!okSize?413:422});return}
+ let src=null;if(isImg){try{src=await readImage(file)}catch(e){toast("Couldn't read that image");return}}
+ snap();const a={id:"a"+(++S.seq),kind:wantImage?"image":"file",name:file.name,mime:file.type,size:file.size,src,by:role,at:stamp()};c.att.push(a);
+ const ext=(file.name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"");
+ const path="board/c1000000-…/"+uuid(id)+"/"+a.id+"."+ext;
+ api({m:"POST",path:attPath(id,"/upload-url"),title:"Ask for a signed upload URL",body,layers:["ui","route","guard","db"],ui:"Card drawer · Add "+(wantImage?"image":"document"),guard:st?STU:STAFF,dbshort:"storage.createSignedUploadUrl (private bucket)",aftershort:"",checks,db:"storage bucket 'board-attachments' (private)\ncreateSignedUploadUrl('"+path+"', expires 120 s)\n-- path is built on the server; the client never chooses it",res:{ok:true,path,signed_upload_url:"https://…supabase.co/storage/v1/upload/sign/…",expires_in:120},status:201});
+ api({m:"POST",path:attPath(id),title:"Confirm upload ("+a.name+")",body:{path,kind:a.kind,name:a.name},layers:LAYERS,ui:"After the browser PUTs the file to the signed URL",guard:st?STU:STAFF,dbshort:"insert student_task_attachments",aftershort:"scan job · notify · audit",checks:[["Object exists at the server-issued path",true],["Stored MIME matches the declared type",true],["Path belongs to this student and task",true]],db:"insert into student_task_attachments(task_id,student_id,kind,storage_path,name,mime,size_bytes,scan_status,created_by)\nvalues (:task,:sid,'"+a.kind+"','"+path+"',:name,:mime,"+file.size+",'pending',auth.uid());",res:{ok:true,id:a.id,scan_status:"pending"},status:201,after:"scan job → scan_status='clean' (download link only after clean)\n"+(isImg?"thumbnail re-encoded server-side (strips EXIF/location)\n":"")+"notifications → "+(st?"mentor":"student")+"\npremium_audit_logs(action='board.attach')"});
+ if(!save.ok)toast("Lab storage is full: remove some images to keep changes after reload");
+ render();openCard(id);
+}
+function addLink(id,url,title){
+ const c=byId(id);if(!c)return;const st=role==="student";url=url.trim();title=title.trim();
+ const good=/^https:\/\/[^\s<>"']+\.[^\s<>"']+$/i.test(url);
+ const checks=[[st?"Task is on the student's own board":"Assigned mentor or admin",true],["URL starts with https:// (no javascript:, data:, or http:)",good],["Title ≤ 120 chars",title.length<=120],["Fewer than 20 attachments on this card",c.att.length<20]];
+ const body={kind:"link",url,title:title||null};
+ if(!good||title.length>120||c.att.length>=20){api({m:"POST",path:attPath(id),title:"Add a link (refused)",body,layers:["ui","route","guard"],ui:"Card drawer · Add link",guard:st?STU:STAFF,dbshort:"",aftershort:"",checks,db:"(nothing written)",res:{code:"INVALID_URL",message:"Links must start with https://"},status:422});return}
+ let host="";try{host=new URL(url).hostname}catch(e){}
+ snap();const a={id:"a"+(++S.seq),kind:"link",url,title:title||host,host,by:role,at:stamp()};c.att.push(a);
+ api({m:"POST",path:attPath(id),title:"Add a link",body,layers:LAYERS,ui:"Card drawer · Add link",guard:st?STU:STAFF,dbshort:"insert student_task_attachments (kind='link')",aftershort:"audit",checks,db:"insert into student_task_attachments(task_id,student_id,kind,url,title,created_by)\nvalues (:task,:sid,'link',:url,:title,auth.uid());",res:{ok:true,id:a.id},status:201,after:"Shown with its domain ("+host+") and rel=\"noopener noreferrer nofollow\""});
+ render();openCard(id);
+}
+function rmAtt(id,aid){
+ const c=byId(id);const a=c.att.find(x=>x.id===aid);if(!a)return;const st=role==="student";
+ if(st&&a.by!=="student"){api({m:"DELETE",path:attPath(id,"/"+aid),title:"Student tries to remove a mentor attachment",layers:DENY,ui:"(button hidden; forged)",guard:STU,dbshort:"rpc refuses",aftershort:"",checks:[["Attachment was added by this student",false]],db:"rpc raises 'NOT_FOUND'",res:{code:"NOT_FOUND",message:"Attachment not found."},status:404});return}
+ snap();c.att=c.att.filter(x=>x.id!==aid);
+ api({m:"DELETE",path:attPath(id,"/"+aid),title:"Remove "+(a.kind==="link"?"link":a.kind==="image"?"image":"document"),layers:LAYERS,ui:"Card drawer · attachments",guard:st?STU:STAFF,dbshort:"delete student_task_attachments",aftershort:a.kind==="link"?"audit":"storage object removed + audit",checks:[[st?"Added by this student":"Assigned mentor or admin",true]],db:"delete from student_task_attachments where id=:id and student_id=:sid returning storage_path;"+(a.kind==="link"?"":"\nstorage.remove([storage_path])"),res:{ok:true},status:200});
+ render();openCard(id);
+}
+function openFile(id,aid){
+ const c=byId(id);const a=c.att.find(x=>x.id===aid);if(!a)return;
+ api({m:"GET",path:"/api/board/attachments/"+aid+"/url",title:"Open "+a.name,layers:["ui","route","guard","db"],ui:"Card drawer · Open",guard:role==="student"?STU:STAFF,dbshort:"storage.createSignedUrl (5 min)",aftershort:"",checks:[["Caller can access this student's board",true],["scan_status = 'clean'",true]],db:"select storage_path from student_task_attachments where id=:id and student_id=:sid;\ncreateSignedUrl(storage_path, 300, { download: name })",res:{ok:true,url:"https://…supabase.co/storage/v1/object/sign/…",expires_in:300},status:200});
+ if(a.kind==="image")lightbox(a.src,a.name);else toast("In the app this opens a 5-minute signed link. The lab keeps only the file name.");
+}
+function lightbox(src,name){$("#lb").innerHTML=`<figure><img src="${esc(src)}" alt="${esc(name)}"><figcaption>${esc(name)} <button type="button" class="btn sm" id="lbclose">Close</button></figcaption></figure>`;$("#lb").classList.add("open");$("#lbclose").focus()}
+
+/* ---------- safe markdown (lab stand-in for react-markdown + rehype-sanitize) ---------- */
+function md(src){
+ const L=esc(src||"").split("\n");let out="",list=null,quote=[],para=[],code=null;
+ const inl=t=>t.replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/(^|[^*\w])[*_]([^*_]+)[*_](?=$|[^*\w])/g,"$1<em>$2</em>").replace(/~~([^~]+)~~/g,"<s>$1</s>").replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m,t2,u)=>/^(https:\/\/|mailto:)/i.test(u)?`<a href="${u}" target="_blank" rel="noopener noreferrer nofollow">${t2}</a>`:t2);
+ const fP=()=>{if(para.length)out+="<p>"+inl(para.join(" "))+"</p>";para=[]};
+ const fL=()=>{if(list)out+=`<${list.t}>${list.i.join("")}</${list.t}>`;list=null};
+ const fQ=()=>{if(quote.length)out+="<blockquote>"+inl(quote.join("<br>"))+"</blockquote>";quote=[]};
+ const all=()=>{fP();fL();fQ()};
+ const item=(t,h)=>{fP();fQ();if(list&&list.t!==t)fL();if(!list)list={t,i:[]};list.i.push(h)};
+ for(const l of L){let m;
+  if(/^\s*```/.test(l)){if(code){out+="<pre><code>"+code.join("\n")+"</code></pre>";code=null}else{all();code=[]}continue}
+  if(code){code.push(l);continue}
+  if(!l.trim()){all();continue}
+  if((m=l.match(/^(#{1,3})\s+(.*)/))){all();const h=m[1].length+3;out+=`<h${h}>${inl(m[2])}</h${h}>`;continue}
+  if((m=l.match(/^&gt;\s?(.*)/))){fP();fL();quote.push(m[1]);continue}
+  if((m=l.match(/^\s*[-*]\s+\[( |x|X)\]\s+(.*)/))){item("ul",`<li class="tk"><input type="checkbox" disabled ${m[1]===" "?"":"checked"} aria-label="${m[1]===" "?"Not done":"Done"}"> ${inl(m[2])}</li>`);continue}
+  if((m=l.match(/^\s*[-*]\s+(.*)/))){item("ul","<li>"+inl(m[1])+"</li>");continue}
+  if((m=l.match(/^\s*\d+[.)]\s+(.*)/))){item("ol","<li>"+inl(m[1])+"</li>");continue}
+  fL();fQ();para.push(l);
+ }
+ if(code)out+="<pre><code>"+code.join("\n")+"</code></pre>";all();return out;
+}
+function mdWrap(ta,kind){
+ const s=ta.selectionStart,e=ta.selectionEnd,v=ta.value,sel=v.slice(s,e);
+ const ls=v.lastIndexOf("\n",s-1)+1;
+ const line=p=>{ta.value=v.slice(0,ls)+p+v.slice(ls);ta.selectionStart=ta.selectionEnd=e+p.length};
+ const wrap=(a,b,ph)=>{const t=sel||ph;ta.value=v.slice(0,s)+a+t+b+v.slice(e);ta.selectionStart=s+a.length;ta.selectionEnd=s+a.length+t.length};
+ if(kind==="b")wrap("**","**","bold text");else if(kind==="i")wrap("_","_","italic text");else if(kind==="code")wrap("`","`","code");
+ else if(kind==="link")wrap("[","](https://)",sel||"link text");
+ else if(kind==="h")line("## ");else if(kind==="ul")line("- ");else if(kind==="tk")line("- [ ] ");else if(kind==="q")line("> ");
+ ta.focus();ta.dispatchEvent(new Event("input",{bubbles:true}));
 }
 function loadBoard(){
  const g=role==="guardian";
@@ -481,40 +677,50 @@ function matches(c){
  if(filt==="student")return c.origin==="student";
  return true;
 }
+const SW=[["","White"],["pink","Pink"],["purple","Purple"],["mint","Mint"],["green","Green"],["black","Black"]];
+let addAcc="",addQuote=false;
+function swatches(cur,attr){return `<div class="sws" role="group" aria-label="Card colour">${SW.map(([v,l])=>`<button type="button" class="sw" ${attr}="${v}" aria-label="${l}" aria-pressed="${v===cur}" style="--c:${v?ACC[v]:"#ffffff"}"></button>`).join("")}</div>`}
 function cardHTML(c){
- const tint=c.kind==="ticket"&&c.accent;
+ const q=c.kind==="quote",tint=(c.kind==="ticket"||q)&&c.accent;
  const done=c.check.filter(x=>x.d).length;
  const lk=isLocked(c);
  const dr=canDrag(c)[0];
+ const img=c.att.find(a=>a.kind==="image");
+ const nf=c.att.filter(a=>a.kind!=="link").length,nl=c.att.filter(a=>a.kind==="link").length;
  const meta=[];
  if(c.due)meta.push(`<span class="pill ${overdue(c)?"od":""}">${overdue(c)?"Overdue · ":"Due "}${esc(fmt(c.due))}</span>`);
  if(c.review==="queued")meta.push(`<span class="pill q">In review</span>`);
  if(c.review==="changes_requested")meta.push(`<span class="pill ch">Changes requested</span>`);
  if(c.origin==="student")meta.push(`<span class="pill">Student card</span>`);
  if(c.origin==="template")meta.push(`<span class="pill">Template</span>`);
+ if(nf)meta.push(`<span class="pill">${nf} file${nf>1?"s":""}</span>`);
+ if(nl)meta.push(`<span class="pill">${nl} link${nl>1?"s":""}</span>`);
  const cm=c.comments.filter(x=>role==="mentor"||(role==="student"&&x.vis==="student_visible")).length;
  if(cm&&role!=="guardian")meta.push(`<span class="pill">${cm} comment${cm>1?"s":""}</span>`);
  if(c.when&&role!=="guardian")meta.push(`<span class="pill">${esc(c.when)}</span>`);
- return `<button type="button" class="card ${tint?"tint "+esc(c.accent):""} ${lk?"locked":""} ${dr?"":"nodrag"} ${matches(c)?"":"dim"} ${kb&&kb.id===c.id?"kb":""}" data-id="${esc(c.id)}" aria-roledescription="draggable card" aria-describedby="sr"${tint?` style="background:${ACC[c.accent]}"`:""}>
+ return `<div class="card ${tint?"tint "+esc(c.accent):""} ${q?"isq":""} ${lk?"locked":""} ${dr?"":"nodrag"} ${matches(c)?"":"dim"} ${kb&&kb.id===c.id?"kb":""}" data-id="${esc(c.id)}" role="button" tabindex="0" aria-roledescription="draggable card" aria-describedby="sr"${tint?` style="background:${ACC[c.accent]}"`:""}>
+  ${img?`<span class="cimg"><img src="${esc(img.src)}" alt="" draggable="false"></span>`:""}
   ${c.badge&&!lk?`<span class="badge">${esc(c.badge)}</span>`:""}${lk?`<span class="lockico" aria-label="Locked">🔒</span>`:""}
-  <span class="t">${esc(c.title)}</span>${c.details?`<span class="d">${esc(c.details)}</span>`:""}
+  ${q?`<span class="qm" aria-hidden="true">“</span><span class="d md">${md(c.details)}</span><span class="t qa">${esc(c.title)}</span>`:`<span class="t">${esc(c.title)}</span>${c.details?`<span class="d md">${md(c.details)}</span>`:""}`}
   ${c.check.length?`<span class="bar2" aria-label="${done} of ${c.check.length} done"><i style="width:${Math.round(done/c.check.length*100)}%"></i></span>`:""}
-  ${meta.length?`<span class="meta">${meta.join("")}</span>`:""}</button>`;
+  ${meta.length?`<span class="meta">${meta.join("")}</span>`:""}</div>`;
 }
 function render(){
  document.querySelectorAll(".roles button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.role===role)));
- document.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.f===filt)));
+ document.querySelectorAll(".chip[data-f]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.f===filt)));
  $("#undo").disabled=!hist.length||role==="guardian";
  const bar=$("#bar");
- if(role==="mentor")bar.innerHTML=`<span class="who">${esc(USERS.mentor)}</span><label class="switch"><input type="checkbox" id="pmove" ${S.perms.can_move?"checked":""}> Student can move cards</label><label class="switch"><input type="checkbox" id="pcreate" ${S.perms.can_create?"checked":""}> Student can create cards</label><button type="button" class="btn" id="tpl">Apply template: UK MSc · Sept 2027</button>`;
+ if(role==="mentor")bar.innerHTML=`<span class="who">${esc(USERS.mentor)}</span><label class="switch"><input type="checkbox" id="pmove" ${S.perms.can_move?"checked":""}> Student can move cards</label><label class="switch"><input type="checkbox" id="pcreate" ${S.perms.can_create?"checked":""}> Student can create cards</label><button type="button" class="btn" id="tpl">Templates</button>`;
  else if(role==="student")bar.innerHTML=`<span class="who">${esc(USERS.student)}</span><span>Move cards: <b>${S.perms.can_move?"on":"off"}</b></span><span>Create cards: <b>${S.perms.can_create?"on":"off"}</b></span><span class="note">Set by your mentor</span>${S.perms.can_create?"":`<button type="button" class="btn ghost sm" id="forge">Send a forged “create card” call</button>`}`;
  else bar.innerHTML=`<span class="who">${esc(USERS.guardian)}</span><span>Read-only. Comments, plans and staff notes are hidden.</span>`;
  const canAdd=role==="mentor"||(role==="student"&&S.perms.can_create);
+ const keep=document.activeElement&&document.activeElement.id==="addt"?$("#addt").value:null;
  $("#cols").innerHTML=COLS.map(col=>{
   const list=colCards(col.key);
-  const add=col.key==="journey_map"&&canAdd?`<form class="add" id="addf"><input id="addt" required maxlength="255" placeholder="${role==="mentor"?"New step for the student":"Add my own card"}" aria-label="New card title"><div class="row">${role==="mentor"?`<select id="adda" aria-label="Colour"><option value="">White task</option><option value="pink">Pink</option><option value="purple">Purple</option><option value="mint">Mint</option><option value="green">Green</option><option value="black">Black</option></select>`:""}<button class="btn solid" style="flex:none">Add</button></div></form>`:"";
+  const add=col.key==="journey_map"&&canAdd?`<form class="add" id="addf"><input id="addt" required maxlength="255" placeholder="${role==="mentor"?"New step for the student":"Add my own card"}" aria-label="New card title">${swatches(addAcc,"data-addacc")}<div class="row wrap"><button type="button" class="chip" id="addq" aria-pressed="${addQuote}">Quote</button><button type="button" class="btn ghost sm" id="opentpl">Templates</button><button class="btn solid sm" style="margin-left:auto">Add</button></div></form>`:"";
   return `<div class="col" data-col="${col.key}" role="list" aria-label="${esc(col.title)}"><div class="colhead"><h3>${esc(col.title)}</h3><span>${list.length}</span></div>${add}${list.map(cardHTML).join("")||`<p class="empty">${role==="student"?"Your mentor will add steps here.":"No cards in this stage."}</p>`}</div>`;
  }).join("");
+ if(keep!==null){const i=$("#addt");if(i){i.value=keep;i.focus()}}
 }
 function openCard(id){
  const c=byId(id);if(!c)return;openId=id;
@@ -523,35 +729,45 @@ function openCard(id){
  const preList=[["","None"],...S.cards.filter(x=>x.id!==id).map(x=>[x.id,x.title])];
  const coms=c.comments.filter(x=>mt||(st&&x.vis==="student_visible"));
  const dr=canDrag(c);
+ const prevScroll=$("#drawer").scrollTop;
+ const atts=c.att.map(a=>a.kind==="image"?`<div class="att img"><button type="button" class="thumb" data-open="${a.id}" aria-label="View ${esc(a.name)}"><img src="${esc(a.src)}" alt=""></button><div><b>${esc(a.name)}</b><small>${esc(kb_(a.size))} · ${a.by==="mentor"?"mentor":"student"}</small></div>${!g&&(mt||a.by==="student")?`<button type="button" class="btn ghost sm" data-rma="${a.id}">Remove</button>`:""}</div>`
+  :a.kind==="link"?`<div class="att"><span class="ico">↗</span><div>${g?`<b>${esc(a.title)}</b>`:`<a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer nofollow"><b>${esc(a.title)}</b></a>`}<small>${esc(a.host)}</small></div>${!g&&(mt||a.by==="student")?`<button type="button" class="btn ghost sm" data-rma="${a.id}">Remove</button>`:""}</div>`
+  :`<div class="att"><span class="ico">${esc(DOC_TYPES[a.mime]||"File")}</span><div><b>${esc(a.name)}</b><small>${esc(kb_(a.size))} · ${a.by==="mentor"?"mentor":"student"}</small></div>${g?"":`<button type="button" class="btn ghost sm" data-open="${a.id}">Open</button>`}${!g&&(mt||a.by==="student")?`<button type="button" class="btn ghost sm" data-rma="${a.id}">Remove</button>`:""}</div>`).join("");
  $("#drawer").innerHTML=`<div class="dhead"><span class="note">${g?"Read-only":mt?"Mentor view":"Student view"}</span><button type="button" class="btn ghost sm" id="closeD">Close</button></div>
  <h2 style="font-size:34px;margin-top:4px">${esc(c.title)}</h2>
  <p class="note">${esc(colTitle(c.col))} · ${c.origin==="student"?"student card":c.origin==="template"?"from template":"mentor card"}${c.due?" · due "+esc(fmt(c.due)):""}${overdue(c)?" · overdue":""}</p>
  ${lk?`<p><b>Locked:</b> finish “${esc(byId(c.pre).title)}” first.</p>`:""}
+ ${ed?`<h3>Style</h3>${swatches(c.accent,"data-acc")}<div class="row" style="margin-top:6px"><button type="button" class="chip" id="qtog" aria-pressed="${c.kind==="quote"}">Quote card</button><span class="note">Changes save as you click.</span></div>`:""}
  ${ed?`<form id="editf"><div class="f"><label for="et">Title</label><input id="et" maxlength="255" required value="${esc(c.title)}"></div>
-  <div class="f"><label for="ed">Details</label><textarea id="ed" maxlength="6000">${esc(c.details)}</textarea></div>
+  <div class="f"><div class="mdbar" role="toolbar" aria-label="Formatting"><button type="button" data-md="b" aria-label="Bold"><b>B</b></button><button type="button" data-md="i" aria-label="Italic"><i>I</i></button><button type="button" data-md="h" aria-label="Heading">H</button><button type="button" data-md="ul" aria-label="Bullet list">• List</button><button type="button" data-md="tk" aria-label="To-do">☐ To-do</button><button type="button" data-md="q" aria-label="Quote">“ Quote</button><button type="button" data-md="link" aria-label="Link">Link</button><button type="button" data-md="code" aria-label="Code">&lt;/&gt;</button><span class="sp"></span><button type="button" class="tab" data-tab="write" aria-pressed="true">Write</button><button type="button" class="tab" data-tab="preview" aria-pressed="false">Preview</button></div>
+  <label for="ed" class="sr">Details (markdown)</label><textarea id="ed" maxlength="6000" placeholder="Markdown works: **bold**, _italic_, ## heading, - list, - [ ] to-do, > quote, [link](https://…)">${esc(c.details)}</textarea><div id="mdprev" class="md mdprev" hidden></div></div>
   <div class="f2"><div class="f"><label for="edue">Due date</label><input id="edue" type="date" value="${esc(c.due)}"></div>
-  ${mt?`<div class="f"><label for="eacc">Colour</label><select id="eacc">${opts(c.accent,[["","White"],["pink","Pink"],["purple","Purple"],["mint","Mint"],["green","Green"],["black","Black"]])}</select></div>
-  <div class="f"><label for="eb">Badge</label><input id="eb" maxlength="24" value="${esc(c.badge)}" placeholder="e.g. Important"></div>
-  <div class="f"><label for="ep">Must finish first</label><select id="ep">${opts(c.pre||"",preList)}</select></div>`:""}</div>
-  <button class="btn">Save card</button></form>`:`<p>${esc(c.details)}</p>`}
+  ${mt?`<div class="f"><label for="eb">Badge</label><input id="eb" maxlength="24" value="${esc(c.badge)}" placeholder="e.g. Important"></div>
+  <div class="f" style="grid-column:1/-1"><label for="ep">Must finish first</label><select id="ep">${opts(c.pre||"",preList)}</select></div>`:""}</div>
+  <button class="btn">Save card</button></form>`:(c.details?`<div class="md mdview">${md(c.details)}</div>`:"")}
+ <h3>Files, images and links</h3>
+ ${atts||`<p class="note">Nothing attached yet.</p>`}
+ ${g?"":`<div class="row wrap" style="margin-top:8px"><label class="btn ghost sm filebtn">Add image<input type="file" id="fimg" accept="image/jpeg,image/png,image/webp,image/gif"></label><label class="btn ghost sm filebtn">Add document<input type="file" id="fdoc" accept=".pdf,.doc,.docx,.txt,application/pdf,text/plain"></label></div>
+ <form id="linkf" class="f2" style="margin-top:8px"><div class="f"><label for="lu">Link</label><input id="lu" type="url" inputmode="url" placeholder="https://"></div><div class="f"><label for="lt">Title (optional)</label><input id="lt" maxlength="120"></div><button class="btn sm" style="grid-column:1/-1;justify-self:start">Add link</button></form>
+ <p class="note">Images and documents: 10 MB max. In the app they go to a private bucket and open through a 5-minute signed link.</p>`}
  <h3>Checklist</h3>
  ${c.check.length?`<ul class="cl">${c.check.map((x,i)=>`<li><label><input type="checkbox" data-ci="${i}" ${x.d?"checked":""} ${g?"disabled":""}> ${esc(x.t)}</label>${ed?`<button type="button" class="btn ghost sm" data-rm="${i}" aria-label="Remove ${esc(x.t)}">Remove</button>`:""}</li>`).join("")}</ul>`:`<p class="note">No checklist items.</p>`}
- ${ed?`<form id="ckf" class="row"><input type="text" id="cki" maxlength="255" placeholder="New item" aria-label="New checklist item" style="font:16px Roboto,sans-serif;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid #b9b9c6;background:var(--bg);color:var(--ink);flex:1"><button class="btn" style="flex:none">Add</button></form>`:""}
+ ${ed?`<form id="ckf" class="row"><input type="text" id="cki" maxlength="255" placeholder="New item" aria-label="New checklist item" class="inp"><button class="btn" style="flex:none">Add</button></form>`:""}
  ${g?"":`<form id="planf"><h3>My plan</h3><p class="note">When and where the student will do this. Written plans like this raise follow-through (Gollwitzer &amp; Sheeran, 2006).</p>
   <div class="f2"><div class="f"><label for="pw">When</label><input id="pw" maxlength="120" value="${esc(c.when)}" ${st?"":"disabled"} placeholder="e.g. Saturday 9am"></div>
   <div class="f"><label for="pl">Where</label><input id="pl" maxlength="120" value="${esc(c.where)}" ${st?"":"disabled"} placeholder="e.g. College library"></div></div>
   ${st?`<button class="btn">Save plan</button>`:""}</form>`}
- ${!g?`<h3>Move</h3>${dr[0]?`<div class="row"><select id="mv" aria-label="Move to stage" style="font:16px Roboto,sans-serif;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid #b9b9c6;background:var(--bg);color:var(--ink);flex:1">${COLS.filter(x=>x.key!==c.col).map(x=>`<option value="${x.key}">${esc(x.title)}</option>`).join("")}</select><button type="button" class="btn" id="mvb" style="flex:none">Move</button></div>`:`<p class="note">${esc(dr[1])}</p>`}`:""}
+ ${!g?`<h3>Move</h3>${dr[0]?`<div class="row"><select id="mv" aria-label="Move to stage" class="inp">${COLS.filter(x=>x.key!==c.col).map(x=>`<option value="${x.key}">${esc(x.title)}</option>`).join("")}</select><button type="button" class="btn" id="mvb" style="flex:none">Move</button></div>`:`<p class="note">${esc(dr[1])}</p>`}`:""}
  <div class="acts">
  ${st&&c.col==="draft_phase"&&c.review!=="queued"?`<button type="button" class="btn solid" id="rv">Send for review</button>`:""}
  ${mt&&c.review==="queued"?`<button type="button" class="btn solid" id="ap">Approve → Completed</button><button type="button" class="btn warn" id="chg">Request changes</button>`:""}
  ${ed?`<button type="button" class="btn warn" id="del">Delete card</button>`:""}
  ${st&&c.origin!=="student"?`<button type="button" class="btn ghost sm" id="fdel">Send a forged delete</button>`:""}
  </div>
- ${g?"":`<h3>Comments</h3>${coms.map(x=>`<div class="cm ${x.vis==="staff_only"?"staff":""}"><small>${x.by==="mentor"?"Rahul M.":"Aisha K."} · ${esc(x.at)}${x.vis==="staff_only"?" · staff only":""}</small>${esc(x.text)}</div>`).join("")||`<p class="note">No comments yet.</p>`}
- <form id="comf"><div class="f"><label for="ctext">Add a comment</label><textarea id="ctext" maxlength="4000" style="min-height:70px"></textarea></div>
- <div class="row">${mt?`<select id="cvis" aria-label="Who can see it" style="font:16px Roboto,sans-serif;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid #b9b9c6;background:var(--bg);color:var(--ink);flex:1"><option value="student_visible">Student can see</option><option value="staff_only">Staff only</option></select>`:""}<button class="btn" style="flex:none">Post</button></div></form>`}`;
- const dw=$("#drawer");dw.classList.add("open");dw.setAttribute("aria-hidden","false");$("#scrim").classList.add("open");
+ ${g?"":`<h3>Comments</h3>${coms.map(x=>`<div class="cm ${x.vis==="staff_only"?"staff":""}"><small>${x.by==="mentor"?"Rahul M.":"Aisha K."} · ${esc(x.at)}${x.vis==="staff_only"?" · staff only":""}</small><div class="md">${md(x.text)}</div></div>`).join("")||`<p class="note">No comments yet.</p>`}
+ <form id="comf"><div class="f"><label for="ctext">Add a comment (markdown works)</label><textarea id="ctext" maxlength="4000" style="min-height:70px"></textarea></div>
+ <div class="row">${mt?`<select id="cvis" aria-label="Who can see it" class="inp"><option value="student_visible">Student can see</option><option value="staff_only">Staff only</option></select>`:""}<button class="btn" style="flex:none">Post</button></div></form>`}`;
+ const dw=$("#drawer");const was=dw.classList.contains("open");dw.classList.add("open");dw.setAttribute("aria-hidden","false");$("#scrim").classList.add("open");if(was)dw.scrollTop=prevScroll;
 }
 function closeCard(){openId=null;const dw=$("#drawer");dw.classList.remove("open");dw.setAttribute("aria-hidden","true");$("#scrim").classList.remove("open")}
 
@@ -620,6 +836,7 @@ function kbPos(){const c=byId(kb.id);return{col:c.col,idx:colCards(c.col).indexO
 function focusCard(id){const el=colsEl.querySelector(`.card[data-id="${CSS.escape(id)}"]`);if(el)el.focus()}
 colsEl.addEventListener("keydown",e=>{
  const el=e.target.closest(".card");if(!el)return;const id=el.dataset.id;
+ if(e.key==="Enter"&&!kb){e.preventDefault();openCard(id);return}
  if(e.key===" "){e.preventDefault();kb?kbDrop():kbPick(id);return}
  if(!kb)return;
  const p=kbPos();let ci=COLS.findIndex(x=>x.key===p.col),idx=p.idx;
@@ -636,36 +853,52 @@ function kbDrop(){const p=kbPos();const id=kb.id;S.cards=JSON.parse(kb.orig);kb=
 function kbCancel(){const id=kb.id;S.cards=JSON.parse(kb.orig);kb=null;render();focusCard(id);say("Move cancelled")}
 
 /* ---------- other events ---------- */
-document.querySelector(".roles").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.role===role)return;role=b.dataset.role;kb=null;closeCard();render();loadBoard()});
+document.querySelector(".roles").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.role===role)return;role=b.dataset.role;kb=null;closeTpl();closeCard();render();loadBoard()});
 $("#bar").addEventListener("change",e=>{if(e.target.id==="pmove")setPerm("can_move",e.target.checked);if(e.target.id==="pcreate")setPerm("can_create",e.target.checked)});
-$("#bar").addEventListener("click",e=>{if(e.target.id==="tpl")applyTemplate();if(e.target.id==="forge")createCard("Extra card I added",null)});
+$("#bar").addEventListener("click",e=>{if(e.target.id==="tpl")openTpl();if(e.target.id==="forge")createCard("Extra card I added",{})});
 document.querySelector(".tools").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b){filt=b.dataset.f;render()}});
 $("#q").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();render()});
 function undo(){if(!hist.length||role==="guardian")return;S=JSON.parse(hist.pop());kb=null;const id=openId;closeCard();
  api({m:"LAB",path:"undo (lab only)",title:"Undo",layers:["ui"],ui:"Lab convenience",guard:"",dbshort:"",aftershort:"",checks:[["In the real app, undo re-sends the previous value through the same endpoint, with the same checks",true]],db:"(no direct call — the reversing PATCH/DELETE goes through the normal route)",res:{restored:true},status:200});render();if(id&&byId(id))openCard(id)}
 $("#undo").addEventListener("click",undo);
 $("#reset").addEventListener("click",()=>{S=SEED();hist=[];kb=null;closeCard();save();render();toast("Lab reset to sample data");loadBoard()});
-colsEl.addEventListener("submit",e=>{if(e.target.id!=="addf")return;e.preventDefault();const t=$("#addt").value.trim();if(!t)return;createCard(t,$("#adda")?$("#adda").value:null)});
-colsEl.addEventListener("click",e=>{if(suppress||kb)return;const c=e.target.closest(".card");if(c)openCard(c.dataset.id)});
-$("#scrim").addEventListener("click",closeCard);
+colsEl.addEventListener("submit",e=>{if(e.target.id!=="addf")return;e.preventDefault();const t=$("#addt").value.trim();if(!t)return;const o={accent:addAcc};let title=t;if(addQuote){o.kind="quote";o.details=t;title=role==="mentor"?"Rahul M.":"Aisha K.";if(!addAcc)o.accent="black"}addAcc="";addQuote=false;createCard(title,o)});
+colsEl.addEventListener("click",e=>{
+ const sw=e.target.closest("[data-addacc]");if(sw){addAcc=sw.dataset.addacc;const v=$("#addt").value;render();$("#addt").value=v;$("#addt").focus();return}
+ if(e.target.closest("#addq")){addQuote=!addQuote;const v=$("#addt").value;render();$("#addt").value=v;$("#addt").focus();return}
+ if(e.target.closest("#opentpl")){openTpl();return}
+ if(suppress||kb)return;const c=e.target.closest(".card");if(c)openCard(c.dataset.id)});
+$("#scrim").addEventListener("click",()=>{closeTpl();closeCard()});
+const mo=$("#modal");
+mo.addEventListener("click",e=>{if(e.target.id==="mclose"){closeTpl();return}const a=e.target.closest("[data-apply]");if(a){applyBoardTemplate(a.dataset.apply);return}const c=e.target.closest("[data-card]");if(c)useCardTemplate(c.dataset.card)});
+mo.addEventListener("change",e=>{const t=e.target.dataset.intake;if(t&&e.target.value){tplIntake[t]=e.target.value;const y=mo.scrollTop;openTpl();mo.scrollTop=y;const i=$("#in-"+t);if(i)i.focus()}});
+$("#lb").addEventListener("click",e=>{if(e.target.id==="lbclose"||e.target.id==="lb")$("#lb").classList.remove("open")});
 document.addEventListener("keydown",e=>{
- if(e.key==="Escape"){if(drag){endDrag(false);return}if(openId){closeCard();return}}
+ if(e.key==="Escape"){if(drag){endDrag(false);return}if($("#lb").classList.contains("open")){$("#lb").classList.remove("open");return}if($("#modal").classList.contains("open")){closeTpl();return}if(openId){closeCard();return}}
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();undo()}
 });
 $("#log").addEventListener("click",ev=>{const b=ev.target.closest(".entry");if(!b)return;sel=log.find(x=>x.n===Number(b.dataset.n));renderLog()});
 $("#detail").addEventListener("click",ev=>{if(ev.target.id!=="copycall"||!sel)return;const e=sel;const txt=`await fetch("${e.path}", {\n  method: "${e.m==="RPC"||e.m==="GET"?"GET":e.m}",\n  headers: { "content-type": "application/json" }${e.body?`,\n  body: ${JSON.stringify(JSON.stringify(e.body))}`:""}\n});`;navigator.clipboard.writeText(txt).then(()=>toast("Copied"),()=>toast("Copy blocked by the browser"))});
 const dw=$("#drawer");
 dw.addEventListener("click",e=>{const id=openId;const t=e.target.id;
+ const sw=e.target.closest("[data-acc]");if(sw){setStyle(id,{accent:sw.dataset.acc});return}
+ if(e.target.closest("#qtog")){const c=byId(id);setStyle(id,c.kind==="quote"?{kind:"x"}:{kind:"quote",accent:c.accent||"black"});return}
+ const mb=e.target.closest("[data-md]");if(mb){mdWrap($("#ed"),mb.dataset.md);return}
+ const tb=e.target.closest("[data-tab]");if(tb){const pv=tb.dataset.tab==="preview";dw.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",String(b===tb)));$("#ed").hidden=pv;const m=$("#mdprev");m.hidden=!pv;if(pv)m.innerHTML=md($("#ed").value)||'<p class="note">Nothing to preview.</p>';return}
+ const op=e.target.closest("[data-open]");if(op){openFile(id,op.dataset.open);return}
+ const ra=e.target.closest("[data-rma]");if(ra){rmAtt(id,ra.dataset.rma);return}
  if(t==="closeD")closeCard();else if(t==="mvb"){move(id,$("#mv").value,null);openCard(id)}
  else if(t==="rv")submitReview(id);else if(t==="ap")decide(id,true);else if(t==="chg")decide(id,false);
  else if(t==="del")delCard(id);else if(t==="fdel")delCard(id,true);
  else if(e.target.dataset.rm!=null)rmCheck(id,Number(e.target.dataset.rm))});
-dw.addEventListener("change",e=>{if(e.target.dataset.ci!=null)toggleCheck(openId,Number(e.target.dataset.ci))});
+dw.addEventListener("change",e=>{if(e.target.dataset.ci!=null)toggleCheck(openId,Number(e.target.dataset.ci));
+ if(e.target.id==="fimg"||e.target.id==="fdoc"){const f=e.target.files&&e.target.files[0];if(f)addFile(openId,f,e.target.id==="fimg");e.target.value=""}});
 dw.addEventListener("submit",e=>{e.preventDefault();const id=openId;const f=e.target.id;
  if(f==="planf")savePlan(id,$("#pw").value.trim(),$("#pl").value.trim());
  else if(f==="ckf")addCheck(id,$("#cki").value.trim());
  else if(f==="comf")addComment(id,$("#ctext").value.trim(),$("#cvis")?$("#cvis").value:"student_visible");
- else if(f==="editf"){const v={title:$("#et").value.trim(),details:$("#ed").value.trim(),due:$("#edue").value};if(role==="mentor"){v.accent=$("#eacc").value;v.badge=$("#eb").value.trim();v.pre=$("#ep").value||null}updateCard(id,v)}});
+ else if(f==="linkf")addLink(id,$("#lu").value,$("#lt").value);
+ else if(f==="editf"){const v={title:$("#et").value.trim(),details:$("#ed").value.trim(),due:$("#edue").value};if(role==="mentor"){v.badge=$("#eb").value.trim();v.pre=$("#ep").value||null}updateCard(id,v)}});
 document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",()=>{navigator.clipboard.writeText($("#"+b.dataset.copy).textContent).then(()=>toast("SQL copied"),()=>toast("Copy blocked by the browser"))}));
 
 /* ---------- spec tables ---------- */
@@ -686,6 +919,12 @@ const EP=[
  ["PATCH","/api/student/board/tasks/{taskId}/checklist/{itemId}","Student","Tick or untick an item","rpc student_toggle_checklist","new","B6c"],
  ["POST / DELETE","/api/student/board/tasks/{taskId}/checklist","Student","Add or remove items on own cards only","rpc student_edit_checklist","new","B6f"],
  ["POST","/api/student/board/tasks/{taskId}/comments","Student","Comment on a card (always student_visible)","rpc student_add_task_comment","new","B6c"],
+ ["POST","/api/student/board/tasks/{taskId}/attachments/upload-url","Student","Signed upload URL for an image or document, on any card of own board","storage bucket board-attachments (private)","new","B6i"],
+ ["POST","/api/student/board/tasks/{taskId}/attachments","Student","Confirm an upload, or add an https link","student_task_attachments","new","B6i"],
+ ["DELETE","/api/student/board/tasks/{taskId}/attachments/{id}","Student","Remove own attachment (and its stored file)","student_task_attachments + storage","new","B6i"],
+ ["POST / DELETE","/api/staff/students/{id}/workspace/attachments","Mentor, Admin","Same for staff, on any card","student_task_attachments + storage","new","B6i"],
+ ["GET","/api/board/attachments/{id}/url","Student, Mentor, Admin","5-minute signed link, only after scan_status = clean","read only","new","B6i"],
+ ["GET","/api/board/templates","Mentor; student with can_create","Whole-journey templates (staff) and single-card templates","read only","new","B6e"],
  ["PATCH","/api/student/board/tasks/{taskId}/plan","Student","Save when / where plan","rpc student_set_task_plan","new","B6c"],
  ["POST","/api/student/board/tasks/{taskId}/submit-review","Student","Send a Draft-phase card for review","rpc student_submit_task_review","new","B6d"],
  ["PATCH / DELETE","/api/student/board/tasks/{taskId}","Student","Edit or delete own cards only (origin='student')","rpc student_update_task / student_delete_task","new","B6f"],
@@ -693,7 +932,7 @@ const EP=[
 ];
 const tag=t=>`<span class="tag ${t}">${t==="has"?"exists":t==="ext"?"extend":"new"}</span>`;
 $("#eptable tbody").innerHTML=EP.map(r=>`<tr><td data-l="Method"><span class="m ${esc(r[0].split(" ")[0])}">${esc(r[0])}</span></td><td data-l="Path"><code>${esc(r[1])}</code></td><td data-l="Who">${esc(r[2])}</td><td data-l="Does">${esc(r[3])}</td><td data-l="Writes"><code>${esc(r[4])}</code></td><td data-l="Gate">${tag(r[5])} ${esc(r[6])}</td></tr>`).join("");
-const PM=[["See the board","Own only","Assigned students","All","Own child, read-only"],["Move cards","If mentor allows","Yes","Yes","No"],["Move into Completed","Never","Yes (approve)","Yes","No"],["Create cards","If mentor allows (max 50)","Yes","Yes","No"],["Edit or delete a card","Own cards only","Any","Any","No"],["Reorder within a stage","If mentor allows","Yes","Yes","No"],["Reopen a Completed card","No","Yes","Yes","No"],["Set colour, badge, prerequisite","No","Yes","Yes","No"],["Comment","Student-visible only","Student-visible or staff-only","Same as mentor","Hidden"],["Tick checklist items","Yes","Yes","Yes","No"],["Write when / where plan","Yes","Read","Read","Hidden"],["Send for review","From Draft phase","n/a","n/a","No"],["Change permissions","No","Yes","Yes","No"],["Apply templates","No","Yes","Yes","No"]];
+const PM=[["See the board","Own only","Assigned students","All","Own child, read-only"],["Move cards","If mentor allows","Yes","Yes","No"],["Move into Completed","Never","Yes (approve)","Yes","No"],["Create cards","If mentor allows (max 50)","Yes","Yes","No"],["Edit or delete a card","Own cards only","Any","Any","No"],["Reorder within a stage","If mentor allows","Yes","Yes","No"],["Reopen a Completed card","No","Yes","Yes","No"],["Set colour, badge, prerequisite","No","Yes","Yes","No"],["Comment","Student-visible only","Student-visible or staff-only","Same as mentor","Hidden"],["Change colour or quote style","Own cards only","Any","Any","No"],["Write markdown in details","Own cards","Any","Any","Reads it rendered"],["Attach images, documents, links","Any card on own board","Any card","Any card","Sees links and names only"],["Remove an attachment","Own uploads only","Any","Any","No"],["Use single-card templates","If mentor allows creating","Yes","Yes","No"],["Apply whole-journey templates","No","Yes","Yes","No"],["Tick checklist items","Yes","Yes","Yes","No"],["Write when / where plan","Yes","Read","Read","Hidden"],["Send for review","From Draft phase","n/a","n/a","No"],["Change permissions","No","Yes","Yes","No"],["Apply templates","No","Yes","Yes","No"]];
 $("#permtable tbody").innerHTML=PM.map(r=>`<tr>${r.map((v,i)=>`<td data-l="${["Action","Student","Mentor","Admin","Parent"][i]}">${i?esc(v):`<b>${esc(v)}</b>`}</td>`).join("")}</tr>`).join("");
 $("#sql1").textContent=`-- A1 · mentor switches (one row per student)
 create table public.student_board_permissions (
@@ -793,12 +1032,41 @@ end $$;
 -- same pattern: student_create_task (can_create, cap 50),
 -- student_toggle_checklist, student_set_task_plan,
 -- student_submit_task_review, student_update_task, student_delete_task
--- guardian_student_board: security definer + private.is_active_guardian_for()`;
-const SEC=[["Student reads or edits another student's board","Student routes take no student ID; RPCs use auth.uid(). Staff routes check active mentor_assignments. RLS can_access_premium_student stays on every table.","404 Card not found (same for missing or not yours)"],["Student forges a call when the switch is off","Checked in the route and again inside the RPC; the database refuses even if the route has a bug","403 BOARD_CREATE_NOT_ALLOWED / BOARD_MOVE_NOT_ALLOWED"],["Student moves own card to Completed","RPC refuses; only staff_decide_task_review sets Completed","422 COMPLETED_REQUIRES_MENTOR"],["Student edits a mentor card's title through a direct table update","No student UPDATE policy on student_tasks; only RPCs that touch allowed columns","RLS denial, logged"],["Skipping a locked step","prerequisite_task_id checked inside student_move_task","409 PREREQUISITE_OPEN"],["Card spam","Max 50 student cards per board; 20 writes a minute per user","429 / 422 CARD_LIMIT"],["Parent sees private notes","guardian_student_board returns only title, stage, due date, checklist progress","n/a"],["Script in card text","Plain text only, length checks in DB; React renders text, never HTML","400 Invalid card"],["Who changed what","premium_audit_logs on every write, including denied attempts with reason_code","n/a"]];
+-- guardian_student_board: security definer + private.is_active_guardian_for()
+
+-- B4 · attachments (images, documents, links)
+create table public.student_task_attachments (
+  id uuid primary key default gen_random_uuid(),
+  task_id uuid not null references public.student_tasks(id) on delete cascade,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  kind text not null check (kind in ('image','file','link')),
+  storage_path text,              -- set by the server, never by the client
+  url text check (url ~ '^https://'),
+  title text check (char_length(title) <= 120),
+  name text, mime text, size_bytes integer check (size_bytes <= 10485760),
+  scan_status text not null default 'pending' check (scan_status in ('pending','clean','infected')),
+  created_by uuid not null references auth.users(id),
+  created_at timestamptz not null default now(),
+  check ((kind = 'link') = (url is not null)),
+  check ((kind <> 'link') = (storage_path is not null))
+);
+-- storage: private bucket 'board-attachments', path board/{student_id}/{task_id}/{uuid}.{ext}
+-- storage policy: read via signed URL only; no public access
+
+-- B5 · single-card templates
+create table public.card_templates (
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null, name text not null,
+  title text not null, details text not null default '',   -- markdown
+  kind text not null default 'ticket', accent text,
+  checklist jsonb not null default '[]',
+  for_students boolean not null default true, active boolean not null default true
+);`;
+const SEC=[["Student reads or edits another student's board","Student routes take no student ID; RPCs use auth.uid(). Staff routes check active mentor_assignments. RLS can_access_premium_student stays on every table.","404 Card not found (same for missing or not yours)"],["Student forges a call when the switch is off","Checked in the route and again inside the RPC; the database refuses even if the route has a bug","403 BOARD_CREATE_NOT_ALLOWED / BOARD_MOVE_NOT_ALLOWED"],["Student moves own card to Completed","RPC refuses; only staff_decide_task_review sets Completed","422 COMPLETED_REQUIRES_MENTOR"],["Student edits a mentor card's title through a direct table update","No student UPDATE policy on student_tasks; only RPCs that touch allowed columns","RLS denial, logged"],["Skipping a locked step","prerequisite_task_id checked inside student_move_task","409 PREREQUISITE_OPEN"],["Card spam","Max 50 student cards per board; 20 writes a minute per user","429 / 422 CARD_LIMIT"],["Parent sees private notes","guardian_student_board returns only title, stage, due date, checklist progress","n/a"],["Script in card text or markdown","Markdown is stored as text and rendered with react-markdown + rehype-sanitize, raw HTML off; links only https: or mailto:; no remote images in markdown (tracking pixels)","Unsafe parts are dropped, not rendered"],["Harmful upload","Private bucket; server builds the path; MIME + extension allowlist (jpg, png, webp, gif, pdf, doc, docx, txt); 10 MB cap; download link only after scan_status = clean (reuse CLEAN_DOCUMENT_SCAN_STATUS); images re-encoded to strip EXIF location","415 UNSUPPORTED_TYPE · 413 FILE_TOO_LARGE"],["Unsafe or misleading links","https only; domain shown beside the title; rel=noopener noreferrer nofollow","422 INVALID_URL"],["Storage abuse","20 attachments per card; 200 MB per student","422 ATTACHMENT_LIMIT"],["Who changed what","premium_audit_logs on every write, including denied attempts with reason_code","n/a"]];
 $("#sectable tbody").innerHTML=SEC.map(r=>`<tr><td data-l="Risk"><b>${esc(r[0])}</b></td><td data-l="Protection">${esc(r[1])}</td><td data-l="Error"><code>${esc(r[2])}</code></td></tr>`).join("");
-const GT=[["B6a","Figma board shows real cards, read-only, Premium only","load-progress-board.ts · feed-track-progress-board.tsx · premium shell · page.tsx","No","Lab student sees mentor cards in the black panel; anon/Standard unchanged"],["B6b","One board for Ops with dnd-kit; old staff form board removed","StaffLoopboard (reuses board view) · board/order route · staff_reorder_board","RPC only","Mouse, touch long-press and keyboard drag all work; mentor drag in Ops shows on student refresh"],["B6c","Card colour, badge, checklist, plan fields","Migration A2–A3 · card + drawer UI · checklist routes","Yes","Figma card kinds render from data; student ticks items"],["B6d","Send for review → #reviewQueue; mentor approve → Completed","submit-review + decision routes · review_queue_items.source_task_id","Small","Card round-trips student → mentor → Completed"],["B6e","Templates with due dates counted back from intake","Migration B1 · apply-template route · Ops template picker","Yes","Applying twice creates no duplicates"],["B6f","Mentor switches; student move / create / own edit","Migration A1 + B3 RPCs · student routes · Ops toggles","Yes","All forged calls in this lab return the listed errors"],["B6g","Global mentor cockpit at /workspace/loopboard","workspace page + server loader","No","Mentor sees only assigned students"],["B6h","Board inside the guardian portal","guardian_student_board RPC · guardian page section","RPC","Parent sees stages, no notes or plans"]];
+const GT=[["B6a","Figma board shows real cards, read-only, Premium only","load-progress-board.ts · feed-track-progress-board.tsx · premium shell · page.tsx","No","Lab student sees mentor cards in the black panel; anon/Standard unchanged"],["B6b","One board for Ops with dnd-kit; old staff form board removed","StaffLoopboard (reuses board view) · board/order route · staff_reorder_board","RPC only","Mouse, touch long-press and keyboard drag all work; mentor drag in Ops shows on student refresh"],["B6c","Card colour, badge, checklist, plan fields","Migration A2–A3 · card + drawer UI · checklist routes","Yes","Figma card kinds render from data; student ticks items"],["B6d","Send for review → #reviewQueue; mentor approve → Completed","submit-review + decision routes · review_queue_items.source_task_id","Small","Card round-trips student → mentor → Completed"],["B6e","Templates gallery: whole-journey (due dates from intake) and single-card templates; quick add with colour swatches","Migration B1 + card_templates · apply-template route · templates gallery","Yes","Applying twice creates no duplicates; one click adds a ready card"],["B6f","Mentor switches; student move / create / own edit","Migration A1 + B3 RPCs · student routes · Ops toggles","Yes","All forged calls in this lab return the listed errors"],["B6g","Global mentor cockpit at /workspace/loopboard","workspace page + server loader","No","Mentor sees only assigned students"],["B6h","Board inside the guardian portal","guardian_student_board RPC · guardian page section","RPC","Parent sees stages, no notes or plans"],["B6i","Attachments (images, documents, links) and markdown details","student_task_attachments + private bucket policy · upload-url / confirm / signed-url routes · markdown renderer","Yes","Upload → scan → signed link works; the lab’s script test strings render as plain text"]];
 $("#gatetable tbody").innerHTML=GT.map(r=>`<tr><td data-l="Gate"><b>${esc(r[0])}</b></td><td data-l="Ships">${esc(r[1])}</td><td data-l="Files"><code>${esc(r[2])}</code></td><td data-l="DB">${esc(r[3])}</td><td data-l="Done when">${esc(r[4])}</td></tr>`).join("");
-const OQ=[["Completed","Students move cards up to Draft phase; only the mentor's approval moves a card to Completed. Correct?"],["Templates","Fixed templates per country and course, which the mentor can still edit after applying. Correct? Which templates first?"],["Student delete","May students delete their own cards, or only archive them so the mentor still sees history?"],["Parent detail","Should parents see card details and checklists, or only titles, stages and due dates?"],["Realtime","Refresh on page load (today's pattern) or live updates with Supabase Realtime? Live adds cost and needs its own security review."]];
+const OQ=[["Completed","Students move cards up to Draft phase; only the mentor's approval moves a card to Completed. Correct?"],["Templates","Fixed templates per country and course, which the mentor can still edit after applying. Correct? Which templates first?"],["Student delete","May students delete their own cards, or only archive them so the mentor still sees history?"],["Parent detail","Should parents see card details and checklists, or only titles, stages and due dates?"],["Files","Max size per file and storage per student? The lab uses 10 MB per file and 200 MB per student."],["Markdown for students","Markdown on students’ own cards too, or plain text only?"],["Realtime","Refresh on page load (today's pattern) or live updates with Supabase Realtime? Live adds cost and needs its own security review."]];
 $("#openq").innerHTML=OQ.map(q=>`<div class="box"><h3>${esc(q[0])}</h3><p style="margin:0">${esc(q[1])}</p></div>`).join("");
 
 render();loadBoard();

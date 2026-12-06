@@ -64,6 +64,12 @@ Students keep **read-only RLS** on tables. Every student write is a `security de
 | PATCH | `/api/student/board/tasks/{taskId}/checklist/{itemId}` | Student | Tick item | new | B6c |
 | POST/DELETE | `/api/student/board/tasks/{taskId}/checklist` | Student | Add/remove items on own cards | new | B6f |
 | POST | `/api/student/board/tasks/{taskId}/comments` | Student | Comment (always student_visible) | new | B6c |
+| POST | `/api/student/board/tasks/{taskId}/attachments/upload-url` | Student | Signed upload URL (image or document), any card on own board | new | B6i |
+| POST | `/api/student/board/tasks/{taskId}/attachments` | Student | Confirm upload, or add an https link | new | B6i |
+| DELETE | `/api/student/board/tasks/{taskId}/attachments/{id}` | Student | Remove own attachment + stored file | new | B6i |
+| POST/DELETE | `/api/staff/students/{id}/workspace/attachments` | Mentor, Admin | Same, any card | new | B6i |
+| GET | `/api/board/attachments/{id}/url` | Student, Mentor, Admin | 5-minute signed link, only when `scan_status='clean'` | new | B6i |
+| GET | `/api/board/templates` | Mentor; student with `can_create` | Whole-journey + single-card templates | new | B6e |
 | POST/PATCH/DELETE | `/api/staff/students/{id}/workspace/checklist` | Mentor, Admin | Checklist items on any card | new | B6c |
 | POST | `/api/staff/students/{id}/workspace/comments` | Mentor, Admin | Card comment, `task_id` + visibility | extend | B6c |
 | PATCH | `/api/student/board/tasks/{taskId}/plan` | Student | When / where plan | new | B6c |
@@ -85,6 +91,10 @@ Student routes take **no student ID** in the URL; it comes from the session.
 | `CARD_LIMIT` | 422 | > 50 student cards |
 | `COMPLETED_LOCKED` | 422 | Student moves a card out of Completed |
 | `PREREQUISITE_CYCLE` | 422 | Two cards would wait for each other |
+| `UNSUPPORTED_TYPE` | 415 | File type not on the allowlist |
+| `FILE_TOO_LARGE` | 413 | Over 10 MB |
+| `INVALID_URL` | 422 | Link not https |
+| `ATTACHMENT_LIMIT` | 422 | 20 per card / 200 MB per student |
 | `NOT_FOUND` | 404 | Missing **or** not yours (same message, no oracle) |
 
 SQL sketches for the migrations and `student_move_task` are in the lab page (§ Database changes).
@@ -100,6 +110,9 @@ SQL sketches for the migrations and `student_move_task` are in the lab page (§ 
 | Student edits mentor card via table | No student UPDATE policy; RPCs only touch allowed columns |
 | Card spam | 50 cards/board, 20 writes/min/user |
 | Parent sees private data | Guardian RPC returns safe columns only |
+| Script via markdown | Stored as text; render with react-markdown + rehype-sanitize, raw HTML off; links https/mailto only; no remote images |
+| Harmful upload | Private bucket `board-attachments`, server-built path, MIME + extension allowlist, 10 MB, download only after scan clean, images re-encoded (EXIF stripped) |
+| Unsafe links | https only, domain shown, `rel="noopener noreferrer nofollow"` |
 | Audit | `premium_audit_logs` on every write and denial (`reason_code`) |
 
 ---
@@ -112,10 +125,11 @@ SQL sketches for the migrations and `student_move_task` are in the lab page (§ 
 | B6b | Ops board with dnd-kit, old staff form board removed | RPC |
 | B6c | Colour · badge · checklist · plan fields | Yes |
 | B6d | Send for review ↔ #reviewQueue; approve → Completed | Small |
-| B6e | Templates | Yes |
+| B6e | Templates gallery (whole journey + single cards), quick add with colour swatches | Yes |
 | B6f | Mentor switches + student move/create/own edit | Yes |
 | B6g | Global mentor cockpit `/workspace/loopboard` | No |
 | B6h | Board in guardian portal | RPC |
+| B6i | Attachments (images, documents, links) + markdown details | Yes |
 
 ## Open questions
 
@@ -124,6 +138,8 @@ SQL sketches for the migrations and `student_move_task` are in the lab page (§ 
 3. Students delete own cards, or archive only?
 4. Parents: details + checklists, or titles/stages/dates only?
 5. Refresh on load vs Supabase Realtime?
+6. File limits: 10 MB per file and 200 MB per student OK?
+7. Markdown on students' own cards, or plain text only?
 
 ---
 
@@ -133,3 +149,4 @@ SQL sketches for the migrations and `student_move_task` are in the lab page (§ 
 |---|---|
 | 2026-12-06 | **L-LAB** interactive handover mockup `docs/loopboard-lab/index.html` + this map. No product code. |
 | 2026-12-06 | **L-LAB2** lab fully working: pointer drag (mouse + touch long-press) with reorder inside a stage, keyboard drag (Space · arrows · Esc), card editing (title, details, due, colour, badge, prerequisite), checklist add/remove, comments with staff-only visibility, filters + search, undo, reset, saved in browser. Added endpoints: staff checklist, comment `task_id`, student checklist/comments. Student move body uses `before_task_id`; server keeps gapped `sort_order`. |
+| 2026-12-06 | **L-LAB3** templates gallery (5 whole-journey with live due dates from intake, 6 single-card), quick add with colour swatches + quote style, one-click colour change, quote cards, markdown details (toolbar, write/preview, safe renderer), images (thumbnail on card, lightbox), documents, https links, attachment allowlist/size refusals. New tables sketched: `student_task_attachments`, `card_templates`. |
