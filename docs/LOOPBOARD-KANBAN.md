@@ -62,6 +62,10 @@ Students keep **read-only RLS** on tables. Every student write is a `security de
 | POST | `/api/student/board/tasks` | Student | Create own card if `can_create` (max 50) | new | B6f |
 | PATCH | `/api/student/board/tasks/{taskId}/move` | Student | Move if `can_move`; never Completed; prerequisite done | new | B6f |
 | PATCH | `/api/student/board/tasks/{taskId}/checklist/{itemId}` | Student | Tick item | new | B6c |
+| POST/DELETE | `/api/student/board/tasks/{taskId}/checklist` | Student | Add/remove items on own cards | new | B6f |
+| POST | `/api/student/board/tasks/{taskId}/comments` | Student | Comment (always student_visible) | new | B6c |
+| POST/PATCH/DELETE | `/api/staff/students/{id}/workspace/checklist` | Mentor, Admin | Checklist items on any card | new | B6c |
+| POST | `/api/staff/students/{id}/workspace/comments` | Mentor, Admin | Card comment, `task_id` + visibility | extend | B6c |
 | PATCH | `/api/student/board/tasks/{taskId}/plan` | Student | When / where plan | new | B6c |
 | POST | `/api/student/board/tasks/{taskId}/submit-review` | Student | Draft-phase card → review queue | new | B6d |
 | PATCH/DELETE | `/api/student/board/tasks/{taskId}` | Student | Own cards only (`origin='student'`) | new | B6f |
@@ -79,6 +83,8 @@ Student routes take **no student ID** in the URL; it comes from the session.
 | `PREREQUISITE_OPEN` | 409 | Locked step |
 | `IN_REVIEW` / `NOT_IN_DRAFT` | 409 | Review flow misuse |
 | `CARD_LIMIT` | 422 | > 50 student cards |
+| `COMPLETED_LOCKED` | 422 | Student moves a card out of Completed |
+| `PREREQUISITE_CYCLE` | 422 | Two cards would wait for each other |
 | `NOT_FOUND` | 404 | Missing **or** not yours (same message, no oracle) |
 
 SQL sketches for the migrations and `student_move_task` are in the lab page (§ Database changes).
@@ -126,3 +132,4 @@ SQL sketches for the migrations and `student_move_task` are in the lab page (§ 
 | When | What |
 |---|---|
 | 2026-12-06 | **L-LAB** interactive handover mockup `docs/loopboard-lab/index.html` + this map. No product code. |
+| 2026-12-06 | **L-LAB2** lab fully working: pointer drag (mouse + touch long-press) with reorder inside a stage, keyboard drag (Space · arrows · Esc), card editing (title, details, due, colour, badge, prerequisite), checklist add/remove, comments with staff-only visibility, filters + search, undo, reset, saved in browser. Added endpoints: staff checklist, comment `task_id`, student checklist/comments. Student move body uses `before_task_id`; server keeps gapped `sort_order`. |
