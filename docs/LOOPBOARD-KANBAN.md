@@ -2,7 +2,7 @@
 
 Owner troubleshooting + QC log for the shared student Kanban (#PGS Loopboard). Update after each gate with WHAT · WHY · HOW.
 
-**Interactive lab mockup (handover):** [`docs/loopboard-lab/index.html`](./loopboard-lab/index.html) — open in a browser. Switch Student / Mentor / Parent, drag cards, open cards; every action shows the API call, server checks, DB writes and the error codes. Sample data only, no Supabase.
+**Interactive lab mockup (handover):** [`docs/loopboard-lab/index.html`](./loopboard-lab/index.html) — open in a browser. Switch Student / Mentor / Fellow mentor / Senior-admin / Parent, write cards in the composer (draft, create, suggest), build and publish templates, @mention a mentor and grant access, drag cards, open cards; every action shows the API call, server checks, DB writes and the error codes. Sample data only, no Supabase.
 
 Companions: [`FEED-TRACK-PROGRESS-KANBAN.md`](./FEED-TRACK-PROGRESS-KANBAN.md) (B6 = this board) · [`owner-business-rules.md`](./owner-business-rules.md) § Shared student Kanban · skill `pgs-backend-phase-wire`.
 
@@ -16,6 +16,10 @@ Companions: [`FEED-TRACK-PROGRESS-KANBAN.md`](./FEED-TRACK-PROGRESS-KANBAN.md) (
 | 2 | Templates for mentors | **Locked.** Assumed: fixed templates per country/course, editable after applying. Owner to confirm. |
 | 3 | Parent view | **Locked.** Reuse existing guardian portal (`student_guardian_relationships`, `private.is_active_guardian_for`). |
 | 4 | Students create cards **only if the mentor allows it**, enforced on the backend | **Locked.** `student_board_permissions.can_create`, checked in route **and** inside the RPC. |
+| 5 | Explicit Save, Create card, Save as draft | **Proposed.** `student_tasks.status` live / draft / suggested. Drafts visible only to the author. With creating off, students can still **suggest** a card (max 10 waiting); the mentor accepts or declines. |
+| 6 | Templates are built in the backend, not hard-coded | **Proposed.** Staff save drafts and send them for review; only `templates.publish` holders (admin, SA, named senior mentors) publish. Publishing freezes an immutable version; applying uses that version. |
+| 7 | Parents watch read-only | **Proposed.** The same rows through `guardian_student_board()`, live cards only. No copy is made. Summary strip plus a weekly digest switch. |
+| 8 | Mentor @mentions a senior or fellow mentor | **Proposed.** A mention never grants access. The assigned mentor requests view or edit access for 1–90 days; a `helpers.grant` holder approves (and can't approve themselves) or grants directly; access can be revoked. Without a grant: 404. |
 
 ---
 
@@ -30,7 +34,11 @@ profiles (student)
   │           ├── student_task_checklist_items (NEW)
   │           └── review_queue_items.source_task_id (EXTEND)  ← "Send for review"
   └── student_guardian_relationships        parent read-only via RPC
-board_templates → board_template_items (NEW)   due = intake − offset_days_before_intake
+  │           + status (live|draft|suggested) · owner_id
+  ├── student_helper_grants (NEW)          staff_id · scope view|edit · status · expires_at
+  └── workspace_comments → comment_mentions (NEW, notified=false until access)
+board_templates (+ status, current_version) → board_template_items · board_template_versions (NEW, immutable)
+card_templates (+ status, version)          due = intake − offset_days_before_intake
 ```
 
 No second board dataset for any role (owner rule).
@@ -75,7 +83,16 @@ Students keep **read-only RLS** on tables. Every student write is a `security de
 | PATCH | `/api/student/board/tasks/{taskId}/plan` | Student | When / where plan | new | B6c |
 | POST | `/api/student/board/tasks/{taskId}/submit-review` | Student | Draft-phase card → review queue | new | B6d |
 | PATCH/DELETE | `/api/student/board/tasks/{taskId}` | Student | Own cards only (`origin='student'`) | new | B6f |
-| RPC | `guardian_student_board(student_id)` | Parent | Titles, stages, due dates, progress only | new | B6h |
+| RPC | `guardian_student_board(student_id)` | Parent | Titles, stages, due dates, progress only (live cards) | new | B6h |
+| RPC | `invite_student_guardian` | Staff manage_all | Invite a parent | exists | B6h |
+| POST | `/api/student/board/tasks/{taskId}/publish` | Draft author | Draft → live | new | B6j |
+| POST | `/api/student/board/suggestions` | Student | Suggest a card, even with creating off | new | B6j |
+| POST | `/api/staff/students/{id}/board/suggestions/{taskId}/decision` | Mentor, Admin | Accept or decline | new | B6j |
+| POST/PATCH | `/api/staff/board-templates` · `/card-templates` (+ `/{id}/review`) | Staff | Draft, send for review | new | B6k |
+| POST | `/api/staff/board-templates/{id}/publish` · `/archive` | `templates.publish` | New immutable version / hide | new | B6k |
+| POST | `/api/staff/students/{id}/helpers/requests` | Assigned mentor | Ask for helper access | new | B6l |
+| POST | `/api/staff/helpers/requests/{id}/decision` | `helpers.grant` | Approve / decline | new | B6l |
+| POST/DELETE | `/api/staff/students/{id}/helpers` | `helpers.grant` / assigned mentor | Grant directly / revoke | new | B6l |
 
 Student routes take **no student ID** in the URL; it comes from the session.
 
@@ -95,6 +112,10 @@ Student routes take **no student ID** in the URL; it comes from the session.
 | `FILE_TOO_LARGE` | 413 | Over 10 MB |
 | `INVALID_URL` | 422 | Link not https |
 | `ATTACHMENT_LIMIT` | 422 | 20 per card / 200 MB per student |
+| `SUGGESTION_PENDING` | 409 | Student moves a suggestion not yet accepted |
+| `SUGGESTION_LIMIT` | 422 | 10 suggestions already waiting |
+| `MENTION_NOT_ALLOWED` | 422 | Student mentions someone outside their team |
+| `FORBIDDEN` | 403 | Publish without `templates.publish`, approve without `helpers.grant` |
 | `NOT_FOUND` | 404 | Missing **or** not yours (same message, no oracle) |
 
 SQL sketches for the migrations and `student_move_task` are in the lab page (§ Database changes).
@@ -113,6 +134,10 @@ SQL sketches for the migrations and `student_move_task` are in the lab page (§ 
 | Script via markdown | Stored as text; render with react-markdown + rehype-sanitize, raw HTML off; links https/mailto only; no remote images |
 | Harmful upload | Private bucket `board-attachments`, server-built path, MIME + extension allowlist, 10 MB, download only after scan clean, images re-encoded (EXIF stripped) |
 | Unsafe links | https only, domain shown, `rel="noopener noreferrer nofollow"` |
+| Mention used as a backdoor | Mention stored with `notified=false`; no access, no notification until a grant is approved |
+| Helper access forever | Scope + 1–90 day expiry checked in RLS on every request; revoke is instant; approver ≠ grantee |
+| Drafts leak | Readable by `owner_id` only; never notified; guardian RPC returns live only |
+| Template change rewrites boards | Published versions are immutable; existing cards never rewritten |
 | Audit | `premium_audit_logs` on every write and denial (`reason_code`) |
 
 ---
@@ -130,6 +155,9 @@ SQL sketches for the migrations and `student_move_task` are in the lab page (§ 
 | B6g | Global mentor cockpit `/workspace/loopboard` | No |
 | B6h | Board in guardian portal | RPC |
 | B6i | Attachments (images, documents, links) + markdown details | Yes |
+| B6j | Card composer: Save draft · Create card · Suggest; unsaved-changes bar | Yes |
+| B6k | Template builder: draft, review, publish, archive, versions | Yes |
+| B6l | @mentions + helper grants (ties to SO-5 @helpers) | Yes |
 
 ## Open questions
 
@@ -140,6 +168,9 @@ SQL sketches for the migrations and `student_move_task` are in the lab page (§ 
 5. Refresh on load vs Supabase Realtime?
 6. File limits: 10 MB per file and 200 MB per student OK?
 7. Markdown on students' own cards, or plain text only?
+8. **Who is "senior"?** No senior-mentor role exists (DB roles: mentor, admin, super_admin, read_only_staff). Proposal: `helpers.grant` + `templates.publish` permissions for admins, SAs and named senior mentors.
+9. Helper defaults: 30 days, max 90, view-only unless edit is asked for?
+10. Suggestions always on (max 10), or behind their own switch?
 
 ---
 
@@ -150,3 +181,4 @@ SQL sketches for the migrations and `student_move_task` are in the lab page (§ 
 | 2026-12-06 | **L-LAB** interactive handover mockup `docs/loopboard-lab/index.html` + this map. No product code. |
 | 2026-12-06 | **L-LAB2** lab fully working: pointer drag (mouse + touch long-press) with reorder inside a stage, keyboard drag (Space · arrows · Esc), card editing (title, details, due, colour, badge, prerequisite), checklist add/remove, comments with staff-only visibility, filters + search, undo, reset, saved in browser. Added endpoints: staff checklist, comment `task_id`, student checklist/comments. Student move body uses `before_task_id`; server keeps gapped `sort_order`. |
 | 2026-12-06 | **L-LAB3** templates gallery (5 whole-journey with live due dates from intake, 6 single-card), quick add with colour swatches + quote style, one-click colour change, quote cards, markdown details (toolbar, write/preview, safe renderer), images (thumbnail on card, lightbox), documents, https links, attachment allowlist/size refusals. New tables sketched: `student_task_attachments`, `card_templates`. |
+| 2026-12-06 | **L-LAB4** card composer (write like a post: title, markdown toolbar + preview, stage, colour, quote, checklist, due, files, links) with **Save as draft / Create card / Suggest to mentor**; drawer unsaved-changes bar (Save / Discard, prompt on close, Ctrl+S); card status live/draft/suggested; mentor accepts/declines suggestions; **template builder** (journey + card templates, steps add/reorder/remove, draft → review → publish/archive, versions); parent summary strip + digest + mentor-side guardian invite (existing RPC); **@mentions** with autocomplete and **helper grants** (request, approve, grant, revoke, expiry); Fellow mentor and Senior/admin roles. 25 browser checks pass at 1400 px and 390 px; touch drag re-checked. |
