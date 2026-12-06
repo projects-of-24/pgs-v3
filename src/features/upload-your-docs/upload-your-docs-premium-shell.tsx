@@ -13,6 +13,8 @@ import { UploadYourDocsTableStub } from "./upload-your-docs-table-stub";
 import "./upload-your-docs-preview.css";
 /* ZOOM-18 (2026-12-03): generated ×0.9 bake — only active on zoom-free routes (docs/ZOOM-REMOVAL-PLAN.md) */
 import "./upload-your-docs-premium-zoom-baked.css";
+/* iPad pass 2026-12-06 — lab-only (ipadLab), after the bake (docs/UPLOAD-YOUR-DOCS-IPAD.md) */
+import "./upload-your-docs-premium-ipad.css";
 
 type UploadYourDocsPremiumShellProps = {
   /** Live student_alerts when wired; omit = fixtures for visual QC. */
@@ -26,13 +28,16 @@ type UploadYourDocsPremiumShellProps = {
   liveRows?: UploadDocsLiveRow[];
   /** Staff View-as-Student preview — block upload/re-upload mutations. */
   readOnly?: boolean;
+  /** iPad pass (601–1366) — lab only; live /upload_your_doc never passes it. */
+  ipadLab?: boolean;
 };
 
 export function UploadYourDocsPremiumShell({
   alertItems,
   requirements,
   liveRows: liveRowsProp,
-  readOnly = false
+  readOnly = false,
+  ipadLab = false
 }: UploadYourDocsPremiumShellProps) {
   const liveRows =
     liveRowsProp ??
@@ -51,6 +56,7 @@ export function UploadYourDocsPremiumShell({
       data-block-gate="b4"
       data-wire={wired ? "w3-upload" : undefined}
       data-readonly={readOnly ? "true" : undefined}
+      data-pgs-ipad-lab={ipadLab ? "" : undefined}
     >
       <div className="uyd-preview-shell__body">
         <UploadYourDocsHero locked={false} alertItems={alertItems} />

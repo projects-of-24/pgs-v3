@@ -1,0 +1,157 @@
+/**
+ * Upload Your Docs (Premium) — iPad pass (601–1366) — 2026-12-06.
+ * No iPad Figma (owner: "try with formula"). Formula: hero = phone × 1.5 · body = desk × 0.8 on
+ * min(desk × 0.8, 85%) · body start 47.88 · fonts ours (Roboto ≥16 / Bebas ≥30) · seams 54 / 72 · height:auto.
+ * Lab only: the shell is shared with live /upload_your_doc → rules gated by [data-pgs-ipad-lab]
+ * (only src/app/preview/upload-your-docs-premium/page.tsx passes `ipadLab`).
+ * Prefix beats the generated upload-your-docs-premium-zoom-baked.css. Log: docs/UPLOAD-YOUR-DOCS-IPAD.md
+ */
+
+/* ── UYD-iPad-1 · hero = phone stack × 1.5 (phone 217:2622) · top 47.88 (title ≈160 @834) ── */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .uyd-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .uyd-hero {
+    max-width: none;
+    padding: 47.88px 0 0;
+  }
+
+  /* phone: column, centred, gap 21.6 → × 1.5 */
+  html[data-pgs-zoom-free] .uyd-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .uyd-hero__cluster {
+    flex-direction: column;
+    align-items: center;
+    gap: 32.4px;
+  }
+
+  /* phone Bebas 36 → 54 */
+  html[data-pgs-zoom-free] .uyd-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .uyd-hero__title {
+    font-size: 54px;
+    text-align: center;
+  }
+
+  /* alerts card = the phone card (246 · pad 17.1/19 · sticker 31 · title 16 · list 14) as one unit × 1.5 → 369 */
+  html[data-pgs-zoom-free] .uyd-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .uyd-hero__alerts {
+    zoom: 1.5;
+    flex: 0 0 auto;
+    width: 246px;
+    padding: 17.1px 19px;
+  }
+
+  html[data-pgs-zoom-free] .uyd-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .uyd-hero__alerts-head {
+    padding-bottom: 9px;
+  }
+
+  html[data-pgs-zoom-free] .uyd-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .uyd-hero__sticker {
+    flex-basis: 31px;
+    width: 31px;
+    height: 31px;
+  }
+
+  html[data-pgs-zoom-free] .uyd-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .uyd-hero__alerts-title {
+    font-size: 16px;
+  }
+
+  html[data-pgs-zoom-free] .uyd-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .uyd-hero__alerts-list {
+    font-size: 14px;
+    line-height: 18.9px;
+  }
+
+  html[data-pgs-zoom-free] .uyd-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .uyd-hero__alerts-list li {
+    padding: 9px 0;
+  }
+
+  /* helper: phone 306 left-aligned → 459 (85% when narrower) · type ours (lead 19 / body 16, desk) */
+  html[data-pgs-zoom-free] .uyd-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .uyd-hero__helper {
+    width: min(459px, 85%);
+    max-width: none;
+    margin: 37.8px auto 0;
+    font-size: 16px;
+    text-align: left;
+  }
+
+  html[data-pgs-zoom-free] .uyd-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .uyd-hero__helper-lead {
+    font-size: 19px;
+  }
+}
+
+/* ── UYD-iPad-2 · Resource drop table = desk on min(948 × 0.8, 85%) · desk type (18 / Bebas 30) ── */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .uyd-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .uyd-table-stub {
+    --uyd-cell-pad-x: 8px;
+    width: min(758.4px, 85%);
+    max-width: none;
+    padding: 0;
+  }
+}
+
+/* ── UYD-iPad-3 · Additional documents on the same rail · field 498 × 0.8 · sub-16 copy raised ── */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .uyd-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .uyd-additional {
+    width: min(758.4px, 85%);
+    max-width: none;
+    padding: 0;
+  }
+
+  html[data-pgs-zoom-free] .uyd-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .uyd-additional__wrap {
+    width: min(100%, 398.4px);
+  }
+
+  html[data-pgs-zoom-free] .uyd-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .uyd-additional__field {
+    min-height: 46.4px;
+    padding: 8px 9.6px 8px 12.8px;
+  }
+
+  /* desk 15 / 14 → floor 16 */
+  html[data-pgs-zoom-free] .uyd-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .uyd-additional__input,
+  html[data-pgs-zoom-free] .uyd-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .uyd-additional__btn {
+    font-size: 16px;
+  }
+}
+
+/* ── UYD-iPad-4 · media still = desk frame 1219 × 0.8 → min(975.2, 85%) ── */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .uyd-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .uyd-media {
+    width: min(975.2px, 85%);
+    max-width: none;
+    padding: 0;
+  }
+}
+
+/* ── UYD-iPad-0 · seams: hero → table 54 · table → additional 72 · additional → media 72 ── */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .uyd-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .uyd-table-stub {
+    margin: 54px auto 0;
+  }
+
+  html[data-pgs-zoom-free] .uyd-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .uyd-additional {
+    margin: 72px auto 0;
+  }
+
+  html[data-pgs-zoom-free] .uyd-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .uyd-media {
+    margin: 72px auto 0;
+  }
+}
+
+/* ── UYD-iPad-5 · audit fixes (2026-12-06) ── */
+@media (min-width: 601px) and (max-width: 1366px) {
+  /* WCAG 2.5.8: upload button was 89 × 23 at 16px → 32 tall; input ≥24 */
+  html[data-pgs-zoom-free] .uyd-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .uyd-additional__btn {
+    min-height: 32px;
+    padding: 4px 12px;
+  }
+
+  html[data-pgs-zoom-free] .uyd-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .uyd-additional__input {
+    min-height: 24px;
+  }
+
+  /* visible focus ring (was browser default 1px) */
+  html[data-pgs-zoom-free] .uyd-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .uyd-additional__btn:focus-visible {
+    outline: 2px solid #1a1a1a;
+    outline-offset: 2px;
+  }
+}
+
+/* compact: 4 desk columns on 511 ran 1px past the table edge → tighter cell inset */
+@media (min-width: 601px) and (max-width: 800px) {
+  html[data-pgs-zoom-free] .uyd-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .uyd-table-stub {
+    --uyd-cell-pad-x: 6px;
+  }
+}

@@ -55,6 +55,7 @@ export default async function UsmleRotationBodyPreviewPage() {
         picksCourses={picksCourses}
         isLoggedIn={Boolean(signed)}
         live
+        ipadLab
       />
       <PublicFooter />
     </LegacyPage>
