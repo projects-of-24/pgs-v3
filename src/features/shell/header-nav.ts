@@ -119,6 +119,16 @@ export const HEADER_NAV = {
     stub: true,
     heartSrc: "/assets/img/heart.gif",
   },
+  /**
+   * LMS doorway chip (Figma 19298:13555 desk · 19298:13965 phone).
+   * Live for everyone (owner 2026-12-08). Stub — /purplecourses 404s until the owner connects the LMS.
+   */
+  purpleCourses: {
+    label: "#purpleCourses",
+    href: "/purplecourses",
+    stub: true,
+    heartSrc: "/assets/img/heart.gif",
+  },
   login: { label: "login", href: "/login" },
   logout: { label: "Logout" },
   /** Preview lab fake avatar (owner-supplied) */
