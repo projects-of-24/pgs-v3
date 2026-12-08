@@ -19,6 +19,8 @@
 @import "./pgs-breakpoints.css";
 @import "./legacy-hello-aspirant.css";
 @import "./pgs-univmeet-search.css";
+/* LMS-BTN: #purpleCourses chip on the legacy HTML header too. */
+@import "./pgs-header-courses-chip.css";
 
 /* ——— Figma header tokens ——— */
 header.pgs-figma-header {

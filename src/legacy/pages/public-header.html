@@ -5,7 +5,14 @@
   Preserved: #ppWrapper dropslide, #exploreCountriesWrapper, notifications, drawer.
   Nav hrefs = canonical App Router paths (router-ready; unfinished bodies link later).
 -->
-<header class="pgs-figma-header">
+<header class="pgs-figma-header" data-pgs-courses-chip>
+  <!-- LMS-BTN: #purpleCourses chip (same as the React header; CSS pgs-header-courses-chip.css). -->
+  <div class="pgs-header-courses-row">
+    <a href="/purplecourses" class="pgs-header-courses" data-stub="true">
+      <img src="/assets/img/heart.gif" alt="" width="23" height="25" class="pgs-header-courses__heart" data-no-retina="">
+      <span>#purpleCourses</span>
+    </a>
+  </div>
   <div class="mobile-none">
     <nav class="navbar navbar-expand-lg header-light header-transparent bg-transparent disable-fixed pgs-header-bar" aria-label="Primary">
       <div class="pgs-header-left">
