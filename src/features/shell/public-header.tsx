@@ -20,6 +20,8 @@ import "@/features/shell/legacy-header-breakpoints.css";
 /* React header recipes only — OWN conversion barrel stays UNLINKED (OWN-UNLINK) */
 import "@/features/shell/public-header.css";
 import "@/features/shell/pgs-univmeet-search.css";
+/* LMS-BTN (owner 2026-12-08: live for everyone) — #purpleCourses chip + join #PGS stroke */
+import "@/features/shell/pgs-header-courses-chip.css";
 
 export type PublicHeaderProps = {
   loginHref?: string;
@@ -32,6 +34,12 @@ export type PublicHeaderProps = {
   /** Real notification rows (signed in). Lab fake auth shows Figma fixtures instead. */
   notifications?: StudentHeaderNotification[];
   univMeet?: UnivMeetPublic | { href: string; chips: Array<{ day: string; monthLine: string }> };
+  /**
+   * LMS-BTN: #purpleCourses chip above the bar (Figma 19298:13555 / 19298:13965).
+   * On by default for everyone (owner 2026-12-08). Pass false to hide it.
+   * CSS: pgs-header-courses-chip.css (also gives join #PGS its stroke when the chip is present).
+   */
+  coursesChip?: boolean;
 };
 
 function BrandMark() {
@@ -132,11 +140,31 @@ export function PublicHeader({
   signedIn,
   notifications = [],
   univMeet,
+  coursesChip = true,
 }: PublicHeaderProps) {
   const isSignedIn = signedIn ?? (Boolean(avatarUrl) || labFakeAuth);
   return (
     <>
       <header className="pgs-figma-header" data-pgs-header-gate="h6a-ipad">
+        {coursesChip ? (
+          <div className="pgs-header-courses-row">
+            <a
+              href={HEADER_NAV.purpleCourses.href}
+              className="pgs-header-courses"
+              data-stub={HEADER_NAV.purpleCourses.stub ? "true" : undefined}
+            >
+              <img
+                src={HEADER_NAV.purpleCourses.heartSrc}
+                alt=""
+                width={23}
+                height={25}
+                className="pgs-header-courses__heart"
+                data-no-retina=""
+              />
+              <span>{HEADER_NAV.purpleCourses.label}</span>
+            </a>
+          </div>
+        ) : null}
         <div className="mobile-none">
           <nav className="pgs-header-bar" aria-label="Primary">
             <div className="pgs-header-left">

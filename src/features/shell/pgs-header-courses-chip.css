@@ -1,0 +1,265 @@
+/**
+ * LMS-BTN — #purpleCourses chip above the header bar (+ join #PGS stroke, LMS-BTN-3).
+ * Imported by public-header.tsx — live on every React-header page, for everyone (owner 2026-12-08).
+ * Owner QC'd in the /preview/header-lms lab 2026-12-03 (lab removed at ship).
+ *
+ * LMS-BTN-1 (layout): Figma desk 19298:13555 · phone 19298:13965.
+ *   desk: chip 13px above the bar, right edge lined up with the avatar.
+ *   phone: chip 6px above the row, right edge lined up with the hamburger.
+ *
+ * LMS-BTN-2 (owner GO AHEAD 2026-12-03, option D) + owner QC nudges same day:
+ *   no static rim (owner QC: the animation is enough) · glass middle · taller (desk 48 · phone 36)
+ *   · thin grey hairline border, no drop shadow (owner QC) · ONE animation:
+ *   Gemini-style moving stroke — PGS-purple arc round the border, green glass (no glare).
+ *   1 slow lap on load (4.4s, under WCAG 2.2.2's 5s) → fades → still.
+ *   Runs while hovered / keyboard-focused. prefers-reduced-motion → still rim.
+ *   Contrast is priority (owner): label sits on the light glass, never on the rim.
+ *
+ * Type: desk label = header token --pgs-header-label-size (20, same as join #PGS).
+ * FIGMA ACCESSIBILITY ADAPTATION (phone): Figma 10px label / 21px tall →
+ *   16px floor + 36px height (WCAG 2.2 AA 2.5.8 target ≥24).
+ * iPad (601–1366): no iPad Figma yet — desk chip shown. Swap when owner shares iPad node.
+ */
+
+/* Animatable angle for the moving stroke (Chrome/Edge, Safari 16.4+, Firefox 128+).
+   Older browsers: rim shows, stroke stays put — no breakage. */
+@property --pgs-courses-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+header.pgs-figma-header[data-pgs-header-gate] .pgs-header-courses-row {
+  display: flex;
+  justify-content: flex-end;
+  /* Same side inset as the desk bar (margin 40 + inner padding-right 12). */
+  margin: 0 40px 13px;
+  padding-right: 12px;
+}
+
+header.pgs-figma-header[data-pgs-header-gate] .pgs-header-courses {
+  --pgs-courses-rim: 2px;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  /* Owner QC 2026-12-03: taller, Apple-style (HIG 44pt min target) → 48 desk. */
+  min-height: 48px;
+  padding: 10px 18px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  /* Glass middle: light green (owner QC 2026-12-03: green back after purple trial),
+     see-through, blurs what scrolls behind. Kept light so black label stays high contrast. */
+  background: linear-gradient(
+    180deg,
+    rgba(232, 252, 222, 0.8) 0%,
+    rgba(205, 247, 186, 0.66) 55%,
+    rgba(186, 240, 163, 0.72) 100%
+  );
+  -webkit-backdrop-filter: blur(10px) saturate(1.4);
+  backdrop-filter: blur(10px) saturate(1.4);
+  /* Owner QC 2026-12-03: thin grey hairline (Logout card border), NO drop shadow. */
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  box-shadow: none;
+  color: #000;
+  font-family: var(--pgs-header-font, Roboto, sans-serif);
+  font-size: var(--pgs-header-label-size, 20px);
+  font-weight: 500;
+  line-height: normal;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 120ms ease;
+}
+
+/* Moving stroke ring (mask cuts out the middle). Owner QC 2026-12-03: no static rim —
+   "the animation is enough" (minimal, Apple-like). */
+header.pgs-figma-header[data-pgs-header-gate] .pgs-header-courses::after {
+  content: "";
+  position: absolute;
+  /* Sit on top of the 1px border so the stroke runs along the edge. */
+  inset: -1px;
+  z-index: 1;
+  padding: var(--pgs-courses-rim);
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+/* The one animation: Gemini-style stroke — a PGS-purple arc travels round the border.
+   #8c5fff = join #PGS · #6b3fa0 = Studio purple. Gold tried + rejected (owner QC 2026-12-03). */
+header.pgs-figma-header[data-pgs-header-gate] .pgs-header-courses::after {
+  background: conic-gradient(
+    from var(--pgs-courses-angle),
+    transparent 0deg,
+    transparent 170deg,
+    rgba(140, 95, 255, 0.35) 215deg,
+    #8c5fff 270deg,
+    #6b3fa0 320deg,
+    #8c5fff 348deg,
+    transparent 360deg
+  );
+  /* Slow: 1 lap × 4.4s on load (still under WCAG 2.2.2's 5s), then fades and stays still. */
+  animation:
+    pgs-courses-stroke 4.4s linear 1,
+    pgs-courses-stroke-fade 4.4s linear 1 forwards;
+}
+
+header.pgs-figma-header[data-pgs-header-gate] .pgs-header-courses:hover::after,
+header.pgs-figma-header[data-pgs-header-gate] .pgs-header-courses:focus-visible::after {
+  opacity: 1;
+  animation: pgs-courses-stroke-again 4.4s linear infinite;
+}
+
+@keyframes pgs-courses-stroke {
+  to { --pgs-courses-angle: 360deg; }
+}
+
+/* Same motion, new name — so hover restarts it after the load laps ended. */
+@keyframes pgs-courses-stroke-again {
+  to { --pgs-courses-angle: 360deg; }
+}
+
+@keyframes pgs-courses-stroke-fade {
+  0%, 85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Re-declare label colour so chrome a:hover never steals black-on-glass. */
+header.pgs-figma-header[data-pgs-header-gate] .pgs-header-courses:hover,
+header.pgs-figma-header[data-pgs-header-gate] .pgs-header-courses:focus-visible,
+header.pgs-figma-header[data-pgs-header-gate] .pgs-header-courses:active {
+  color: #000;
+  text-decoration: none;
+}
+
+header.pgs-figma-header[data-pgs-header-gate] .pgs-header-courses:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 3px;
+}
+
+/* Press: slight sink (no shadow). */
+header.pgs-figma-header[data-pgs-header-gate] .pgs-header-courses:active {
+  transform: scale(0.98);
+}
+
+header.pgs-figma-header[data-pgs-header-gate] .pgs-header-courses__heart {
+  display: block;
+  width: 23px;
+  height: 25px;
+  object-fit: cover;
+  border-radius: 6.4px;
+}
+
+/* Phone ≤600 — Figma 19298:13965 (bar: margin 12px 8px · padding 0 14px). */
+@media (max-width: 600px) {
+  header.pgs-figma-header[data-pgs-header-gate] .pgs-header-courses-row {
+    margin: 0 8px 0;
+    padding: 6px 14px 0;
+  }
+
+  header.pgs-figma-header[data-pgs-header-gate] .pgs-header-courses {
+    --pgs-courses-rim: 1.5px;
+    min-height: 36px;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: var(--pgs-type-floor, 16px);
+  }
+
+  header.pgs-figma-header[data-pgs-header-gate] .pgs-header-courses__heart {
+    width: 16px;
+    height: 17px;
+    border-radius: 3.2px;
+  }
+}
+
+/* Reduced motion: still rim, no moving stroke, no press movement. */
+@media (prefers-reduced-motion: reduce) {
+  header.pgs-figma-header[data-pgs-header-gate] .pgs-header-courses::after,
+  header.pgs-figma-header[data-pgs-header-gate] .pgs-header-courses:hover::after,
+  header.pgs-figma-header[data-pgs-header-gate] .pgs-header-courses:focus-visible::after {
+    animation: none;
+    opacity: 0;
+  }
+
+  header.pgs-figma-header[data-pgs-header-gate] .pgs-header-courses,
+  header.pgs-figma-header[data-pgs-header-gate] .pgs-header-courses:active {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+ * LMS-BTN-3 (owner 2026-12-03): join #PGS — minimal. Existing look kept (purple #8c5fff,
+ * 1px black border, no shadow); the only addition is the moving stroke — same animation
+ * as #purpleCourses (owner QC): 1 slow lap on load → still; loops on hover / focus.
+ * Stroke = SAME purple stroke as #purpleCourses (owner QC: one animation for both).
+ * Gold tried + rejected. No static rim.
+ * Scoped with :has(.pgs-header-courses-row) → only headers that render the chip.
+ * Phone ≤600: join hidden on the bar (locked). Drawer join not touched.
+ * Note (not changed): live white-on-#8c5fff ≈ 4.0:1 — under AA 4.5 for 20px/500 text.
+ * ════════════════════════════════════════════════════════════════════════ */
+
+header.pgs-figma-header[data-pgs-header-gate]:has(.pgs-header-courses-row) .pgs-header-join {
+  position: relative;
+  isolation: isolate;
+}
+
+header.pgs-figma-header[data-pgs-header-gate]:has(.pgs-header-courses-row) .pgs-header-join::after {
+  content: "";
+  position: absolute;
+  /* Owner QC 2026-12-03: purple stroke was invisible on the purple button + black border.
+     Same stroke, same animation — runs just OUTSIDE the border, over the light bar. */
+  /* Like #purpleCourses: ring OVERLAPS the 1px black border (+1px outside so it shows
+     on the light bar) — no gap possible at any zoom. Ring = -2px…0. */
+  inset: -2px;
+  z-index: 1;
+  padding: 2px;
+  border-radius: calc(var(--pgs-header-radius-ctl, 8px) + 1px);
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  background: conic-gradient(
+    from var(--pgs-courses-angle),
+    transparent 0deg,
+    transparent 170deg,
+    rgba(140, 95, 255, 0.35) 215deg,
+    #8c5fff 270deg,
+    #6b3fa0 320deg,
+    #8c5fff 348deg,
+    transparent 360deg
+  );
+  /* Owner QC 2026-12-03: same animation as #purpleCourses — 1 slow lap on load → still. */
+  animation:
+    pgs-courses-stroke 4.4s linear 1,
+    pgs-courses-stroke-fade 4.4s linear 1 forwards;
+}
+
+header.pgs-figma-header[data-pgs-header-gate]:has(.pgs-header-courses-row) .pgs-header-join:hover::after,
+header.pgs-figma-header[data-pgs-header-gate]:has(.pgs-header-courses-row) .pgs-header-join:focus-visible::after {
+  opacity: 1;
+  animation: pgs-courses-stroke-again 4.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  header.pgs-figma-header[data-pgs-header-gate]:has(.pgs-header-courses-row) .pgs-header-join::after,
+  header.pgs-figma-header[data-pgs-header-gate]:has(.pgs-header-courses-row) .pgs-header-join:hover::after,
+  header.pgs-figma-header[data-pgs-header-gate]:has(.pgs-header-courses-row) .pgs-header-join:focus-visible::after {
+    animation: none;
+    opacity: 0;
+  }
+}
