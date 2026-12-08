@@ -27,7 +27,7 @@ export const LMS_TEACH_MENUS = [
   { key: "lms-teach-discussions", label: "Discussions", href: "/ops/lms/teach/discussions", group: "teach", phase: 4, summary: "Answer learner questions on your courses." },
   { key: "lms-teach-ratings", label: "Ratings and reviews", href: "/ops/lms/teach/ratings", group: "teach", phase: 4, summary: "Read learner ratings and reply." },
   { key: "lms-teach-certificates", label: "Certificates", href: "/ops/lms/teach/certificates", group: "teach", phase: 4, summary: "Upload your signature for certificates and see its approval status." },
-  { key: "lms-teach-webinars", label: "Webinars", href: "/ops/lms/teach/webinars", group: "teach", phase: 4, summary: "Schedule webinars and see sign-ups. The join link waits for the meeting provider." },
+  { key: "lms-teach-webinars", label: "Webinars", href: "/ops/lms/teach/webinars", group: "teach", phase: 4, summary: "Schedule webinars and see sign-ups. Approved ones are set up on Zoho Meeting." },
   { key: "lms-teach-students", label: "My students", href: "/ops/lms/teach/students", group: "teach", phase: 4, summary: "Who is on each of your courses and how far they are." },
   { key: "lms-teach-sales", label: "Sales", href: "/ops/lms/teach/sales", group: "teach", phase: 4, stub: true, summary: "No data yet, as in OAS." },
   { key: "lms-teach-coupons", label: "Coupons", href: "/ops/lms/teach/coupons", group: "teach", phase: 4, stub: true, summary: "No data yet, as in OAS." },

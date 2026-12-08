@@ -2,8 +2,9 @@ import "server-only";
 
 /**
  * Zoho CRM — Leads "Create Lead" (India data centre by default).
- * Credentials are server-only env vars: ZOHO_CLIENT_ID, ZOHO_CLIENT_SECRET,
- * ZOHO_REFRESH_TOKEN (scope ZohoCRM.modules.leads.CREATE).
+ * Credentials are server-only env vars: ZOHO_CLIENT_ID, ZOHO_CLIENT_SECRET (shared with Zoho
+ * Meeting) and CRM's own ZOHO_CRM_REFRESH_TOKEN (scope ZohoCRM.modules.leads.CREATE). The older
+ * ZOHO_REFRESH_TOKEN still works when ZOHO_CRM_REFRESH_TOKEN is not set.
  */
 
 const DEFAULT_ACCOUNTS_URL = "https://accounts.zoho.in";
@@ -50,7 +51,7 @@ let tokenCache: TokenCache | null = null;
 function zohoConfig() {
   const clientId = process.env.ZOHO_CLIENT_ID?.trim();
   const clientSecret = process.env.ZOHO_CLIENT_SECRET?.trim();
-  const refreshToken = process.env.ZOHO_REFRESH_TOKEN?.trim();
+  const refreshToken = process.env.ZOHO_CRM_REFRESH_TOKEN?.trim() || process.env.ZOHO_REFRESH_TOKEN?.trim();
   if (!clientId || !clientSecret || !refreshToken) return null;
   return {
     clientId,

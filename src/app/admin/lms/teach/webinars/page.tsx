@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AdminPageHeader } from "@/components/admin-page-header";
 import { listWebinarSignups, loadTeachWebinars } from "@/features/lms/lms-community-data";
-import { LmsWebinarCancel, LmsWebinarForm } from "@/features/lms/lms-community-widgets";
+import { LmsWebinarCancel, LmsWebinarForm, LmsWebinarOpen } from "@/features/lms/lms-community-widgets";
 import { requireLmsMenuPage } from "@/features/lms/lms-server";
 import { LmsWebinarCard } from "@/features/lms/lms-webinar-card";
 import "@/features/lms/lms-admin.css";
@@ -27,7 +27,7 @@ export default async function LmsTeachWebinarsPage({ searchParams }: { searchPar
       />
       <div className="ops-lms">
         <p className="ops-lms-note" role="note">
-          The join link comes later: the meeting provider is not chosen yet. You can schedule, get approval and see who signed up now.
+          Once approved, your webinar is set up on Zoho Meeting with you as host, and you get the start link by email. Learners get their join link and reminders 24 hours, 1 hour and 5 minutes before.
         </p>
         {params.saved ? (
           <p className="ops-lms-status ops-lms-status--ok" role="status">
@@ -55,6 +55,7 @@ export default async function LmsTeachWebinarsPage({ searchParams }: { searchPar
                   signups={webinar.id === openId ? signups : null}
                   actions={
                     <>
+                      <LmsWebinarOpen webinar={webinar} side="teach" />
                       {webinar.status === "pending_approval" ? (
                         <Link className="ops-lms-btn ops-lms-btn--ghost" style={{ textDecoration: "none" }} href={`/ops/lms/teach/webinars?edit=${webinar.id}`}>
                           Change

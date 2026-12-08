@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AdminPageHeader } from "@/components/admin-page-header";
 import { listWebinarSignups, loadAdminWebinars } from "@/features/lms/lms-community-data";
-import { LmsWebinarCancel, LmsWebinarDecision } from "@/features/lms/lms-community-widgets";
+import { LmsWebinarCancel, LmsWebinarDecision, LmsWebinarOpen, LmsWebinarZohoRetry } from "@/features/lms/lms-community-widgets";
 import { requireLmsMenuPage } from "@/features/lms/lms-server";
 import { LmsWebinarCard } from "@/features/lms/lms-webinar-card";
 import "@/features/lms/lms-admin.css";
@@ -36,7 +36,7 @@ export default async function LmsAdminWebinarsPage({ searchParams }: { searchPar
       />
       <div className="ops-lms">
         <p className="ops-lms-note" role="note">
-          The meeting provider is not chosen yet, so webinars have no join link. Approval, cancelling and sign-ups work now.
+          Approving a webinar sets it up on Zoho Meeting automatically, and cancelling one deletes it there. If a card says it was not sent to Zoho, use Retry Zoho.
         </p>
         <div role="region" aria-label="Webinars" className="ops-lms-card">
           <nav className="ops-lms-tabs" aria-label="Webinar views">
@@ -59,8 +59,10 @@ export default async function LmsAdminWebinarsPage({ searchParams }: { searchPar
                   signups={webinar.id === openId ? signups : null}
                   actions={
                     <>
+                      <LmsWebinarOpen webinar={webinar} side="admin" />
                       <LmsWebinarDecision webinar={webinar} own={webinar.creator_id === context.user.id && !context.roles.includes("super_admin")} />
                       {webinar.status === "scheduled" ? <LmsWebinarCancel webinar={webinar} side="admin" /> : null}
+                      <LmsWebinarZohoRetry webinar={webinar} />
                     </>
                   }
                 />

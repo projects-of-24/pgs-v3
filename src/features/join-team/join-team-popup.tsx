@@ -250,7 +250,7 @@ function ReferralPicker({ id, labelId, value, onChange }: {
     const option = REFERRAL_INTERESTS[index];
     if (option) onChange(option);
     setOpen(false);
-    buttonRef.current?.focus();
+    requestAnimationFrame(() => buttonRef.current?.focus());
   }
 
   function onListKey(event: React.KeyboardEvent<HTMLUListElement>) {
@@ -265,46 +265,22 @@ function ReferralPicker({ id, labelId, value, onChange }: {
       event.preventDefault();
       event.stopPropagation();
       setOpen(false);
-      buttonRef.current?.focus();
+      requestAnimationFrame(() => buttonRef.current?.focus());
     } else if (event.key === "Tab") setOpen(false);
   }
 
   return (
     <div className={`pgs-jt__select-row${open ? " is-open" : ""}`} ref={rootRef}>
-      <div className="pgs-jt__dropdown">
-        {open ? (
-          <ul
-            ref={listRef}
-            id={listId}
-            role="listbox"
-            tabIndex={-1}
-            aria-labelledby={labelId}
-            aria-activedescendant={`${id}-opt-${active}`}
-            className="pgs-jt__options"
-            onKeyDown={onListKey}
-          >
-            {REFERRAL_INTERESTS.map((option, index) => (
-              <li
-                key={option}
-                id={`${id}-opt-${index}`}
-                role="option"
-                aria-selected={option === value}
-                className={`pgs-jt__option${index === active ? " is-active" : ""}`}
-                onPointerEnter={() => setActive(index)}
-                onClick={() => choose(index)}
-              >
-                {option}
-              </li>
-            ))}
-          </ul>
-        ) : (
+      {/* The closed box keeps its place; the open list floats over the form so the popup never grows. */}
+      <div className="pgs-jt__dropdown-slot">
+        <div className="pgs-jt__dropdown">
           <button
             ref={buttonRef}
             id={id}
             type="button"
             className="pgs-jt__dropdown-button"
             aria-haspopup="listbox"
-            aria-expanded={false}
+            aria-expanded={open}
             aria-labelledby={`${labelId} ${id}`}
             onClick={show}
             onKeyDown={(event) => {
@@ -313,6 +289,34 @@ function ReferralPicker({ id, labelId, value, onChange }: {
           >
             {value}
           </button>
+        </div>
+        {open && (
+          <div className="pgs-jt__dropdown pgs-jt__dropdown--open">
+            <ul
+              ref={listRef}
+              id={listId}
+              role="listbox"
+              tabIndex={-1}
+              aria-labelledby={labelId}
+              aria-activedescendant={`${id}-opt-${active}`}
+              className="pgs-jt__options"
+              onKeyDown={onListKey}
+            >
+              {REFERRAL_INTERESTS.map((option, index) => (
+                <li
+                  key={option}
+                  id={`${id}-opt-${index}`}
+                  role="option"
+                  aria-selected={option === value}
+                  className={`pgs-jt__option${index === active ? " is-active" : ""}`}
+                  onPointerEnter={() => setActive(index)}
+                  onClick={() => choose(index)}
+                >
+                  {option}
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </div>
       <button

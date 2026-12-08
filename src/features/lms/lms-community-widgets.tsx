@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { istInputToIso, isoToIstInput, type LmsDiscussionStatus, type LmsRating, type LmsWebinar } from "@/features/lms/lms-community";
+import { istInputToIso, isoToIstInput, webinarZohoState, type LmsDiscussionStatus, type LmsRating, type LmsWebinar } from "@/features/lms/lms-community";
 import { teachApi } from "@/features/lms/lms-teach-client";
 import { lmsAskReason, lmsConfirm } from "@/features/lms/lms-dialog";
 
@@ -226,7 +226,8 @@ export function LmsWebinarForm({ courses, webinar }: { courses: { id: string; ti
   const router = useRouter();
   const [title, setTitle] = useState(webinar?.title ?? "");
   const [description, setDescription] = useState(webinar?.description ?? "");
-  const [at, setAt] = useState(webinar ? isoToIstInput(webinar.scheduled_at) : "");
+  const [instant, setInstant] = useState(webinar?.starts_on_approval ?? false);
+  const [at, setAt] = useState(webinar && !webinar.starts_on_approval ? isoToIstInput(webinar.scheduled_at) : "");
   const [mins, setMins] = useState(String(webinar?.duration_mins ?? 60));
   const [seats, setSeats] = useState(String(webinar?.max_seats ?? 100));
   const [courseId, setCourseId] = useState(webinar?.course_id ?? "");
@@ -235,15 +236,15 @@ export function LmsWebinarForm({ courses, webinar }: { courses: { id: string; ti
 
   async function send(event: FormEvent) {
     event.preventDefault();
-    const scheduled = istInputToIso(at);
+    const scheduled = instant ? null : istInputToIso(at);
     if (title.trim().length < 3) return setMessage({ kind: "error", text: "Give the webinar a title of 3 to 150 characters." });
-    if (!scheduled) return setMessage({ kind: "error", text: "Pick a date and time." });
+    if (!instant && !scheduled) return setMessage({ kind: "error", text: "Pick a date and time, or start it when approved." });
     const duration = Number(mins);
     const maxSeats = Number(seats);
     if (!Number.isInteger(duration) || duration < 15 || duration > 240) return setMessage({ kind: "error", text: "A webinar is 15 to 240 minutes long." });
     if (!Number.isInteger(maxSeats) || maxSeats < 1 || maxSeats > 1000) return setMessage({ kind: "error", text: "Seats can be 1 to 1000." });
     setBusy(true);
-    const payload = { title, description, scheduled_at: scheduled, duration_mins: duration, max_seats: maxSeats, course_id: courseId || null };
+    const payload = { title, description, instant, scheduled_at: scheduled, duration_mins: duration, max_seats: maxSeats, course_id: courseId || null };
     const result = webinar
       ? await teachApi(`/api/lms/teach/webinars/${webinar.id}/save`, "POST", payload)
       : await teachApi("/api/lms/teach/webinars", "POST", payload);
@@ -259,11 +260,17 @@ export function LmsWebinarForm({ courses, webinar }: { courses: { id: string; ti
         <span>Title</span>
         <input className="ops-lms-input" maxLength={150} value={title} placeholder="For example: Visa interview Q&A" onChange={(event) => setTitle(event.target.value)} />
       </label>
-      <label className="ops-lms-field">
-        <span>Date and time (India time)</span>
-        <input className="ops-lms-input" type="datetime-local" value={at} onChange={(event) => setAt(event.target.value)} />
-        <small>At least 30 minutes from now.</small>
-      </label>
+      <div className="ops-lms-field">
+        <label className="ops-lms-field">
+          <span>Date and time (India time)</span>
+          <input className="ops-lms-input" type="datetime-local" value={instant ? "" : at} disabled={instant} onChange={(event) => setAt(event.target.value)} />
+        </label>
+        <label className="ops-lms-check">
+          <input type="checkbox" checked={instant} onChange={(event) => setInstant(event.target.checked)} />
+          <span>Start as soon as it&apos;s approved</span>
+        </label>
+        <small>{instant ? "The Zoho meeting is set up the moment an admin approves it, and you can start it straight away." : "At least 30 minutes from now."}</small>
+      </div>
       <label className="ops-lms-field">
         <span>Length, in minutes</span>
         <input className="ops-lms-input" type="number" min={15} max={240} step={5} value={mins} onChange={(event) => setMins(event.target.value)} />
@@ -320,6 +327,27 @@ export function LmsWebinarCancel({ webinar, side }: { webinar: LmsWebinar; side:
       }}
     />
   );
+}
+
+/**
+ * Open the Zoho meeting: the teacher starts it as host, an admin joins to check it. Shown from
+ * approval until it ends. The route redirects, so the Zoho link is never in the page.
+ */
+export function LmsWebinarOpen({ webinar, side }: { webinar: LmsWebinar; side: "teach" | "admin" }) {
+  if (!webinar.can_open) return null;
+  const href = side === "teach" ? `/api/lms/teach/webinars/${webinar.id}/start` : `/api/lms/admin/webinars/${webinar.id}/open`;
+  const label = side === "teach" ? "Start meeting" : "Open meeting";
+  return (
+    <a className="ops-lms-btn" style={{ textDecoration: "none" }} href={href} target="_blank" rel="noopener noreferrer" aria-label={`${label}: ${webinar.title} (opens Zoho Meeting in a new tab)`}>
+      {label}
+    </a>
+  );
+}
+
+/** Admin: send a webinar whose Zoho handoff gave up to Zoho again. */
+export function LmsWebinarZohoRetry({ webinar }: { webinar: LmsWebinar }) {
+  if (!webinarZohoState(webinar).failed) return null;
+  return <ActionButton label="Retry Zoho" ariaLabel={`Send ${webinar.title} to Zoho again`} url={`/api/lms/admin/webinars/${webinar.id}/zoho-retry`} />;
 }
 
 export function LmsWebinarDecision({ webinar, own }: { webinar: LmsWebinar; own: boolean }) {

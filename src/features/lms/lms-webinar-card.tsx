@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { webinarState, type LmsWebinar, type LmsWebinarSignup } from "@/features/lms/lms-community";
+import { webinarState, webinarZohoState, type LmsWebinar, type LmsWebinarSignup } from "@/features/lms/lms-community";
 import { lmsDate, lmsDateTime } from "@/features/lms/lms-format";
 
 /** One webinar: when, how long, seats, sign-ups, decision and the actions the page allows. */
@@ -18,6 +18,7 @@ export function LmsWebinarCard({
   signups?: LmsWebinarSignup[] | null;
 }) {
   const state = webinarState(webinar);
+  const zoho = webinarZohoState(webinar);
   const open = Boolean(signups);
   return (
     <li className="ops-lms-webinar">
@@ -25,7 +26,10 @@ export function LmsWebinarCard({
         <div>
           <h3>{webinar.title}</h3>
           <small className="ops-lms-hint">
-            {lmsDateTime(webinar.scheduled_at)} (India time) · {webinar.duration_mins} min
+            {webinar.starts_on_approval && webinar.status === "pending_approval"
+              ? "Starts as soon as it's approved"
+              : `${lmsDateTime(webinar.scheduled_at)} (India time)`}{" "}
+            · {webinar.duration_mins} min
             {side === "admin" ? ` · ${webinar.creator_name}` : ""}
             {webinar.course_title ? ` · ${webinar.course_title}` : ""}
           </small>
@@ -43,8 +47,8 @@ export function LmsWebinarCard({
           <dd>{webinar.registered}</dd>
         </div>
         <div>
-          <dt>Join link</dt>
-          <dd>{webinar.meeting_ready ? "Ready" : <span className="ops-lms-muted">Waits for the meeting provider</span>}</dd>
+          <dt>Zoho Meeting</dt>
+          <dd>{zoho.muted ? <span className="ops-lms-muted">{zoho.text}</span> : zoho.text}</dd>
         </div>
       </dl>
       {webinar.status === "rejected" && webinar.decision_reason ? (

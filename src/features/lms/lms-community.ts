@@ -120,8 +120,41 @@ export type LmsWebinar = {
   cancel_reason: string | null;
   cancelled_at: string | null;
   meeting_ready: boolean;
+  on_zoho: boolean;
+  /** Instant: it starts as soon as an admin approves it. */
+  starts_on_approval: boolean;
+  /** Approved, on Zoho and not over: the boards show Start / Open meeting. */
+  can_open: boolean;
+  handoff: LmsWebinarHandoff | null;
   created_at: string;
 };
+/** The latest PGS → Zoho Meeting handoff ("disabled" means skipped: nothing to do on Zoho). */
+export type LmsWebinarHandoff = {
+  action: "create" | "cancel";
+  status: "pending" | "processing" | "sent" | "failed" | "disabled";
+  attempts: number;
+  error: string | null;
+  at: string | null;
+};
+
+/** What the card says about Zoho Meeting. failed: the admin can Retry. */
+export function webinarZohoState(w: Pick<LmsWebinar, "status" | "handoff">): { text: string; failed: boolean; muted: boolean } {
+  const h = w.handoff;
+  if (w.status === "pending_approval") return { text: "Set up on Zoho Meeting once approved", failed: false, muted: true };
+  if (w.status === "rejected") return { text: "—", failed: false, muted: true };
+  if (!h) return { text: w.status === "scheduled" ? "Queued for Zoho Meeting" : "—", failed: false, muted: true };
+  const retrying = h.error && h.attempts > 0 ? ` (retrying: ${h.error})` : "";
+  if (h.action === "create") {
+    if (h.status === "sent") return { text: "On Zoho Meeting", failed: false, muted: false };
+    if (h.status === "failed") return { text: `Not sent to Zoho: ${h.error ?? "unknown error"}`, failed: true, muted: false };
+    if (h.status === "disabled") return { text: "Not sent to Zoho (cancelled first)", failed: false, muted: true };
+    return { text: `Sending to Zoho…${retrying}`, failed: false, muted: true };
+  }
+  if (h.status === "sent") return { text: "Cancelled on Zoho Meeting", failed: false, muted: true };
+  if (h.status === "failed") return { text: `Not cancelled on Zoho: ${h.error ?? "unknown error"}`, failed: true, muted: false };
+  if (h.status === "disabled") return { text: "Was never on Zoho", failed: false, muted: true };
+  return { text: `Cancelling on Zoho…${retrying}`, failed: false, muted: true };
+}
 export type LmsWebinarSignup = { student_name: string; pgs_code: string | null; registered_at: string; attended: boolean };
 
 /** What a webinar's chip says, taking time into account (an approved one that has ended is "Ended"). */

@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(57);
+select plan(62);
 
 -- ── fixtures ──────────────────────────────────────────────────────────────
 -- A: creator · R: reviewer (Review queue) · M: course manager + access · S: student
@@ -131,11 +131,16 @@ select throws_ok($$select * from public.lms_admin_student_search('Lms')$$, '4250
 set local request.jwt.claims = '{"sub":"d0310000-0000-4000-8000-00000000000f","role":"authenticated"}';
 select is((select count(*)::int from public.lms_admin_student_search('lms3-student')), 1, 'student found by email');
 select is((select count(*)::int from public.lms_admin_student_search('Manager M3')), 0, 'staff are not students');
+select ok((select count(*)::int from public.lms_admin_student_search('')) >= 1, 'empty search lists students (picker opens on focus)');
+select ok(not exists (select 1 from public.lms_admin_student_search('') where student_id = 'd0310000-0000-4000-8000-00000000000f'), 'empty search still lists no staff');
 insert into ids values ('enr', public.lms_admin_access_give('d0310000-0000-4000-8000-000000000051', (select v from ids where k = 'course'), 'Scholarship winner'));
 select throws_like($$select public.lms_admin_access_give('d0310000-0000-4000-8000-000000000051', (select v from ids where k = 'course'), 'again')$$,
   '%already has this course%', 'no double access');
 select is((select count(*)::int from public.lms_admin_learner_list('lms3-student')), 1, 'student is a learner');
 select is((select learners::int from public.lms_admin_course_list('Visa interview prep', 'all')), 1, 'course list counts learners');
+select is((public.lms_admin_access_page('lms3-student', 1) ->> 'total')::int, 1, 'access list finds the given course');
+select is(public.lms_admin_access_page('lms3-student', 1) -> 'rows' -> 0 ->> 'source', 'given', 'access list shows how');
+select is((public.lms_admin_access_page('lms3-student', 1) -> 'rows' -> 0 ->> 'started')::boolean, false, 'access list: not started');
 select is((public.lms_admin_course_board('Visa interview prep', null, null, null, null, null, null, 1) -> 'rows' -> 0 ->> 'students')::int, 1, 'board counts students');
 select is((public.lms_admin_course_board('Lms Student', null, null, null, null, null, null, 1) ->> 'total')::int, 1, 'board finds a course by its student');
 select is((public.lms_admin_course_board('Visa interview prep', 'free', null, null, null, null, null, 1) ->> 'total')::int, 0, 'board price filter');

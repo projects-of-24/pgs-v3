@@ -99,7 +99,8 @@ describe("createZohoLead", () => {
   beforeEach(() => {
     process.env.ZOHO_CLIENT_ID = "id";
     process.env.ZOHO_CLIENT_SECRET = "secret";
-    process.env.ZOHO_REFRESH_TOKEN = "refresh";
+    process.env.ZOHO_CRM_REFRESH_TOKEN = "refresh";
+    delete process.env.ZOHO_REFRESH_TOKEN;
   });
   afterEach(() => {
     process.env = { ...env };
@@ -125,8 +126,22 @@ describe("createZohoLead", () => {
     expect(result).toEqual({ ok: false, error: "MANDATORY_NOT_FOUND: required field not found (Company)" });
   });
 
+  it("still accepts the older ZOHO_REFRESH_TOKEN", async () => {
+    delete process.env.ZOHO_CRM_REFRESH_TOKEN;
+    process.env.ZOHO_REFRESH_TOKEN = "old";
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ access_token: "tok2", expires_in: 3600 }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ data: [{ status: "success", details: { id: "1" } }] }), { status: 201 }));
+    vi.stubGlobal("fetch", fetchMock);
+    vi.resetModules(); // a fresh token cache, so the token request is made
+    const fresh = await import("@/lib/integrations/zoho-crm");
+    await expect(fresh.createZohoLead(input)).resolves.toEqual({ ok: true, id: "1" });
+    const tokenBody = fetchMock.mock.calls[0]?.[1]?.body as URLSearchParams;
+    expect(tokenBody.get("refresh_token")).toBe("old");
+  });
+
   it("reports missing configuration without calling Zoho", async () => {
-    delete process.env.ZOHO_REFRESH_TOKEN;
+    delete process.env.ZOHO_CRM_REFRESH_TOKEN;
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     await expect(createZohoLead(input)).resolves.toEqual({ ok: false, error: "Zoho CRM is not configured on this server." });

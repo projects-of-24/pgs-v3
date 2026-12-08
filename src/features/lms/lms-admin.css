@@ -982,3 +982,30 @@
 .operations-root[data-operations-product="true"] .ops-lms-ra-spread li { display: grid; grid-template-columns: 12px 1fr; align-items: center; gap: 6px; font-size: 12px; }
 .operations-root[data-operations-product="true"] .ops-lms-ra-spread .ops-lms-progress-track { margin: 0; height: 6px; }
 .operations-root[data-operations-product="true"] .ops-lms-ra-force { display: block; margin-top: 6px; white-space: nowrap; }
+
+/* Course access (as OAS): Give access card with pickers, and the access list. */
+.operations-root[data-operations-product="true"] .ops-lms-ca { display: grid; gap: 16px; }
+.operations-root[data-operations-product="true"] .ops-lms-ca-give { display: grid; gap: 14px; }
+.operations-root[data-operations-product="true"] .ops-lms-ca-give h2, .operations-root[data-operations-product="true"] .ops-lms-ca-head h2 { margin: 0; }
+.operations-root[data-operations-product="true"] .ops-lms-ca-pickers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 700px) { .operations-root[data-operations-product="true"] .ops-lms-ca-pickers { grid-template-columns: minmax(0, 1fr); } }
+.operations-root[data-operations-product="true"] .ops-lms-ca-label { font-weight: 650; font-size: 14px; }
+.operations-root[data-operations-product="true"] .ops-lms-ca-pick { position: relative; }
+.operations-root[data-operations-product="true"] .ops-lms-ca-chosen { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 42px; padding: 4px 6px 4px 12px; border: 1px solid var(--lms-line); border-radius: 8px; background: #f7f9fc; overflow-wrap: anywhere; }
+.operations-root[data-operations-product="true"] .ops-lms-ca-matches { position: absolute; top: 100%; left: 0; right: 0; z-index: 6; max-height: 300px; margin-top: 4px; padding: 6px; overflow-y: auto; border: 1px solid var(--lms-line); border-radius: 10px; background: #fff; box-shadow: 0 12px 28px rgba(20, 33, 61, 0.14); }
+.operations-root[data-operations-product="true"] .ops-lms-ca-group { margin: 8px 8px 4px; color: var(--lms-muted); font-size: 12px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.06em; }
+.operations-root[data-operations-product="true"] .ops-lms-ca-match { display: block; width: 100%; padding: 8px; border: 0; border-radius: 6px; background: transparent; color: var(--lms-ink); font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.operations-root[data-operations-product="true"] .ops-lms-ca-match:hover, .operations-root[data-operations-product="true"] .ops-lms-ca-match:focus-visible { background: var(--lms-soft); outline: 2px solid var(--lms-brand); outline-offset: -2px; }
+.operations-root[data-operations-product="true"] .ops-lms-ca-none { margin: 8px; color: var(--lms-muted); }
+.operations-root[data-operations-product="true"] .ops-lms-ca-actions { display: flex; justify-content: flex-end; }
+.operations-root[data-operations-product="true"] .ops-lms-ca-actions .ops-lms-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.operations-root[data-operations-product="true"] .ops-lms-ca-head { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.operations-root[data-operations-product="true"] .ops-lms-ca-search { flex: 0 1 360px; }
+.operations-root[data-operations-product="true"] .ops-lms-ca-table .ops-lms-ca-who { min-width: 170px; max-width: 220px; }
+.operations-root[data-operations-product="true"] .ops-lms-ca-table th, .operations-root[data-operations-product="true"] .ops-lms-ca-table td { padding-left: 8px; padding-right: 8px; }
+.operations-root[data-operations-product="true"] .ops-lms-ca-facts { display: block; margin-top: 2px; color: var(--lms-muted); font-size: 13px; overflow-wrap: anywhere; }
+.operations-root[data-operations-product="true"] .ops-lms-ca-table .ops-lms-progress-track { width: 90px; }
+.operations-root[data-operations-product="true"] .ops-lms-ca-table .ops-lms-progress-track span { background: var(--lms-ok); }
+.operations-root[data-operations-product="true"] .ops-lms-ca-since { white-space: nowrap; color: var(--lms-muted); font-size: 13px; }
+.operations-root[data-operations-product="true"] .ops-lms-ca .ops-lms-icon-btn { white-space: nowrap; }
+.operations-root[data-operations-product="true"] .ops-lms-ca-table .ops-lms-chip { white-space: normal; max-width: 170px; }
