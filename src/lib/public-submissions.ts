@@ -1,7 +1,6 @@
-import { createClient } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { leadProvider, type LeadSubmission } from "@/lib/integrations/lead-provider";
-import { getSupabasePublicConfig } from "@/lib/supabase/config";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { consumeRateLimit, logServerError, type RateLimitScope } from "@/lib/server-security";
 
 type SubmissionKind = LeadSubmission["kind"];
@@ -40,9 +39,9 @@ function validEmail(email: string): boolean {
 }
 
 async function persist(kind: SubmissionKind, page: string, form: string, fields: Fields): Promise<void> {
-  const config=getSupabasePublicConfig();
-  if(!config)throw new Error("Persistence unavailable");
-  const client = createClient(config.url, config.key, { auth: { persistSession: false,autoRefreshToken:false } });
+  // Server-only write: browsers have no insert access to the lead tables, so every submission
+  // passes the checks and rate limits in handlePublicSubmission first.
+  const client = createSupabaseAdminClient();
   const name = first(fields, ["name", "full_name", "student_name"]);
   const email = first(fields, ["email", "user_email"]);
   const phone = first(fields, ["phone", "number", "mobile", "contact_number"]);

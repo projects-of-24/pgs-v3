@@ -15,6 +15,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const fileName = safeLmsFileName(stringField(input, "file_name"));
     const title = stringField(input, "title").trim() || fileName.replace(/\.[^.]+$/, "");
     const lessonId = optionalUuid(input, "lesson_id");
+    // The caller must have created this course: everything below may delete the file at `path`.
+    await callRpc<string>(supabase, "lms_teach_upload_target", { p_course: id });
     const verified = await verifyUploadedObject({
       bucket: LMS_BUCKETS.file,
       path,

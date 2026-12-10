@@ -64,7 +64,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       const videoId = (data as { video_id?: string | null } | null)?.video_id;
       if (!videoId) throw new LmsHttpError(422, "This lesson has no video yet.");
       const state = await vdoStatus(videoId);
-      await callRpc(supabase, "lms_teach_video_mark", { p_lesson: id, p_video_id: videoId, p_status: state.status, p_seconds: state.seconds });
+      // Server-only, as the webhook: a creator cannot say a video is ready, only VdoCipher can.
+      await callRpc(createSupabaseAdminClient(), "lms_video_mark_by_id", { p_video_id: videoId, p_status: state.status, p_seconds: state.seconds });
       return { courseId, extra: { video_status: state.status } };
     }
     throw new LmsHttpError(404, "Not found.");

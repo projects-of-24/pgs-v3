@@ -34,7 +34,7 @@ export async function POST(request: Request, { params }: Context) {
       case "discard": {
         const paths = await callRpc<string[]>(supabase, "lms_teach_course_discard", { p_course: id });
         await removeLmsObjects(paths);
-        await flushLmsVideoTrash(supabase);
+        await flushLmsVideoTrash();
         return NextResponse.json({ ok: true });
       }
       case "submit": {
@@ -51,7 +51,7 @@ export async function POST(request: Request, { params }: Context) {
       case "discard-draft": {
         const paths = await callRpc<string[]>(supabase, "lms_teach_draft_discard", { p_course: id });
         await removeLmsObjects(paths);
-        await flushLmsVideoTrash(supabase);
+        await flushLmsVideoTrash();
         return withCourse();
       }
       default:

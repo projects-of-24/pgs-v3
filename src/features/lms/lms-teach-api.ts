@@ -2,6 +2,8 @@ import "server-only";
 import { NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { readJsonObject } from "@/lib/http";
+import { logServerError } from "@/lib/server-security";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { loadLmsCourseDetail } from "@/features/lms/lms-course-data";
 import { lmsApiError, lmsDatabaseError, LmsHttpError, requireLmsMenu, requireUuidParam } from "@/features/lms/lms-server";
@@ -17,7 +19,7 @@ export async function teachAction(
     const context = await requireLmsMenu("lms-teach-courses");
     const supabase = await createSupabaseServerClient();
     const result = await run({ supabase, userId: context.user.id });
-    await flushLmsVideoTrash(supabase);
+    await flushLmsVideoTrash();
     const course = await loadLmsCourseDetail(result.courseId);
     return NextResponse.json({ ok: true, course, ...result.extra }, { status: result.status ?? 200 });
   } catch (error) {
@@ -72,18 +74,25 @@ export function optionalUuid(input: Record<string, unknown>, key: string): strin
 
 /**
  * Deletes, at VdoCipher, videos the database queued because no kept lesson uses them any more.
+ * The queue is server-only (service role), so no staff member can put another creator's video on it.
  * Never throws: failures go back on the queue for the next change.
  */
-export async function flushLmsVideoTrash(supabase: SupabaseClient): Promise<void> {
+export async function flushLmsVideoTrash(): Promise<void> {
   try {
     const { vdoConfigured, vdoDelete } = await import("@/features/lms/lms-vdocipher");
     if (!vdoConfigured()) return;
-    const { data } = await supabase.rpc("lms_video_trash_take");
+    const admin = createSupabaseAdminClient();
+    const { data, error } = await admin.rpc("lms_video_trash_take");
+    if (error) throw error;
     const ids = Array.isArray(data) ? (data as string[]) : [];
     if (!ids.length) return;
     const failed = await vdoDelete(ids);
-    if (failed.length) await supabase.rpc("lms_video_trash_put", { p_ids: failed });
-  } catch {
-    // Leave the queue as it is; the next change tries again.
+    if (failed.length) {
+      const { error: putError } = await admin.rpc("lms_video_trash_put", { p_ids: failed });
+      if (putError) throw putError;
+    }
+  } catch (error) {
+    // The creator's change is already saved; the next change tries the queue again.
+    logServerError("lms_video_trash_failed", error);
   }
 }

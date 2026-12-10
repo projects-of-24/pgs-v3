@@ -10,6 +10,8 @@ export async function PUT(request: Request, { params }: Context) {
   return teachAction(async ({ supabase }) => {
     const id = await idParam(params);
     const path = stringField(await readBody(request, 2_000), "path");
+    // The caller must have created this course: everything below may delete the file at `path`.
+    await callRpc<string>(supabase, "lms_teach_upload_target", { p_course: id });
     await verifyUploadedObject({ bucket: LMS_BUCKETS.thumbnail, path, courseId: id, purpose: "thumbnail", maxBytes: LMS_MAX_BYTES.thumbnail });
     let old: string | null;
     try {
