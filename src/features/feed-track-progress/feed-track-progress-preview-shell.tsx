@@ -16,6 +16,9 @@ import { FeedTrackProgressTips } from "./feed-track-progress-tips";
 import "./feed-track-progress-preview.css";
 /* ZOOM-17 (2026-12-03): generated ×0.9 bake — only active on zoom-free routes (docs/ZOOM-REMOVAL-PLAN.md) */
 import "./feed-track-progress-zoom-baked.css";
+/* iPad (601–1366) — same pass as Premium (owner 2026-12-11: Family A = Premium + lock overlay); docs/FEED-TRACK-PROGRESS-IPAD.md */
+import "./feed-track-progress-ipad-desk.css";
+import "./feed-track-progress-premium-ipad.css";
 
 export function FeedTrackProgressPreviewShell() {
   return (
@@ -25,6 +28,7 @@ export function FeedTrackProgressPreviewShell() {
       data-pgs-zoom-baked=""
       data-progress-family="locked"
       data-figma-desktop-locked="17041:14026"
+      data-pgs-ipad-lab=""
     >
       <div className="ftp-preview-shell__body">
         <FeedTrackProgressHero />

@@ -46,3 +46,6 @@ Every rule sits inside 601–1366 / 801–1366 / 601–800 media queries under `
 - "kanban cover 85% width" → board band `min(804, 100% − 30)` → **85%** at 601–1366 (709 @834 · 1161 @1366 · 511 @601). Columns 165 @834.
 - Narrower columns split "Twilio integra-tion" next to the Important badge → badge floats top-right, title `word-break / overflow-wrap: normal` (lab only) → "Twilio / integration".
 - No overflow at 1366 · 1100 · 834 · 800 · 750 · 601; desk 1500 / phone 390 unchanged.
+
+## Family A (anonymous / standard) — 2026-12-11
+`FeedTrackProgressPreviewShell` sets `data-pgs-ipad-lab` (lab + live) and imports both iPad files — same blocks as Premium, lock overlays sit on top. 1440 / 390 identical to prod; overlap pairs identical to the QC-passed Premium lab.

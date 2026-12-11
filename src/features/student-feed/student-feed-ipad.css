@@ -1,0 +1,100 @@
+/**
+ * Student feed — Family A (anonymous / standard) iPad extras · 2026-12-11.
+ * Shared blocks use the Premium iPad pass (premium/student-feed-premium-ipad.css).
+ * Here: the Family-A-only Unlock pitch (NO / YES). Help hub needs nothing (desk box already fits).
+ *
+ * Formula (owner iPad rules): body = desk layout, scaled to fit the 85% rail.
+ *   1041–1366 → desk row at ×1 (882 fits 85% of 1041).
+ *   801–1040  → desk row at zoom ×0.8 (copy 38.4 → 30.7 · labels 76.8 → 61 = Bebas ≥30);
+ *               NO copy held at the 16px floor (20 × 0.8).
+ *   601–800   → unchanged (stack) — desk row would need ×0.6 (Bebas < 30): owner decision.
+ * Values = desk (>1366) computed sizes on zoom-free routes.
+ */
+@media (min-width: 801px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-unlock-pitch__inner {
+    display: grid;
+    grid-template-columns: minmax(220px, 254px) minmax(0, 1fr);
+    align-items: end;
+    gap: 28.8px 48px;
+    max-width: 882px;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-unlock-pitch__no,
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-unlock-pitch__yes {
+    max-width: none;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-unlock-pitch__lock-box {
+    width: 193px;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-unlock-pitch__label {
+    font-size: 76.8px;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-unlock-pitch__no-copy {
+    font-size: 19.2px;
+    max-width: 243px;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-unlock-pitch__yes {
+    display: grid;
+    grid-template-columns: minmax(160px, 220px) minmax(0, 298px);
+    align-items: start;
+    gap: 14.4px 20px;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-unlock-pitch__yes-visual {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    align-items: start;
+    justify-items: start;
+    gap: 3.6px 8px;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-unlock-pitch__label.is-yes {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: start;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-unlock-pitch__yes-arrow {
+    grid-column: 2;
+    grid-row: 2;
+    width: 72px;
+    margin-top: -7.2px;
+    transform: rotate(-100deg);
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-unlock-pitch__lock-open {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: 144px;
+    align-self: center;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-unlock-pitch__yes-copy {
+    font-size: 38.4px;
+    max-width: 298px;
+    padding-top: 7.2px;
+  }
+}
+
+/* 801–1040: the desk row (≈840 wide) is wider than the 85% rail → scale the whole row ×0.8. */
+@media (min-width: 801px) and (max-width: 1040px) {
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-unlock-pitch__inner {
+    zoom: 0.8;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-unlock-pitch__no-copy {
+    font-size: 20px; /* × 0.8 = 16px floor */
+    max-width: 254px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-unlock-pitch__yes-arrow {
+    transform: none;
+  }
+}
