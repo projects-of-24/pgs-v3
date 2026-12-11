@@ -38,6 +38,7 @@ export default async function UsmleRotationPage() {
         picksCourses={picksCourses}
         isLoggedIn={isLoggedIn}
         live
+        ipadLab
       />
       <PublicFooter />
     </LegacyPage>

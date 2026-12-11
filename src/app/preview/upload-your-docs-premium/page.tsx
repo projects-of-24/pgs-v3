@@ -62,7 +62,7 @@ export default async function UploadYourDocsPremiumPreviewPage() {
         name={signed ? signed.name : "User"}
         loginHref={loginHref}
       />
-      <UploadYourDocsPremiumShell alertItems={alertItems} liveRows={liveRows} />
+      <UploadYourDocsPremiumShell alertItems={alertItems} liveRows={liveRows} ipadLab />
       <PublicFooter />
     </LegacyPage>
   );

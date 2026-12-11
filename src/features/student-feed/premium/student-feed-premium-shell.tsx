@@ -11,6 +11,8 @@ import type { StudentFeedTopPick } from "../student-feed-top-picks";
 import "../student-feed-preview-shell.css";
 /* ZOOM-16 (2026-12-03): generated ×0.9 bake — only active on zoom-free routes (docs/ZOOM-REMOVAL-PLAN.md) */
 import "./student-feed-premium-zoom-baked.css";
+/* iPad pass (2026-12-06) — rules under [data-pgs-ipad-lab], live + lab (owner QC passed 2026-12-06, iPad-LIVE); docs/STUDENT-FEED-IPAD.md */
+import "./student-feed-premium-ipad.css";
 import { StudentFeedPremiumComments } from "./student-feed-premium-comments";
 import {
   StudentFeedPremiumIdentity,
@@ -33,6 +35,8 @@ type Props = {
   /** WS-COMMENTS-2 live comments; omit → fixture on preview. */
   comments?: FeedCommentsData | null;
   commentsReadOnly?: boolean;
+  /** iPad pass (2026-12-06) — lab `/preview/student-feed-premium` and the live route pass it → `data-pgs-ipad-lab` (live + lab (owner QC passed 2026-12-06, iPad-LIVE)). */
+  ipadLab?: boolean;
 };
 
 export function StudentFeedPremiumShell({
@@ -43,7 +47,8 @@ export function StudentFeedPremiumShell({
   topPicks,
   whereYouStand,
   comments = null,
-  commentsReadOnly = false
+  commentsReadOnly = false,
+  ipadLab = false
 }: Props) {
   return (
     <div
@@ -60,6 +65,7 @@ export function StudentFeedPremiumShell({
       data-deferred="cms-ops,ipad,aesthetic-pass"
       data-notes-cms="wired"
       data-comments-cms={comments?.fromStore ? "wired-ws-comments-2" : "fixture-preview"}
+      data-pgs-ipad-lab={ipadLab ? "" : undefined}
     >
       <div className="student-feed-preview-shell__body">
         <StudentFeedPremiumIdentity {...identity} />
@@ -75,7 +81,10 @@ export function StudentFeedPremiumShell({
             />
           </div>
           <div className="student-feed-preview-shell__mid-band-picks">
-            <StudentFeedPremiumTopPicks picks={topPicks} />
+            <StudentFeedPremiumTopPicks
+              picks={topPicks}
+              collapseQuery={ipadLab ? "(max-width: 1366px)" : undefined}
+            />
           </div>
         </div>
         <StudentFeedPremiumWhereYouStand data={whereYouStand} />

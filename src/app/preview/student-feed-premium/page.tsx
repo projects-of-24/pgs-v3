@@ -58,6 +58,7 @@ export default async function StudentFeedPremiumPreviewPage() {
         quickDashboard={quickDashboard}
         notesBody={notes.body}
         upcomingEvents={upcomingEvents}
+        ipadLab
       />
       <PublicFooter />
     </LegacyPage>

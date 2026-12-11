@@ -1,0 +1,1015 @@
+/**
+ * #premiumNonMedical iPad body (601–1366) — owner Figma `54:6513` (ipad file, 834 frame), 2026-12-05.
+ * live + lab (owner QC passed 2026-12-06, iPad-LIVE): scoped to [data-cutover], lab and live.
+ * At cutover drop `[data-cutover]` from the selectors (typecheck + build before push).
+ * Recipe (docs/IPAD-AUDIT-CHECKLIST.md): hero = phone ×1.5 on 85% rail, body-start 47.88 · body = desk layout
+ * scaled to the Figma · fonts ours (Roboto ≥16 · Bebas ≥30) · nothing edge to edge · height:auto.
+ * Prefix beats the generated bake (+1 attribute) — never hand-edit the bake.
+ * FIGMA ACCESSIBILITY ADAPTATION: Figma iPad copy is ~10–14px (desk ×0.48) → raised to 16 floor; boxes grow.
+ */
+
+/* NM-1 hero (Figma 54:6514 / 54:6524): phone ×1.5 — headline 226.5 · card 435×675 · media 402×535.5 · trust 351. */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-hero {
+    --nm-ipad-opening-w: 226.5px;
+    --nm-ipad-card-w: 435px;
+    --nm-ipad-card-h: 675px;
+    --nm-ipad-media-h: 535.5px;
+    padding: 47.88px 0 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-hero__panel {
+    padding: 19.5px 16.5px 11px;
+    border-radius: 24px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-hero__media {
+    border-radius: 12px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-hero__panel-brand {
+    font-size: 45px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-hero__trust {
+    max-width: 351px;
+  }
+}
+
+/* NM-2 why (Figma 54:6538): column 457.6, title 391.7 — desk style, fonts ours. */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-why__inner {
+    width: min(457.6px, 85%);
+    max-width: min(457.6px, 85%);
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-why__title {
+    max-width: 391.7px;
+    margin-inline: auto;
+  }
+}
+
+/* NM-3 comes (Figma 54:6547 / 54:6550): head 455.7 · stage 560.6 = video 201.6×275.8 + arrow/chip 339.2 (gap 19.8). */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-comes__inner {
+    width: min(560.6px, 85%);
+    max-width: min(560.6px, 85%);
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-comes__title,
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-comes__lead {
+    width: auto;
+    max-width: 455.7px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-comes__lead {
+    margin-top: 8px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-comes__stage {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 19.8px;
+    margin-top: 21px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-comes__poster {
+    flex: 0 0 201.6px;
+    width: 201.6px;
+    height: 275.8px;
+    aspect-ratio: auto;
+    border-radius: 12px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-comes__play {
+    width: 40px;
+    height: 40px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-comes__chip-row {
+    flex: 1 1 0;
+    align-self: flex-start;
+    width: auto;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-comes__chip {
+    font-size: 20px;
+    line-height: 1.25;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-comes__chip-line--desk {
+    display: block;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-comes__chip-line--phone {
+    display: none;
+  }
+}
+
+/* NM-4 path (Figma 54:6566–54:6594): stage 586 = copy 352 + card 205.4×357.8 · cue right over card. */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-path__inner {
+    width: min(586px, 85%);
+    max-width: min(586px, 85%);
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-path__stage {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-path__copy {
+    flex: 0 1 352px;
+    width: auto;
+    min-width: 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-path__body {
+    margin-top: 12px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-path__stack {
+    max-width: none;
+    margin-left: 38px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-path__card {
+    flex: 0 0 205.4px;
+    width: 205.4px;
+    min-height: 357.8px;
+    padding: 50px 12px 20px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-path__card-title {
+    font-size: 40px;
+    line-height: 1;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-path__crossed,
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-path__chosen {
+    font-size: 16px;
+    line-height: 29px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-path__note {
+    width: 88%;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 800px) {
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-path__card {
+    flex-basis: 180px;
+    width: 180px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-path__card-title {
+    font-size: 34px;
+  }
+}
+
+/* NM-6 explain (Figma 54:6606, desk ×0.8 = 792.3): desk = absolute 990 stage; iPad keeps the Figma 2-column
+ * arrangement in a grid (fonts 16+ would collide in ×0.8 absolute slots). Left: answers · AI point · AI box ·
+ * stats · community. Right: standout · arrow · path point · end-to-end card · launchpad. */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-explain__stage {
+    width: min(792.3px, 85%);
+    max-width: min(792.3px, 85%);
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-explain__panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "title title"
+      "family family"
+      "answers standout"
+      "answers arrow"
+      "ai path"
+      "aibox path"
+      "stats path"
+      "card card"
+      "community launch";
+    align-items: start;
+    column-gap: 30px;
+    row-gap: 0;
+    padding: 56px 28.8px 40px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-explain__panel > * {
+    width: auto;
+    min-width: 0;
+    margin: 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-explain__title {
+    grid-area: title;
+    font-size: 41px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-explain__title-lead,
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-explain__title-mark {
+    display: inline;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-explain__family {
+    grid-area: family;
+    justify-self: start;
+    margin: 6px 0 0;
+    font-size: 30px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-explain__answers {
+    grid-area: answers;
+    margin-top: 16px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-explain__standout {
+    grid-area: standout;
+    width: auto;
+    margin: 56px 0 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-explain__arrow {
+    grid-area: arrow;
+    justify-self: start;
+    width: 110px;
+    height: 110px;
+    margin: -8px 0 -24px -40px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-explain__point--ai {
+    grid-area: ai;
+    margin-top: 32px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-explain__point--ai p {
+    margin: 10px 0 0 22px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-explain__point--path {
+    grid-area: path;
+    margin-top: 32px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-explain__point--path p:last-child {
+    margin: 10px 0 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-explain__ai {
+    grid-area: aibox;
+    width: min(281px, 100%);
+    margin: 24px 0 0 22px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-explain__stats {
+    grid-area: stats;
+    justify-content: flex-start;
+    margin: 16px 0 0 22px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-explain__card {
+    grid-area: card;
+    grid-template-columns: minmax(230px, 251px) minmax(0, 1fr);
+    column-gap: 16px;
+    width: 100%;
+    margin: 32px 0 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-explain__point--community {
+    grid-area: community;
+    margin-top: 32px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-explain__launchpad {
+    grid-area: launch;
+    width: auto;
+    gap: 7px;
+    margin: 24px 0 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-explain__photo {
+    width: 96.6px;
+    height: 96.6px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-explain__launch {
+    flex: 1 1 0;
+    width: auto;
+    min-height: 62px;
+    padding: 6px 12.8px;
+  }
+}
+
+/* 601–800: two columns get ~230 → stack in DOM order like the desk reading order. */
+@media (min-width: 601px) and (max-width: 800px) {
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-explain__panel {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "title"
+      "family"
+      "answers"
+      "standout"
+      "arrow"
+      "ai"
+      "aibox"
+      "stats"
+      "path"
+      "card"
+      "community"
+      "launch";
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-explain__title {
+    font-size: 34px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-explain__standout {
+    margin-top: 24px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-explain__arrow {
+    justify-self: center;
+    margin: 0;
+  }
+}
+
+/* NM-5 intro (Figma 54:6690, desk ×0.8 = 720.6): desk grid restored — short 119 · calendar 242 · fast 184 /
+ * note · alerts 139.5 · student stack 258×386 hangs from col 3 (−58) · quote left of its lower half.
+ * 601–800 keeps the Oct stacked mosaic (desk bento needs ≥ ~640 inner width). */
+@media (min-width: 801px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-intro {
+    padding-bottom: 260px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-intro__panel {
+    width: min(720.6px, 85%);
+    max-width: min(720.6px, 85%);
+    padding: 27.5px 26.2px 22.4px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-intro__panel::before {
+    top: -38.4px;
+    left: 13.4px;
+    width: min(550.4px, calc(100% - 27px));
+    height: 96.6px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-intro__brand {
+    width: auto;
+    margin-inline: 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-intro__copy {
+    width: min(407px, 100%);
+    margin: 40.6px auto 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-intro__cta {
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-needs {
+    margin-top: 38.4px;
+    padding-bottom: 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-needs__board {
+    display: grid;
+    grid-template-columns: 119px minmax(0, 242px) 184px;
+    grid-template-areas:
+      "short calendar fast"
+      "note alerts .";
+    gap: 12px;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 0 0 16px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-needs__col {
+    display: contents;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-needs__card--short,
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-needs__card--calendar,
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-needs__card--alerts,
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-needs__card--fast {
+    width: auto;
+    max-width: none;
+    margin: 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-needs__card--short {
+    min-height: 180.5px;
+    padding: 16px 8px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-needs__card--calendar {
+    padding: 10px 8px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-needs__card--fast {
+    align-self: start;
+    padding: 10px 8px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-needs__card--alerts {
+    justify-self: end;
+    width: 160px;
+    padding: 11px 8px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-needs__note {
+    width: 203px;
+    max-width: none;
+    margin: 4px 0 0 8px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-needs__calendar table {
+    border-spacing: 0 1px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-student {
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    display: block;
+    grid-column: 3;
+    grid-row: 2;
+    width: auto;
+    height: 0;
+    margin: -58.4px 0 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-student__stack {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 258.4px;
+    height: 385.6px;
+    margin: 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-student__sheet {
+    width: 257.6px;
+    height: 235.2px;
+    border-radius: 30px 30px 15px 15px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-student__sheet--green {
+    top: 40px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-student__sheet--gold {
+    top: 78.4px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-student__card {
+    top: 115.2px;
+    left: 0.8px;
+    width: 257.6px;
+    height: 270.4px;
+    border-radius: 20px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-student__name {
+    left: 17.6px;
+    bottom: 28.8px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-student__role {
+    left: 17.6px;
+    bottom: 12.8px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-student__place {
+    right: 12.8px;
+    bottom: 11.2px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-student__quote {
+    position: absolute;
+    top: 286px;
+    right: calc(100% + 20px);
+    width: 300px;
+    margin: 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-student__mark--end {
+    display: block;
+  }
+}
+
+/* NM-7 guide (Figma 54:6913): grey card 690.6×199 · badge 226.6×53 top-right · desk copy with “ ” marks. */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-guide {
+    width: min(707.8px, 85%);
+    max-width: min(707.8px, 85%);
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-guide__card {
+    margin-top: 28px;
+    margin-right: 17px;
+    padding: 40px 32px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-guide__desk {
+    display: flex;
+    margin-inline: auto;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-guide__phone {
+    display: none;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-guide__badge {
+    right: 0;
+  }
+}
+
+/* NM-8 dashboard (Figma 54:6857): title 436 · photo 664×287 · meter · 5 points in one row (664). */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-2-shell__body > .premium-usmle-dashboard.premium-usmle-dashboard {
+    width: min(664.1px, 85%);
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-usmle-dashboard__title {
+    max-width: 480px;
+    margin-bottom: 30px;
+    font-size: 30px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-usmle-dashboard__photo {
+    width: 100%;
+    height: 286.7px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-usmle-dashboard__meter {
+    width: 100%;
+    margin-top: 43.5px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-usmle-dashboard__points {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    column-gap: 8px;
+    width: 100%;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-usmle-dashboard__points li {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-usmle-dashboard__point,
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-usmle-dashboard__point[aria-pressed="true"] {
+    gap: 6px;
+    font-size: var(--pgs-type-floor, 16px);
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-usmle-dashboard__point > span:last-child {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+  }
+}
+
+/* 601–800: five columns get ~95px → 3 + 2 like before. */
+@media (min-width: 601px) and (max-width: 800px) {
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-usmle-dashboard__points {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 18px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-usmle-dashboard__points li {
+    flex: 0 0 calc((100% - 16px) / 3);
+  }
+}
+
+/* NM-9 aim (Figma 54:6871, desk ×0.8 = 792.3×601): desk 2-row layout in a grid — copy | seats over
+ * cta | visual (green 326.4×286 flush right/bottom, photo + arches inside visual 390.6 wide). */
+@media (min-width: 801px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-aim {
+    width: min(792.3px, 85%);
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-aim__panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 63.6px minmax(0, 326.4px);
+    grid-template-rows: auto auto;
+    align-items: start;
+    padding: 104px 6px 5px 40px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-aim__copy {
+    grid-column: 1 / 3;
+    grid-row: 1;
+    width: auto;
+    padding-right: 24px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-aim__seats {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: start;
+    width: 260.5px;
+    height: auto;
+    min-height: 142px;
+    margin: 3px 0 0 35px;
+    padding: 18px 20px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-aim__seats-row {
+    width: auto;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-aim__seats-label {
+    width: auto;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-aim__cta {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+    width: auto;
+    margin-top: 48px;
+    padding-right: 16px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-aim__visual {
+    grid-column: 2 / 4;
+    grid-row: 2;
+    align-self: end;
+    width: 100%;
+    height: 286.1px;
+    margin-top: 32px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-aim__green {
+    top: 0;
+    left: 16.4%;
+    width: 83.6%;
+    height: 100%;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-aim__photo {
+    top: 2.9%;
+    left: 8.7%;
+    width: 75%;
+    height: 97.1%;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-aim__arches {
+    top: 0;
+    left: 0;
+    width: 11.8%;
+    height: 17.9%;
+  }
+}
+
+/* NM-7/8/9 fit pass */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-guide__words {
+    font-size: 30px;
+    line-height: 1.15;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-guide__mark {
+    font-size: 40px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-usmle-dashboard__point {
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: none;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-usmle-dashboard__icon,
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-usmle-dashboard__point[aria-pressed="true"] .premium-usmle-dashboard__icon {
+    flex-basis: 22px;
+    width: 22px;
+    height: 22px;
+  }
+}
+
+@media (min-width: 801px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-aim {
+    width: min(792.3px, calc(100% - 42px));
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-aim__cta {
+    align-items: flex-start;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-aim__cta-lead {
+    text-align: left;
+  }
+}
+
+@media (min-width: 801px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-aim__cta-lead {
+    font-size: 30px;
+  }
+}
+
+/* NM-10 highlights (Figma 54:6895): copy column 160 left (x151) · photos 257.9×493.4 gap 17 run off right (desk rail;
+ * Figma shows the slider → kept, see scrutiny). */
+@media (min-width: 801px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-2-shell__body > .premium-highlights.premium-highlights {
+    width: 100%;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-highlights__row {
+    display: flex;
+    align-items: flex-start;
+    gap: 16.6px;
+    padding-left: max(7.5%, calc(50% - 266px));
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-highlights__copy {
+    flex: 0 0 160px;
+    width: 160px;
+    margin: 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-highlights__scroller {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-top: 0;
+    padding-left: 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-highlights__photos--phone {
+    gap: 16.7px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-highlights__photos--phone .premium-highlights__photo {
+    flex-basis: 257.9px;
+    width: 257.9px;
+    height: 493.4px;
+  }
+}
+
+/* NM-11 enroll (Figma 54:6921): grey panel 719.2 on the rail (content = our card; Figma price card not built). */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-2-shell__body > .premium-enroll.premium-enroll {
+    width: min(719.2px, 85%);
+    margin-inline: auto;
+  }
+}
+
+/* NM-12 questions (Figma 54:6984): copy 338.7 | meet card 359.7 (gap 22) = 720.8. */
+@media (min-width: 801px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-questions__row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 22px;
+    width: min(720.8px, 85%);
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-questions__copy {
+    flex: 0 1 338.7px;
+    width: auto;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-questions__header {
+    display: block;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-questions__title {
+    min-width: 0;
+    max-width: none;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-questions__lead {
+    margin-top: 6px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-questions__meet {
+    flex: 0 0 359.7px;
+    width: 359.7px;
+  }
+}
+
+/* NM-13 FAQ (Figma 54:7009): title left · rows 716.8 full width. */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-faq__inner {
+    width: min(716.8px, 85%);
+    margin-inline: auto;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-faq__title {
+    text-align: left;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-faq__list {
+    width: 100%;
+    margin: 24px 0 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-faq__trigger {
+    padding: 13px 14px;
+  }
+}
+
+/* NM-15 support hub (Figma 54:7019, same as Premium Home 683.7): one row — black #PGS · call/email · blurb. */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-2-shell__body > .premium-nonmedical-support-hub.premium-nonmedical-support-hub {
+    display: block;
+    width: min(683.7px, 85%);
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-support-hub__row {
+    display: flex;
+    align-items: center;
+    gap: 23px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-support-hub__blurb {
+    order: 0;
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-support-hub__brand-col {
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    width: auto;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-support-hub__brand {
+    padding: 15.36px 20.48px;
+    border-radius: 10.4px;
+    background: #000;
+    font-size: 38.4px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-support-hub__label {
+    padding-left: 7px;
+    color: #000;
+    font-size: var(--pgs-type-floor, 16px);
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-support-hub__channels {
+    flex: 0 0 auto;
+    width: auto;
+    padding: 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-support-hub__link {
+    font-size: 18px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-support-hub__link img {
+    flex-basis: 26.88px;
+    width: 26.88px;
+    height: 26.88px;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 800px) {
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-support-hub__row {
+    flex-wrap: wrap;
+    row-gap: 16px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-support-hub__blurb {
+    flex: 1 1 100%;
+  }
+}
+
+/* NM-16 #Pgs picks (Figma 54:7042): desk rail ×0.8 — same recipe as Premium Home PH-7. */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .pgs-picks {
+    width: 100%;
+    margin-inline: 0;
+    padding: 0 0 0 7.5%;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .pgs-picks__row {
+    flex-direction: row;
+    align-items: center;
+    gap: 19.2px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .pgs-picks__title {
+    font-size: 38.4px;
+    white-space: nowrap;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .pgs-picks__rail {
+    gap: 8px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .pgs-picks__nav {
+    gap: 9.6px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .pgs-picks__arrow,
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .pgs-picks__arrow img {
+    width: 38.4px;
+    height: 38.4px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .pgs-picks__viewport {
+    container-type: normal;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .pgs-picks__track {
+    gap: 13.33px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .pgs-picks__card {
+    flex: 0 0 min(422.4px, calc(100vw - 15vw - 133px - 19.2px - 38.4px - 8px));
+    width: min(422.4px, calc(100vw - 15vw - 133px - 19.2px - 38.4px - 8px));
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .pgs-picks__link {
+    min-height: 196.8px;
+    gap: 12.8px;
+    padding: 4.8px;
+    border-radius: 12.8px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .pgs-picks__photo {
+    flex-basis: 144px;
+    width: 144px;
+    height: 186.4px;
+    border-radius: 6.4px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .pgs-picks__copy {
+    gap: 9.6px;
+    padding: 13.6px 3.2px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .pgs-picks__cta {
+    padding: 3.2px 8px;
+    font-size: var(--pgs-type-floor, 16px);
+    line-height: 1.2;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .pgs-picks__blurb--desk {
+    display: block;
+    max-width: 233.6px;
+    font-size: var(--pgs-type-floor, 16px);
+    line-height: 1.2;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .pgs-picks__blurb--phone {
+    display: none;
+  }
+}
+
+/* NM-10 fix: scroller is a sibling of __row → the section is the flex row. */
+@media (min-width: 801px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-2-shell__body > .premium-highlights.premium-highlights {
+    display: flex;
+    align-items: flex-start;
+    gap: 16.6px;
+    padding-left: max(7.5%, calc(50% - 266px));
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-highlights__row {
+    flex: 0 0 160px;
+    width: 160px;
+    padding-left: 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-highlights__copy {
+    width: 100%;
+  }
+}
+
+/* Audit fixes (iPad-NM-audit, 2026-12-05)
+ * N1 intro bottom pad sized to the quote hang (was 260 → ~40 dead below quote).
+ * N2 student name/role/#UK collided at 16px role → name lifted, #UK Bebas 32 (≥30). */
+@media (min-width: 801px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-intro {
+    padding-bottom: 222px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-student__name {
+    bottom: 36px;
+  }
+
+  html[data-pgs-zoom-free] .premium-nonmedical-2-shell[data-pgs-zoom-baked][data-pgs-module][data-cutover] .premium-nonmedical-student__place {
+    font-size: 32px;
+  }
+}

@@ -117,6 +117,7 @@ async function PremiumModularFeed({
         whereYouStand={whereYouStand}
         comments={comments}
         commentsReadOnly={Boolean(state.preview)}
+        ipadLab
         identity={{
           firstName,
           lastName,

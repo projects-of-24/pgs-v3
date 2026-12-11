@@ -19,6 +19,8 @@ import { PremiumHomeWhy } from "./premium-home-why";
 import "./premium-home-preview-shell.css";
 /* ZOOM-11 (2026-12-02): generated ×0.9 bake — only active on zoom-free routes (docs/ZOOM-REMOVAL-PLAN.md) */
 import "./premium-home-zoom-baked.css";
+/* iPad-PH-* (2026-12-05): iPad body 601–1366, live + lab (owner QC passed 2026-12-06, iPad-LIVE) */
+import "./premium-home-ipad.css";
 
 type PremiumHomePreviewShellProps = {
   /** Live route — same body as preview; marks `data-cutover=LIVE`. Not used yet. */
