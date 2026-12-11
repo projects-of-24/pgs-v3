@@ -6,9 +6,11 @@ import { StudentFeedTopPicks, type StudentFeedTopPick } from "../student-feed-to
 
 type Props = {
   picks?: StudentFeedTopPick[];
+  /** iPad (lab + live) — collapsed bar ≤1366 (Figma 66:6867). */
+  collapseQuery?: string;
 };
 
-export function StudentFeedPremiumTopPicks({ picks }: Props = {} as Props) {
+export function StudentFeedPremiumTopPicks({ picks, collapseQuery }: Props = {} as Props) {
   // undefined = preview labs keep fixture; [] = live with no mentor assignments.
   const useFixture = picks === undefined;
   return (
@@ -20,7 +22,7 @@ export function StudentFeedPremiumTopPicks({ picks }: Props = {} as Props) {
       data-figma-mobile="206:5883"
       data-cms={useFixture ? "fixture-B1-pending" : "ws-fill-3-assigned"}
     >
-      <StudentFeedTopPicks picks={useFixture ? undefined : picks} />
+      <StudentFeedTopPicks picks={useFixture ? undefined : picks} collapseQuery={collapseQuery} />
     </div>
   );
 }

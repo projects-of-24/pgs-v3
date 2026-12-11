@@ -24,6 +24,9 @@ import { CvreadyProgramVideo } from "./cvready-program-video";
 import "./cvready-program-preview-shell.css";
 /* ZOOM-14 (2026-12-03): generated ×0.9 bake — only active on zoom-free routes (docs/ZOOM-REMOVAL-PLAN.md) */
 import "./cvready-program-zoom-baked.css";
+/* iPad 601–1366 (live + lab (owner QC passed 2026-12-06, iPad-LIVE)): shared face cards on iPad = desk rules (generated) + page iPad pass */
+import "@/features/purple-events/face-card/face-ipad-desk.css";
+import "./cvready-program-ipad.css";
 
 type CvreadyProgramPreviewShellProps = {
   /** Live route — same body as preview; marks `data-cutover=LIVE`. */
@@ -44,6 +47,7 @@ export function CvreadyProgramPreviewShell({
       data-block-gate="cr-open"
       data-cutover={live ? "LIVE" : "preview"}
       data-pgs-zoom-baked=""
+      data-pgs-ipad-faces="desk"
     >
       <div className="cvready-program-preview-shell__body">
         <div

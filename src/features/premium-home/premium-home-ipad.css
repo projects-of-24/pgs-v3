@@ -1,0 +1,955 @@
+/**
+ * purplePREMIUM HOME — iPad body (601–1366). Owner Figma `ipad` file, frame 53:4070 (834 wide).
+ * Formula (owner): hero = phone layout zoomed out · body = desk layout zoomed in.
+ * Chrome (header · strip · sidebar · footer) is locked — never styled here.
+ *
+ * live + lab (owner QC passed 2026-12-06, iPad-LIVE): every rule is scoped to [data-cutover] (lab or live), so
+ * /purplepremiumhome and /preview/purplepremiumhome get the same iPad body.
+ *
+ * Written in real CSS px for zoom-free routes (D4) — NOT run through the ×0.9 bake.
+ * Selectors start with html[data-pgs-zoom-free] … so they outrank premium-home-zoom-baked.css.
+ *
+ * iPad-PH-1 (2026-12-05) — hero headline + video card. Rail 85% + body-start top 47.88 (owner QC nudge, = medical iPad hero).
+ *   Figma: hero column 226.5 (= phone 151 × 1.5) · video card 435×675 (= phone 290×450 × 1.5).
+ *   Same layout on wide (801–1366) and compact (601–800) iPad, centred — clears the sidebar tab.
+ *
+ * FIGMA ACCESSIBILITY ADAPTATION
+ * ORIGINAL: iPad Figma body copy ×1.5 of phone (lead ~21 · hint ~21 · CTA ~24)
+ * ISSUE: DS type lock — Roboto body is ours, not Figma's
+ * PGS IMPLEMENTATION: lead · subtitle · CTA · hint stay at --pgs-type-floor (16px).
+ *   Title = 36px (the desk title size, no new scale). Bebas "Step into #purplepremium" 45 · "click here" 30 (Bebas ≥30).
+ */
+
+@media (min-width: 601px) and (max-width: 1366px) {
+  /* ---------- Hero headline (phone opening × 1.5) ---------- */
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-hero {
+    /* Body-start formula = medical iPad hero (premium-usmle-hero.css): top 53.2 → 47.88 zoom-free.
+       Bottom 0: shell already adds the locked hero→first gap (54 zoom-free). */
+    padding: 47.88px 0 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-hero__inner {
+    max-width: none;
+    padding-inline: 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-hero__headline {
+    align-items: flex-start;
+    gap: 18px;
+    width: 226.5px;
+    max-width: 226.5px;
+    margin-inline: auto;
+    text-align: left;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-hero__title {
+    margin: 0;
+    font-size: 36px;
+    line-height: 1;
+    text-align: left;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-hero__lead,
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-hero__subtitle {
+    margin: 0;
+    color: #000;
+    font-size: var(--pgs-type-floor, 16px);
+    line-height: 1.3;
+    letter-spacing: 0.2px;
+    text-align: left;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-hero__cta-block {
+    align-items: stretch;
+    gap: 12px;
+    width: 100%;
+    max-width: none;
+    margin-top: 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-hero__cta {
+    width: 100%;
+    min-height: 43px;
+    padding: 9px 12px;
+    border-radius: 6px;
+    justify-content: flex-start;
+    font-size: var(--pgs-type-floor, 16px);
+    text-align: left;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-hero__cta-hint {
+    font-size: var(--pgs-type-floor, 16px);
+    line-height: 1.3;
+    text-align: left;
+  }
+
+  /* ---------- Video card (phone card × 1.5) ---------- */
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-video__inner {
+    /* card 435 on the 85% rail */
+    width: min(435px, 85%);
+    max-width: min(435px, 85%);
+    margin-inline: auto;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-video__card {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 435 / 675;
+    border-radius: 12px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-video__img {
+    object-position: 42% 18%;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-video__overlay {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-video__play {
+    position: absolute;
+    left: 50%;
+    top: 41%;
+    transform: translate(-50%, -50%);
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-video__play-icon {
+    width: 123px;
+    height: 123px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-video__brand {
+    position: absolute;
+    left: 22.5px;
+    bottom: 27px;
+    gap: 9px;
+    font-size: 45px;
+    line-height: 1;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-video__cue {
+    left: auto;
+    right: 18px;
+    top: 50%;
+    width: 180px;
+    height: 165px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-video__arrow--desk {
+    display: none;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-video__arrow--mob {
+    display: block;
+    left: 54px;
+    top: 0;
+    width: 96px;
+    height: 96px;
+    transform: rotate(-71deg);
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-video__click {
+    left: 42px;
+    top: 108px;
+    font-size: 30px;
+    text-shadow: 0 3px 26px #000;
+  }
+}
+
+/*
+ * Owner QC nudges (2026-12-05) — blocks below the hero, iPad 601–1366, lab + live.
+ *  · Expense: Figma desk × 0.8 boxes, font sizes unchanged; text flows in the card (absolute % text collided at same font).
+ *  · Why: grey panel hugs its content like the Figma (desk max 861, on the 85% rail) — was edge to edge.
+ *  · Learner words: cards × 0.9, all 3 in one row, no slider (readable in one look). Fonts unchanged.
+ */
+@media (min-width: 601px) and (max-width: 1366px) {
+  /* ---------- Expense × 0.8 ---------- */
+  /* Figma 53:4359 = desk × 0.8: card 404×588 · student 269.4×401.9 (gap 56.8) · doctor 188×308 overlapping
+     the card foot. Text flows inside the card (fonts unchanged) so title / CTA / note / body never collide. */
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-expense__stage {
+    display: grid;
+    grid-template-columns: minmax(0, 404fr) minmax(0, 269.44fr);
+    column-gap: 7.8%;
+    align-items: start;
+    width: min(730.4px, 85%);
+    max-width: none;
+    aspect-ratio: auto;
+    min-height: 0;
+    margin-inline: auto;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-expense__card {
+    grid-column: 1;
+    grid-row: 1;
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 100%;
+    height: auto;
+    padding: 62px 14.9% 224px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-expense__title,
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-expense__cta,
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-expense__note,
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-expense__body {
+    position: static;
+    top: auto;
+    left: auto;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-expense__title {
+    width: 100%;
+    max-width: 244px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-expense__cta {
+    display: inline-flex;
+    width: auto;
+    margin-top: 16px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-expense__note {
+    width: 100%;
+    margin-top: 12px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-expense__body {
+    width: 100%;
+    margin-top: 12px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-expense__doctor {
+    grid-column: 1;
+    grid-row: 2;
+    position: relative;
+    top: auto;
+    left: auto;
+    justify-self: end;
+    width: 188px;
+    height: 308px;
+    margin: -213px 7% 0 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-expense__student {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 100%;
+    height: 401.92px;
+    margin-top: 86.4px;
+    transform: none;
+  }
+
+  /* ---------- Why: grey panel hugs content ---------- */
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-why__panel {
+    width: 100%;
+    max-width: min(620.24px, 85%);
+    margin-inline: auto;
+  }
+
+  /* ---------- Learner words: 3 cards × 0.9, one row, no scroll ---------- */
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .learner-words {
+    --learner-words-card-w: min(284.155px, calc((100% - 32px) / 3));
+    --learner-words-photo-h: 284.875px;
+    --learner-words-body-min-h: 239.763px;
+    --learner-words-bio-h: 51.12px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .learner-words__track {
+    max-width: min(884.5px, 85%);
+    margin-inline: auto;
+    justify-content: center;
+    overflow-x: visible;
+  }
+}
+
+/*
+ * Aim (owner QC nudge 2026-12-05 "wtf" — grey ran edge to edge with a big empty gap).
+ * Figma 53:4138: grey card hugs content, 614.4×375.8 — copy column 242.7 left · phone black card 230.4×290.3 right.
+ * Pads from Figma: 42.75 top/bottom · 31.7 left · 51.7 right · gap 57.9. Section itself goes white (no full-bleed grey).
+ * Type: title Bebas 30 (floor; Figma ~22 too small) · stat values 32 (desk min) · labels 16.
+ */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-aim {
+    background: transparent;
+    padding: 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-aim__inner {
+    gap: 57.9px;
+    width: fit-content;
+    max-width: min(614.4px, 85%);
+    padding: 42.75px 51.7px 42.75px 31.7px;
+    background: #f1f1f1;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-aim__copy {
+    flex: 0 1 242.7px;
+    align-items: flex-start;
+    gap: 16px;
+    width: 242.7px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-aim__title {
+    align-items: flex-start;
+    font-size: 30px;
+    line-height: 1;
+    text-align: left;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-aim__stats {
+    gap: 16px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-aim__stat-value {
+    font-size: 32px;
+    line-height: 1.1;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-aim__stat-label {
+    font-size: var(--pgs-type-floor, 16px);
+    line-height: 1.2;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-aim__card {
+    flex: 0 0 230.4px;
+    width: 230.4px;
+    height: auto;
+    min-height: 290.3px;
+    padding: 25.7px 16px 16px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-aim__brand-tag {
+    font-size: 32px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-aim__brand-sub,
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-aim__roadmap {
+    font-size: var(--pgs-type-floor, 16px);
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-aim__roadmap {
+    max-width: 130px;
+  }
+}
+
+/* Aim — compact iPad 601–800: 614 row needs a ≥723 screen on the 85% rail → stack copy over card (band lock: compact = stack). */
+@media (min-width: 601px) and (max-width: 800px) {
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-aim__inner {
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    padding: 42.75px 31.7px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-aim__copy {
+    flex: none;
+  }
+}
+
+/*
+ * iPad-PH-2 (2026-12-05) — path chooser. Figma 53:4094 = desk max values × 0.8:
+ * inner 697.6 · title Bebas 30.72 · photo 197.76×352.64 (r 12.8) · row gap 16.64 · list gap 15.36
+ * · labels 36.48 (Roboto display, desk 45.6 × 0.8) · tall item +32.64 above (Figma 48 gap) · hash 11.52×15.36.
+ * On the 85% rail. Section bottom pad 0 (and video bottom pad 0) so the seams are the locked 72.
+ */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-video,
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-paths {
+    padding-bottom: 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-paths__inner {
+    gap: 25.6px;
+    width: min(697.6px, 85%);
+    max-width: min(697.6px, 85%);
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-paths__title {
+    font-size: 30.72px;
+    line-height: 1.1;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-paths__row {
+    gap: 16.64px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-paths__photo-card {
+    width: 197.76px;
+    height: 352.64px;
+    border-radius: 12.8px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-paths__focus {
+    width: min(85%, 176px);
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-paths__start {
+    font-size: 30.72px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-paths__list {
+    gap: 15.36px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-paths__list .premium-home-paths__item:last-child {
+    margin-top: 32.64px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-paths__hash {
+    width: 11.52px;
+    height: 15.36px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-paths__link {
+    padding: 5.12px 10.24px;
+    font-size: 36.48px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-paths__link--tall {
+    padding: 10.24px;
+  }
+}
+
+/* Paths — compact iPad: list column gets narrow (284 at 601) → let the tall label wrap instead of overflowing; font kept. */
+@media (min-width: 601px) and (max-width: 800px) {
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-paths__link-line {
+    white-space: normal;
+  }
+}
+
+/*
+ * iPad-PH-3 (2026-12-05) — dashboard, desktop style (owner: "all should follow desktop style").
+ * Figma 53:4152 = desk stage × 0.64: stage 638.7 · grey window 425.5×385 · shot 403×322.6 (−24 hang)
+ * · bar full stage width · heart 21×23.7. Vertical rhythm from Figma: title → shot 15 · grey 24 under shot top
+ * · bar 30.5 under grey top. Fonts ours: bar 16 · green card Bebas 30. Section pads 0 → seams = locked 72.
+ */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-dashboard {
+    padding: 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-dashboard__title {
+    margin-bottom: 15px;
+    font-size: 30px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-dashboard__stage {
+    width: min(638.7px, 85%);
+    min-height: 460px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-dashboard__shot-desk {
+    top: 39px;
+    width: 425.5px;
+    height: 385px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-dashboard__img-desk {
+    left: 11.3px;
+    top: -24px;
+    width: 403px;
+    height: 322.6px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-dashboard__advantage {
+    top: 69.5px;
+    min-height: 48.6px;
+    padding: 8px 30.7px 8px 32px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-dashboard__stripe {
+    width: 8.2px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-dashboard__check {
+    left: 14.3px;
+    top: 11px;
+    width: 12.3px;
+    height: 12.3px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-dashboard__advantage-title {
+    margin-right: 26px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-dashboard__heart {
+    right: 11.5px;
+    top: -14px;
+    width: 21.3px;
+    height: 23.7px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-dashboard__unlock {
+    right: max(0px, calc(50% - 212.8px));
+    bottom: 0;
+    width: min(297px, 50%);
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-dashboard__unlock-desk {
+    font-size: 30px;
+    box-shadow: 9.6px 7.7px 0 #000;
+  }
+}
+
+/*
+ * iPad-PH-5 (2026-12-05) — university discovery, desktop style. Figma 53:4180 = desk × 0.72:
+ * panel 650.3 (pad 38 / 46, gap 47.2) · logo grid 500 (9 per row, item 43.2×32.8, logo 20.2, row gap 10.9)
+ * · paths line box 294 (Bebas 30 floor; Figma 27.6 in 271 → width kept in step) · collage ≤ 338.7.
+ * Fonts ours (title 19.2 · lead/bullets 17.6 · connect 28.8). Connect side by side ≥801 (collage takes the rest);
+ * 601–800 stacks (Figma side-by-side only fits at its shrunk ~21px copy). Section pads 0 → seams = locked 72.
+ */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-univ {
+    padding: 0 24px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-univ__panel {
+    gap: 47.2px;
+    max-width: min(650.3px, 85%);
+    padding: 38px 46px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-univ__intro {
+    max-width: 503px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-univ__bullets {
+    gap: 6px 12px;
+    margin-top: 14px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-univ__logos {
+    gap: 10.9px;
+    max-width: 500px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-univ__logo-row {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-univ__logo-item {
+    flex: 0 0 43.2px;
+    width: 43.2px;
+    height: 32.8px;
+    padding: 6.3px 11.5px;
+    border-radius: 12.2px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-univ__logo {
+    width: 20.2px;
+    height: 20.2px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-univ__paths {
+    max-width: 294px;
+    font-size: 30px;
+    line-height: 1;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-univ__connect {
+    flex-wrap: nowrap;
+    gap: 13.8px;
+    width: 100%;
+    max-width: none;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-univ__connect-copy {
+    flex: none;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-univ__connect > picture {
+    display: block;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 338.7px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-univ__collage {
+    width: 100%;
+    max-width: 338.7px;
+    border-radius: 9.2px;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 800px) {
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-univ__connect {
+    flex-wrap: wrap;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-univ__connect > picture {
+    flex: 0 1 338.7px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-univ__logo-row {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 2px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-univ__logo-item {
+    flex: 0 1 43.2px;
+    min-width: 0;
+    padding-inline: 4px;
+  }
+}
+
+/*
+ * iPad-PH-6 (2026-12-05) — Why #purplepremium, desktop style. Figma 53:4232 = desk × 0.72:
+ * panel 620.24 · tile 184.3×211.7 beside reasons 321.2 · &ALSO photo 108.7×87.8 · lead 400 · cards 230
+ * · NO / vs / YES side by side (wraps on its own at compact when they no longer fit).
+ * Display sizes × 0.72 with floors (Bebas ≥30 → tile / &ALSO / vs 30; NO·YES 59; numerals 26.3);
+ * Roboto copy stays ≥16 (ours). Section pads 0 → seams = locked 72.
+ */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-why {
+    padding: 0 24px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-why__panel {
+    padding: 76px 13px 0;
+    gap: 23px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-why__stack {
+    gap: 70px;
+    max-width: 594px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-why__hero-row {
+    gap: 29.5px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-why__title-tile {
+    flex: 0 0 184.3px;
+    width: 184.3px;
+    height: 211.7px;
+    padding: 0 21px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-why__title {
+    font-size: 30px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-why__reasons {
+    gap: 14.4px 8.6px;
+    max-width: 321.2px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-why__reason {
+    gap: 7.2px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-why__reason-head {
+    gap: 7.2px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-why__star {
+    flex: 0 0 22.3px;
+    width: 22.3px;
+    height: 22.3px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-why__reason-num {
+    font-size: 26.3px;
+    line-height: 1.12;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-why__also {
+    grid-template-columns: 108.7px minmax(0, 1fr);
+    column-gap: 8.6px;
+    row-gap: 5.8px;
+    max-width: 468px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-why__also-photo {
+    width: 108.7px;
+    height: 87.8px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-why__also-title {
+    font-size: 30px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-why__also-copy {
+    max-width: 350px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-why__compare {
+    max-width: 554.4px;
+    padding-top: 5.8px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-why__compare-lead {
+    max-width: 399.6px;
+    font-size: var(--pgs-type-floor, 16px);
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-why__arrow {
+    width: 56.2px;
+    height: 56.2px;
+    margin: 5.8px auto 0 17.3px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-why__cols {
+    gap: 5.8px 11.5px;
+    margin-top: 5.8px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-why__col-label {
+    font-size: 59px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-why__vs {
+    margin-top: 72px;
+    font-size: 30px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-why__card {
+    gap: 13px;
+    width: 230px;
+    margin-top: 5.8px;
+    padding: 7.2px 10.8px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-why__card--no {
+    gap: 17.3px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-why__card--yes {
+    margin-top: 41.5px;
+    margin-left: 42.9px;
+    box-shadow: 13.7px 11.5px 0 0 #000;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-why__card-title {
+    font-size: var(--pgs-type-floor, 16px);
+    line-height: 1.3;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-why__list {
+    gap: 2.2px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-why__list li {
+    gap: 4.3px;
+    padding: 4.3px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-why__list img {
+    flex: 0 0 16.6px;
+    width: 16.6px;
+    height: 16.6px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-why__ticker {
+    width: calc(100% + 26px);
+    margin: 0 -13px;
+  }
+}
+
+/* ── iPad-PH-7 · outro (Figma 53:4173) · support hub (53:4382) · #Pgs picks (53:4405) ──
+ * Outro: 537.6 column, CTA 178.7×48. Hub: one row 683.7 (badge 145×58.7 · channels 347.4 · blurb 145.3).
+ * Picks: desk rail ×0.8 per Figma (title left · arrows · 422.4×196.8 cards run off right).
+ * FIGMA ACCESSIBILITY ADAPTATION: Figma blurbs / CTA labels ~11–14px → Roboto floor 16; cards grow (height:auto). */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .outro-cta {
+    width: min(537.6px, 85%);
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .outro-cta__cta {
+    width: 178.7px;
+    min-height: 48px;
+    font-size: var(--pgs-type-floor, 16px);
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .support-hub {
+    width: min(683.7px, 85%);
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .support-hub__row {
+    gap: 23px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .support-hub__brand-col {
+    gap: 10px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .support-hub__brand {
+    padding: 15.36px 20.48px;
+    border-radius: 10.4px;
+    font-size: 38.4px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .support-hub__channels {
+    flex: 0 0 auto;
+    gap: 10.24px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .support-hub__line {
+    gap: 6.4px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .support-hub__badge {
+    min-width: 68px;
+    padding: 2.56px;
+    font-size: var(--pgs-type-floor, 16px);
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .support-hub__link {
+    font-size: 18px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .support-hub__link img {
+    flex-basis: 26.88px;
+    width: 26.88px;
+    height: 26.88px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .support-hub__blurb {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .pgs-picks {
+    width: 100%;
+    margin-inline: 0;
+    padding: 0 0 0 7.5%;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .pgs-picks__row {
+    flex-direction: row;
+    align-items: center;
+    gap: 19.2px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .pgs-picks__title {
+    font-size: 38.4px;
+    white-space: nowrap;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .pgs-picks__rail {
+    gap: 8px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .pgs-picks__nav {
+    gap: 9.6px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .pgs-picks__arrow,
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .pgs-picks__arrow img {
+    width: 38.4px;
+    height: 38.4px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .pgs-picks__viewport {
+    container-type: normal;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .pgs-picks__track {
+    gap: 13.33px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .pgs-picks__card {
+    flex: 0 0 422.4px;
+    width: 422.4px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .pgs-picks__link {
+    min-height: 196.8px;
+    gap: 12.8px;
+    padding: 4.8px;
+    border-radius: 12.8px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .pgs-picks__photo {
+    flex-basis: 144px;
+    width: 144px;
+    height: 186.4px;
+    border-radius: 6.4px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .pgs-picks__copy {
+    gap: 9.6px;
+    padding: 13.6px 3.2px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .pgs-picks__cta {
+    padding: 3.2px 8px;
+    font-size: var(--pgs-type-floor, 16px);
+    line-height: 1.2;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .pgs-picks__blurb--desk {
+    display: block;
+    max-width: 233.6px;
+    font-size: var(--pgs-type-floor, 16px);
+    line-height: 1.2;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .pgs-picks__blurb--phone {
+    display: none;
+  }
+}
+
+/* Hub at compact iPad: row of 3 won't fit 511 → blurb drops under, full width. */
+@media (min-width: 601px) and (max-width: 800px) {
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .support-hub__row {
+    flex-wrap: wrap;
+    row-gap: 16px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .support-hub__blurb {
+    flex: 1 1 100%;
+    width: auto;
+  }
+}
+
+/* Audit fixes (iPad-PH-audit, 2026-12-05)
+ * N2 dashboard 601–800: bar (16px text wraps 3–4 lines) covered ~42% of the shot → bar sits in flow above the
+ * shot window; window + unlock keep their desk geometry under it.
+ * N3 picks 601–~700: first card wider than the space after title + arrows → card = remaining width. */
+@media (min-width: 601px) and (max-width: 800px) {
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-dashboard__stage {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-dashboard__advantage {
+    order: -1;
+    position: relative;
+    top: auto;
+    left: auto;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-dashboard__unlock {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    align-self: flex-end;
+    margin-top: -76px;
+  }
+
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .premium-home-dashboard__shot-desk {
+    position: relative;
+    top: auto;
+    margin-top: 40px;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .premium-home-preview-shell[data-pgs-zoom-baked][data-cutover] .pgs-picks__card {
+    flex-basis: min(422.4px, calc(100vw - 7.5vw - 7.5vw - 133px - 19.2px - 38.4px - 8px));
+    width: min(422.4px, calc(100vw - 7.5vw - 7.5vw - 133px - 19.2px - 38.4px - 8px));
+  }
+}

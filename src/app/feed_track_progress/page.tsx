@@ -110,6 +110,7 @@ async function PremiumFamilyB({
         noteWindowSize={notes.windowSize}
         tipSlides={tips.wired ? tips.slides : undefined}
         resourceItems={resources.wired ? resources.items : undefined}
+        ipadLab
       />
       <PublicFooter />
     </LegacyPage>

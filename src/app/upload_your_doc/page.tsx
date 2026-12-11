@@ -85,6 +85,7 @@ async function PremiumFamilyB({
         alertItems={alertItems}
         liveRows={liveRows}
         readOnly={Boolean(state.preview)}
+        ipadLab
       />
       <PublicFooter />
     </LegacyPage>

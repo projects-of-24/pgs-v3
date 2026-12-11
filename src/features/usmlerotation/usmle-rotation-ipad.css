@@ -1,0 +1,552 @@
+/**
+ * USMLE Rotation — iPad pass (601–1366) · 2026-12-05 · live + lab (owner QC passed 2026-12-06, iPad-LIVE) (data-pgs-ipad-lab).
+ * Owner iPad Figma: file hOGQsV81xqKuasRdpdLYdM, frame 60:9227 (834 wide) — layout only.
+ * Hero = phone stack ×1.4 (column 456, top 47.88); body = desk layout at the Figma widths, capped at 85%.
+ * Fonts kept (Roboto ≥16 / Bebas ≥30).
+ * Seams: hero → first 54 · section → section 72 (margins; block padding-block 0).
+ * Notes: docs/USMLE-ROTATION-IPAD.md
+ */
+
+/* ── UR-iPad-0 · seams ── */
+@media (min-width: 601px) and (max-width: 1366px) {
+  /* Body start = default (same as Premium Home / Non-medical / medical): shell pulls up over the chrome strip,
+   * so the hero title starts at 112 + 47.88 = 160, level with the sidebar toggle start (owner QC 2026-12-05). */
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] {
+    margin-top: calc(-1 * var(--pgs-chrome-strip-pull));
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] > :is(.usmle-live, .usmle-pitch, .usmle-what, .usmle-pick, .usmle-explore, .usmle-steps, .usmle-premium, .usmle-price, .usmle-words, .usmle-docs, .usmle-outro, .usmle-hub, .usmle-picks) {
+    padding-block: 0;
+    margin-top: 72px;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] > .usmle-live {
+    margin-top: 54px;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] > .usmle-picks {
+    padding-bottom: 72px;
+  }
+}
+
+/* ── UR-iPad-1 · hero — Figma 60:9242 title · 60:9246 stats 456 · 60:9257 CTA 264 · 60:9228 stories 444 ── */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-hero {
+    padding: 47.88px 0 0;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-hero__card {
+    flex-direction: column;
+    gap: 24px;
+    width: min(456px, 85%);
+    max-width: none;
+    padding: 0;
+    background: transparent;
+    color: #000;
+    border-radius: 0;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-hero__lead {
+    gap: 24px;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-hero__title-block {
+    width: min(226.5px, 100%);
+    margin-inline: auto;
+    padding-inline: 21.6px;
+    text-align: left;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  /* "with #PGS" runs on after ROTATIONS (Figma 60:9245) → title + with as inline text */
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-hero__title-row {
+    display: block;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-hero__title {
+    display: inline;
+    color: #000;
+    font-size: 36px;
+    text-align: left;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-hero__with {
+    display: inline;
+    margin-left: 6px;
+    color: var(--usmle-purple);
+    font-size: 24px;
+    text-align: left;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-hero__subtitle {
+    max-width: 100%;
+    color: #000;
+    font-size: var(--pgs-type-floor, 16px);
+    text-align: left;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-hero__stats {
+    padding: 21.6px 24px;
+    gap: 21.6px;
+    border: 1px solid #000;
+    border-radius: 8.64px;
+    background: #fff;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-hero__stats-heading {
+    color: #000;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-hero__stats-row {
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 16.2px 42px;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-hero__stat {
+    flex-shrink: 0;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-hero__stat-value {
+    font-size: 48px;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-hero__stat-label {
+    color: #000;
+    font-size: var(--pgs-type-floor, 16px);
+    max-width: none;
+    white-space: nowrap;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-hero__cta-block {
+    align-items: stretch;
+    width: min(264px, 100%);
+    margin-inline: auto;
+    gap: 18px;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-hero__cta {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 8px;
+    font-size: var(--pgs-type-floor, 16px);
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-hero__guarantees {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-hero__guarantee {
+    color: #000;
+    font-size: var(--pgs-type-floor, 16px);
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-hero__stories {
+    flex: 1 1 auto;
+    width: calc(100% - 24px);
+    margin: 24px auto;
+    box-shadow: 0 18px 0 6px #000, 0 -18px 0 6px #000;
+    padding: 20.25px 22.5px;
+    gap: 16.2px;
+    border-color: #9747ff;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-hero__story-list {
+    gap: 13.5px;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-hero__story {
+    padding: 13.5px 24px;
+    border-radius: 21.6px;
+  }
+
+  /* Figma 60:9234 name tags: name 18 · meta at the floor */
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-hero__story-name {
+    font-size: 18px;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-hero__story-meta,
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-hero__story-meta * {
+    font-size: var(--pgs-type-floor, 16px);
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-hero__ticker {
+    padding: 10.8px 15px;
+    border-radius: 8.64px;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-hero__ticker-text--split {
+    display: none;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-hero__ticker-text--combined {
+    display: block;
+  }
+}
+
+/* ── UR-iPad-2 · body widths — Figma 60:9227 node widths, capped at 85% ── */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-pitch__inner {
+    width: min(962.4px, 85%);
+    max-width: none;
+    margin-inline: auto;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-what__intro {
+    width: min(537.6px, 85%);
+    text-align: left;
+    max-width: none;
+    margin-inline: auto;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-what__visual {
+    width: min(677.6px, 85%);
+    max-width: none;
+    margin-inline: auto;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-pick__inner {
+    width: min(561.3px, 85%);
+    max-width: none;
+    margin-inline: auto;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-explore__inner {
+    width: min(717.1px, 85%);
+    max-width: none;
+    margin-inline: auto;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-steps__track {
+    width: min(696.7px, 85%);
+    max-width: none;
+    margin-inline: auto;
+  }
+
+  /* Figma 60:9692: black band runs edge to edge; content stays on the 85% rail */
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-premium {
+    padding-block: 56px;
+    background: #000;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-premium__inner {
+    width: min(1116.8px, 85%);
+    max-width: none;
+    margin-inline: auto;
+    padding: 0;
+    border-radius: 0;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-price__fee-shell {
+    width: min(704px, 85%);
+    max-width: none;
+    margin-inline: auto;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-price__blocks {
+    width: min(520.3px, 85%);
+    max-width: none;
+    margin-inline: auto;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-words__track {
+    width: min(784px, 85%);
+    max-width: none;
+    margin-inline: auto;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-docs__layout {
+    width: min(730.2px, 85%);
+    max-width: none;
+    margin-inline: auto;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-hub {
+    padding-inline: 0;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-hub__inner {
+    width: min(683.2px, 85%);
+    max-width: none;
+    margin-inline: auto;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-picks__inner {
+    width: 85%;
+    max-width: none;
+    margin-inline: auto;
+  }
+}
+
+/* ── UR-iPad-3 · Why pick us — desk grid (title cell + 5 cards, 3 cols) on wide iPad; body type → floor 16 ── */
+@media (min-width: 801px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-pick__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-pick__why {
+    grid-column: auto;
+    min-height: 160px;
+    justify-content: center;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-pick__card-body {
+    font-size: var(--pgs-type-floor, 16px);
+  }
+
+  /* Testimonials — fixed-ratio body clipped the quote at 16px → body hugs text, row cards equal height */
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-words__body {
+    flex: 1 1 auto;
+    aspect-ratio: auto;
+  }
+}
+
+/* ── UR-iPad-4 · Docs — absolute doctor photo covered the copy at 16px (desk shows the same overlap) →
+ * photo in flow under the copy, right-aligned, same 235×347 crop ── */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-docs__panel {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 0;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-docs__doctor-wrap {
+    position: relative;
+    inset: auto;
+    align-self: flex-end;
+    margin-top: 24px;
+  }
+}
+
+/* ── UR-iPad-5 · Figma 60:9309 pitch 01–05 in one row (770) on wide iPad — Figma margins, 85% would squeeze 5 items ── */
+@media (min-width: 801px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-pitch__inner {
+    width: min(770px, calc(100% - 64px));
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-pitch__list {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-pitch__item {
+    flex: 1 1 0;
+    max-width: none;
+  }
+
+  /* Docs — Figma 60:9820: panel 403.8 · portrait 269.4 · doctor photo hangs below the panel */
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-docs__layout {
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-docs__panel {
+    flex: 0 1 403.8px;
+    min-height: 0;
+    margin-bottom: 96px;
+    overflow: visible;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-docs__doctor-wrap {
+    margin-bottom: -96px;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-docs__portrait-wrap {
+    flex: 0 1 269.4px;
+    max-width: none;
+    margin-top: 86.4px;
+  }
+}
+
+/* ── UR-iPad-6 · compact iPad 601–800: rows that can't fit stack (audit C5) ── */
+@media (min-width: 601px) and (max-width: 800px) {
+  /* Premium: one column in the phone order (intro · slogan · checks · callout · online · journey) */
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-premium__grid {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-premium__slogan--desktop {
+    display: none;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-premium__slogan--mobile {
+    display: block;
+    order: 2;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-premium__intro-block { order: 1; }
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-premium__checks { order: 3; max-width: none; }
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-premium__callout { order: 4; max-width: 420px; }
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-premium__online { order: 5; max-width: none; }
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-premium__journey { order: 6; max-width: 420px; }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-premium__intro-copy {
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  /* Steps: one card per row, centred */
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-steps__track {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-steps__track > * {
+    width: 100%;
+    max-width: 420px;
+    flex: 0 0 auto;
+  }
+
+  /* Testimonials: 2 + 1, centred */
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-words__track {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-words__card {
+    flex: 0 0 calc(50% - 4px);
+    max-width: none;
+  }
+
+  /* Docs: portrait under the panel, both on the rail */
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-docs__layout {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-docs__panel {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-docs__portrait-wrap {
+    flex: 0 0 auto;
+    width: min(269.4px, 100%);
+    max-width: none;
+    margin: 0;
+  }
+}
+
+/* ── UR-iPad-7 · Docs module = desk × 0.8 (Figma 60:9821 panel 403.8 = desk 505 × 0.8) —
+ * inner geometry scales with the panel: padding 50/72 → 40/57.6 · title 232 → 185.6 (Bebas 38.4 → 30.7, floor 30) ·
+ * CTA 236 → 188.8 · body 365 → 292 · doctor 235×386 → 188.2×308.5 (crop 657×394 → 525.6×315.2). Desk-lock 14px copy kept. ── */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-docs__panel {
+    padding: 40.3px 41.6px 0 57.6px;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-docs__title {
+    margin-bottom: 38.4px;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-docs__title--desktop {
+    max-width: 185.6px;
+    font-size: 30.72px;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-docs__cta {
+    width: 188.8px;
+    min-height: 38.6px;
+    margin-bottom: 12.8px;
+    padding: 12.8px 15.2px;
+    border-radius: 10.24px;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-docs__inbox {
+    margin-bottom: 16px;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-docs__body {
+    max-width: 304.6px;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-docs__doctor-wrap {
+    width: 188.16px;
+    height: 308.48px;
+    margin-top: 19.2px;
+    margin-right: -13.9px;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-docs__doctor {
+    width: 525.6px;
+    height: 315.2px;
+    margin-left: -168px;
+    margin-top: -3.2px;
+  }
+}
+
+/* ── UR-iPad-8 · #PurplePremium band fits one screen (owner QC 2026-12-05) — display type clamped down
+ * (Bebas floor 30), band padding clamped, graph capped; ≥1024 uses the desk 3-col grid ── */
+@media (min-width: 801px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-premium {
+    padding-block: clamp(40px, 3.6vw, 48px);
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-premium__head {
+    margin-bottom: 20px;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-premium__eyebrow {
+    font-size: clamp(30px, 2.4vw, 32px);
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-premium__title {
+    font-size: clamp(44px, 4vw, 54px);
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-premium__slogan {
+    font-size: clamp(30px, 2.4vw, 32px);
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-premium__online-lead {
+    font-size: clamp(18px, 1.5vw, 20px);
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-premium__online-support {
+    font-size: clamp(22px, 1.8vw, 24px);
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-premium__grid {
+    gap: 18px 24px;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-premium__callout-inner {
+    min-height: 0;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-premium__journey {
+    justify-self: center;
+    max-width: min(340px, 100%);
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-premium__grid {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-areas:
+      "slogan intro callout"
+      "slogan checks journey"
+      ". online journey";
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-premium__slogan--desktop {
+    max-width: 230px;
+  }
+
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-premium__callout,
+  html[data-pgs-zoom-free] .usmle-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .usmle-premium__journey {
+    justify-self: start;
+    max-width: min(360px, 100%);
+  }
+}

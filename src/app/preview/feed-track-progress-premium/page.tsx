@@ -78,6 +78,7 @@ export default async function FeedTrackProgressPremiumPreviewPage() {
         noteWindowSize={notes.wired ? notes.windowSize : undefined}
         tipSlides={tips.wired ? tips.slides : undefined}
         resourceItems={resources.wired ? resources.items : undefined}
+        ipadLab
       />
       <PublicFooter />
     </LegacyPage>

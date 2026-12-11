@@ -1,0 +1,313 @@
+/**
+ * Student feed (Premium) — iPad pass (601–1366) · 2026-12-06 · live + lab (owner QC passed 2026-12-06, iPad-LIVE) ([data-pgs-ipad-lab]).
+ * Figma: ipad file hOGQsV81xqKuasRdpdLYdM · frame 66:6865 (834). Figma = layout; fonts ours.
+ * Notes: docs/STUDENT-FEED-IPAD.md
+ */
+
+/* ── SF-iPad-1 · identity = phone card ×1.5 (Figma 66:6866 · 270×405), body start 47.88 ── */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-identity {
+    padding-top: 47.88px;
+    padding-bottom: 0;
+    padding-inline: 0;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-identity__desktop {
+    display: none;
+  }
+
+  /* phone card 180×270 → ×1.5 = 270×405 (geometry + type together = the phone card zoomed out) */
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-identity__mobile {
+    display: flex;
+    height: 270px;
+    zoom: 1.5;
+  }
+}
+
+/* ── SF-iPad-2 · Top picks = collapsed bar 454.5 (Figma 66:6867), expands on tap like phone ── */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-preview-shell__mid-band {
+    margin-top: 54px;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-top-picks {
+    padding-inline: 0;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-top-picks__card {
+    width: min(454.5px, 85%);
+    max-width: none;
+    margin-inline: auto;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-top-picks.is-collapsed .student-feed-top-picks__card {
+    height: auto;
+    min-height: 0;
+  }
+
+  /* owner QC "jump": one header box in both states (was 30/12 collapsed vs 20/16-12 open) */
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-top-picks__header,
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-top-picks.is-collapsed .student-feed-top-picks__header {
+    padding: 12px 30px;
+  }
+
+  /* before the width query runs the server markup is "open" → hold the collapsed bar (no load jump) */
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-top-picks:not([data-collapse-ready]) .student-feed-top-picks__list {
+    display: none;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-top-picks:not([data-collapse-ready]) .student-feed-top-picks__card {
+    height: auto;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-top-picks:not([data-collapse-ready]) .student-feed-top-picks__header {
+    border-bottom-color: transparent;
+  }
+
+  /* owner QC: minimum text here 14 (desk 12.8 / 12 / 11.2 / 9.6) — title 16 */
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-top-picks__title,
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-top-picks__chevron {
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-top-picks__row-title {
+    font-size: 14px;
+    line-height: 18px;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-top-picks__status,
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-top-picks__tag {
+    font-size: 14px;
+    line-height: 18px;
+  }
+
+  /* chip hugs the 14px label */
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-top-picks__status {
+    width: auto;
+    flex: none;
+    padding-inline: 8px;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-top-picks__tag-dot {
+    width: 12px;
+    height: 12px;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-top-picks.is-open .student-feed-top-picks__card {
+    height: 442px;
+  }
+
+  /* owner QC: open list was the phone 257 column centred in the 454 card → rows fill the card (inset 30 = header) */
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-top-picks__list {
+    width: 100%;
+    max-width: none;
+    padding-inline: 30px;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-top-picks__copy,
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-top-picks__row-title {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+  }
+
+  /* audit F1 — on iPad the title is the bar's toggle: 72×19 → full-height 44 target (WCAG 2.5.8) */
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-top-picks__title-btn {
+    min-height: 44px;
+    flex: 1 1 auto;
+  }
+}
+
+/* ── SF-iPad-3 · Quick dashboard 499.6 (66:7084) · Notes 248.8 (66:7395) ── */
+@media (min-width: 601px) and (max-width: 1366px) {
+  /* owner QC: Figma 499.6 leaves 109 tiles → "Tuition Receipt Uploaded" 3 lines at 16px, uneven tiles.
+   * Desk frame 617 (tiles ≤144) keeps every label on 2 lines; rows share one height, foot pinned to the bottom. */
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-qd__frame {
+    width: min(617px, 85%);
+    max-width: none;
+    margin-inline: auto;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-qd__grid {
+    grid-auto-rows: 1fr;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-qd__tile {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-qd__foot {
+    margin-top: auto;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-notes {
+    width: 248.8px;
+    max-width: 85%;
+  }
+}
+
+/* ── SF-iPad-4 · Where you stand: title 499.6 · grey panels 618.8 · black uni band 681.7 (wider than grey) · tiles 150.5 (66:7168) ── */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-wys {
+    margin-top: 72px;
+    padding-top: 0;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-wys__header {
+    width: min(499.6px, 85%);
+    max-width: none;
+    margin-inline: auto;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-wys__intro {
+    width: auto;
+    max-width: none;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-wys__prep,
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-wys__tasks {
+    width: min(618.8px, calc(85% - 62.9px));
+    max-width: none;
+    margin-inline: auto;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-wys__finalized {
+    width: min(681.7px, 85%);
+    max-width: none;
+    margin-inline: auto;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-wys__uni-grid {
+    grid-template-columns: repeat(3, 150.5px);
+    gap: 11.1px 12.4px;
+  }
+
+}
+
+/* Figma keeps the card pairs side by side: Onboarding 228.6 │ June 220.6 · Documents 213.8 │ Uni shortlist 213.8 (gap 16).
+ * Needs ≥ 801: at 601–800 the 16px copy would squeeze to one word per line → older wrap stays. */
+@media (min-width: 801px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-wys__prep-cards,
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-wys__status-cards {
+    flex-wrap: nowrap;
+    gap: 16px;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-wys__prep-cards > .student-feed-wys__card,
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-wys__status-cards > .student-feed-wys__card {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+    width: auto;
+  }
+}
+
+/* ── SF-iPad-5 · comments 616.2 (66:7308) · upcoming events 602 = calendar 276 + cards 299 (66:7107) ── */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-comments {
+    margin-top: 72px;
+    padding-top: 0;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-comments__head,
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-comments__card-wrap {
+    width: min(616.2px, 85%);
+    max-width: none;
+    margin-inline: auto;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-comments__card {
+    width: 100%;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-ue {
+    margin-top: 72px;
+    padding-top: 0;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-ue__layout {
+    width: min(602px, 85%);
+    max-width: none;
+    margin-inline: auto;
+    justify-content: space-between;
+    gap: 27px;
+  }
+}
+
+/* calendar 276 │ cards 299 side by side needs ≥ 801; 601–800 = calendar over cards (older wrap) */
+@media (min-width: 801px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-ue__layout {
+    flex-wrap: nowrap;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-ue__calendar {
+    flex: 0 0 276px;
+    width: 276px;
+    padding: 15.55px;
+  }
+
+  /* 7 columns share the 245 inner width (Figma day cell 35) — cells were fixed 43 */
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-ue__dow,
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-ue__grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-ue__grid {
+    column-gap: 3px;
+  }
+
+  /* owner QC: day chips fill their column (were shrinking to the number) */
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-ue__grid > *,
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-ue__dow > * {
+    width: 100%;
+    min-width: 0;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-ue__cards {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+    width: auto;
+  }
+}
+
+/* ── SF-iPad-0 · seams — no stacked bottom padding before the 72 margins ── */
+@media (min-width: 601px) and (max-width: 1366px) {
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-mid-cluster,
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-wys,
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-comments {
+    padding-bottom: 0;
+  }
+}
+
+/* ── SF-iPad-6 · compact iPad 601–800 — grey panels on the 85% rail like the uni band; unis 2 per row ── */
+@media (min-width: 601px) and (max-width: 800px) {
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-wys__prep,
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-wys__tasks {
+    width: 85%;
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-wys__uni-grid {
+    /* two tiles share what the meta column leaves (≈283 @601) — max Figma 150.5 */
+    grid-template-columns: repeat(2, minmax(0, 150.5px));
+  }
+
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-ue__layout {
+    justify-content: center;
+  }
+
+  /* audit F4 — stacked Where-you-stand cards share one edge */
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-wys__prep-cards > .student-feed-wys__card,
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-wys__status-cards > .student-feed-wys__card {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  /* audit F3 — "Future task preview" heading clear of the first task panel */
+  html[data-pgs-zoom-free] .student-feed-preview-shell[data-pgs-zoom-baked][data-pgs-module][data-pgs-ipad-lab] .student-feed-wys__task-block + .student-feed-wys__task-block {
+    margin-top: 24px;
+  }
+}

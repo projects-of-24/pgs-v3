@@ -12,6 +12,9 @@ import { UniTieupIntro } from "./uni-tieup-intro";
 import "./uni-tieup-preview-shell.css";
 /* ZOOM-15 (2026-12-03): generated ×0.9 bake — only active on zoom-free routes (docs/ZOOM-REMOVAL-PLAN.md) */
 import "./uni-tieup-zoom-baked.css";
+/* iPad 601–1366 (live + lab (owner QC passed 2026-12-06, iPad-LIVE)): shared face cards on iPad = desk rules (generated) + page iPad pass */
+import "@/features/purple-events/face-card/face-ipad-desk.css";
+import "./uni-tieup-ipad.css";
 
 type UniTieupPreviewShellProps = {
   /** Live route — same body as preview; marks `data-cutover=LIVE`. */
@@ -30,6 +33,7 @@ export function UniTieupPreviewShell({ live = false }: UniTieupPreviewShellProps
       data-block-gate="ut4"
       data-cutover={live ? "LIVE" : "preview"}
       data-pgs-zoom-baked=""
+      data-pgs-ipad-faces="desk"
     >
       <div className="uni-tieup-preview-shell__body">
         <div

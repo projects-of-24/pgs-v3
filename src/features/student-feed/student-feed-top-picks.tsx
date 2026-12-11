@@ -109,6 +109,8 @@ type Props = {
   picks?: StudentFeedTopPick[];
   /** Desktop starts open; mobile starts collapsed unless overridden. */
   defaultOpen?: boolean;
+  /** Width query where the bar starts collapsed and toggles (phone default). iPad lab passes ≤1366 (Figma 66:6867). */
+  collapseQuery?: string;
 };
 
 function sortPicks(picks: StudentFeedTopPick[], mode: SortMode): StudentFeedTopPick[] {
@@ -124,29 +126,35 @@ function sortPicks(picks: StudentFeedTopPick[], mode: SortMode): StudentFeedTopP
 
 export function StudentFeedTopPicks({
   picks = STUDENT_FEED_TOP_PICKS_FIXTURE,
-  defaultOpen
+  defaultOpen,
+  collapseQuery = "(max-width: 600px)"
 }: Props) {
   const listId = useId();
   const menuId = useId();
   // Desktop Figma is expanded; mobile starts collapsed (owner shrink).
   const [open, setOpen] = useState(defaultOpen ?? true);
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
+  /** Set once the width query has run — lets CSS hold the collapsed look until then (no open→closed jump on load). */
+  const [ready, setReady] = useState(false);
   const [sortMode, setSortMode] = useState<SortMode>("figma");
 
   useEffect(() => {
     if (defaultOpen !== undefined) return;
-    const mq = window.matchMedia("(max-width: 600px)");
-    const sync = () => setOpen(!mq.matches);
+    const mq = window.matchMedia(collapseQuery);
+    const sync = () => {
+      setOpen(!mq.matches);
+      setReady(true);
+    };
     sync();
     mq.addEventListener("change", sync);
     return () => mq.removeEventListener("change", sync);
-  }, [defaultOpen]);
+  }, [defaultOpen, collapseQuery]);
 
   const ordered = useMemo(() => sortPicks(picks, sortMode), [picks, sortMode]);
 
   const toggleOpen = () => {
     // Mobile only: collapsed bar expands. Desktop stays expanded (Figma).
-    if (typeof window !== "undefined" && window.matchMedia("(max-width: 600px)").matches) {
+    if (typeof window !== "undefined" && window.matchMedia(collapseQuery).matches) {
       setOpen((v) => !v);
     } else {
       setOpen(true);
@@ -156,6 +164,7 @@ export function StudentFeedTopPicks({
   return (
     <section
       className={`student-feed-top-picks${open ? " is-open" : " is-collapsed"}`}
+      data-collapse-ready={ready ? "" : undefined}
       data-pgs-module="student-feed-top-picks"
       data-figma-desktop="18375:10739"
       data-figma-mobile="206:5883"
