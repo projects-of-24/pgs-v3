@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_REFERRAL_INTEREST, emailError, nameError, phoneError, REFERRAL_INTERESTS, validateJoinTeam } from "./join-team-fields";
+import { emailError, nameError, phoneError, validateJoinTeam } from "./join-team-fields";
 import { buildZohoLeadPayload, createZohoLead, splitName } from "@/lib/integrations/zoho-crm";
 
 const valid = { name: "Priya Sharma", email: "Priya@Example.com", phone: "+91 98000 00000", referralInterest: "Reshare Courses", sourcePage: "/about" };
@@ -53,10 +53,11 @@ describe("validateJoinTeam", () => {
     (email) => expect(emailError(email)).not.toBe("")
   );
 
-  it("only allows the three referral options, with Reshare Courses as default", () => {
-    expect(DEFAULT_REFERRAL_INTEREST).toBe("Reshare Courses");
-    expect(REFERRAL_INTERESTS).toEqual(["Reshare Courses", "Introduce Students", "University Tie-Up"]);
-    expect(validateJoinTeam({ ...valid, referralInterest: "Reshare Webinars" }).ok).toBe(false);
+  it("needs a referral option; the API checks it against the current list", () => {
+    expect(validateJoinTeam({ ...valid, referralInterest: "Reshare Webinars" }).ok).toBe(true);
+    const missing = validateJoinTeam({ ...valid, referralInterest: " " });
+    expect(missing.ok).toBe(false);
+    if (!missing.ok) expect(Object.keys(missing.errors)).toEqual(["referralInterest"]);
   });
 });
 

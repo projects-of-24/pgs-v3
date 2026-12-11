@@ -10,7 +10,7 @@
  * "Join The Team!" opens the owned Join the Team popup (2026-12-02). The legacy
  * Investor Access popup (joinPremiumModal) is parked: markup kept, no trigger.
  */
-import { openJoinTeamPopup } from "@/features/join-team/join-team-popup";
+import { openPopup } from "@/features/popups/popup-open";
 
 declare global {
   interface Window {
@@ -45,7 +45,7 @@ export function PublicFooter(_props: PublicFooterProps = {}) {
                   type="button"
                   className="btn btn-join"
                   data-join-team-open=""
-                  onClick={openJoinTeamPopup}
+                  onClick={() => openPopup("join-team")}
                 >
                   Join The
                   <br className="pgs-join-br" />

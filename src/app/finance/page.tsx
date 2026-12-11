@@ -3,7 +3,7 @@
  * Same tree as `/preview/finance`: <PublicHeader/> · <PublicStrip/> · FinancePreviewShell (live) · <PublicFooter/>.
  * CSS = owned split (layout.tsx OWNED_SPLIT_ROUTES); no Hostinger style.css / responsive.css,
  * no Hostinger main.js / vendors.min.js, no chrome HTML strings.
- * Eligibility CTA popup = DEFERRED to popup pass (visual button only).
+ * Eligibility CTA opens the loan check popup (src/features/loan-check).
  */
 import { LegacyPage } from "@/components/legacy-page";
 import { FinancePreviewShell } from "@/features/finance/finance-preview-shell";

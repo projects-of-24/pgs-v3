@@ -7,6 +7,7 @@
  * ISSUE: below PGS type floor
  * PGS IMPLEMENTATION: CTA/body/stat labels ≥16px on both bands; layout stays Figma
  */
+import { PopupButton } from "@/features/popups/popup-button";
 import { UNI_TIEUP_HERO } from "./content";
 import "./uni-tieup-hero.css";
 
@@ -44,9 +45,9 @@ export function UniTieupHero() {
               ))}
             </h2>
             <p className="uni-tieup-hero__body">{c.body}</p>
-            <a className="uni-tieup-hero__cta" href={c.ctaHref}>
+            <PopupButton popup="partnership" className="uni-tieup-hero__cta">
               {c.cta}
-            </a>
+            </PopupButton>
           </div>
 
           <div className="uni-tieup-hero__impact">

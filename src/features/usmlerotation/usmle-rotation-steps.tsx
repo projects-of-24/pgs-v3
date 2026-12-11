@@ -2,6 +2,7 @@
  * Book Your USCE in 3 Easy Steps.
  * Desktop Figma 18760:12557 · mobile 18760:11574 (owner B: horizontal snap-scroll).
  */
+import { PopupButton } from "@/features/popups/popup-button";
 import { USMLE_ROTATION_STEPS } from "./content";
 import "./usmle-rotation-steps.css";
 
@@ -20,9 +21,9 @@ export function UsmleRotationSteps() {
         <h2 id="usmle-steps-heading" className="usmle-steps__title">
           {c.title}
         </h2>
-        <button type="button" className="usmle-steps__cta">
+        <PopupButton popup="rotation-enquiry" className="usmle-steps__cta">
           {c.ctaLabel}
-        </button>
+        </PopupButton>
       </div>
 
       <ol className="usmle-steps__track" aria-label="Three easy steps">

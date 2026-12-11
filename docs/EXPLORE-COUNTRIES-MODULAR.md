@@ -167,7 +167,8 @@ Approximate **gap between block boxes** (Figma from frame Y/heights · lab = DOM
 | **CMS** | `#Pgs picks` on route | Wire `picks` prop on preview/live like Premium Home (`getPublished…` / `pgs_picks`). |
 | **CMS** | Body copy / country assets | Fixtures in `content.ts` — CMS slots later if owner wants. |
 | **Wire** | Hero “Set Up a Quick Call” | Visual only · **popup pass**. |
-| **Wire** | Expense “Request it here” | Visual only until expense/popup backend pass. |
+| **Wire** | Expense “Request it here” | **DONE (2026-12-11):** opens Financial blueprint (`src/features/financial-blueprint/`, Figma popup-pgs-for-development `0:1885` / `0:1889`). Leads: `financial_leads` + Zoho (Lead_Source FINANCIAL_BLUEPRINTS) + Resend alert. Options: `financial_drop_down`, edited at `/ops/popups`. |
+| **OPEN** | Expense checklist email | The popup says “Your study abroad expense checklist is on its way” (Figma copy). Nothing emails a checklist yet: needs the file, or other words, before it goes live. |
 | **Band** | iPad 601–1366 | **Deferred** — not mauve-panel hero. |
 | **Surf** | Live `/explorecountries` | **H-R LIVE DONE** — React chrome + OWNED_SPLIT + modular body. |
 | **EM** | ~~Motion~~ | **Removed** 2026-10-10 — no page animations. Picks carousel scroll unchanged (shared). Swipe = GIF asset. |

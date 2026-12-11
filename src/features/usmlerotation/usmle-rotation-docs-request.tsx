@@ -2,6 +2,7 @@
  * Docs / expense request — owner C band-split.
  * Desktop Figma 18760:12899 · mobile Figma 18760:11839.
  */
+import { PopupButton } from "@/features/popups/popup-button";
 import { USMLE_ROTATION_DOCS_REQUEST } from "./content";
 import "./usmle-rotation-docs-request.css";
 
@@ -30,9 +31,9 @@ export function UsmleRotationDocsRequest() {
             </span>
           </h2>
 
-          <a className="usmle-docs__cta" href={c.ctaHref}>
+          <PopupButton popup="rotation-documents" className="usmle-docs__cta">
             {c.desktop.cta}
-          </a>
+          </PopupButton>
 
           <p className="usmle-docs__inbox usmle-docs__inbox--desktop">{c.desktop.inbox}</p>
           <p className="usmle-docs__inbox usmle-docs__inbox--mobile">{c.mobile.inbox}</p>

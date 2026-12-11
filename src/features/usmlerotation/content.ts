@@ -415,7 +415,6 @@ export const USMLE_ROTATION_DOCS_REQUEST = {
   },
   doctorAlt: "Doctor reviewing documentation",
   portraitAlt: "Student with phone",
-  ctaHref: "#",
 } as const;
 
 /**

@@ -4,7 +4,7 @@
  * CSS = owned split (layout.tsx OWNED_SPLIT_ROUTES); no Hostinger style.css / responsive.css,
  * no Hostinger main.js / vendors.min.js, no chrome HTML strings.
  * Login sends the student back to /scholarship after signing in.
- * Book / Find CTAs + pager = DEFERRED to popup pass (visual-only).
+ * "apply with #PGS" and the Find CTA open popups. Book CTA + pager = still visual-only.
  */
 import { LegacyPage } from "@/components/legacy-page";
 import { ScholarshipPreviewShell } from "@/features/scholarship/scholarship-preview-shell";

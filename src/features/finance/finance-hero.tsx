@@ -3,9 +3,10 @@
  * Desktop Figma card `17041:17699` · title `17041:17703` · bullets `17041:17704`.
  * Mobile stack: card → title + bullets (`217:5275` / `217:5296`).
  * Owned CSS only. Bands >1366 · ≤600; iPad deferred.
- * CTA is visual only — Eligibility popup deferred to **popup pass** (not W2a).
+ * CTA opens the loan check popup (`src/features/loan-check/loan-check-content.ts`).
  */
 import { FINANCE_HERO } from "./content";
+import { PopupButton } from "@/features/popups/popup-button";
 import "./finance-hero.css";
 
 export function FinanceHero() {
@@ -16,7 +17,6 @@ export function FinanceHero() {
       className="finance-hero"
       data-pgs-module="finance-hero"
       data-block-gate="f1"
-      data-popup-deferred="eligibility"
       role="region"
       aria-labelledby="finance-hero-title"
     >
@@ -33,9 +33,9 @@ export function FinanceHero() {
             />
           </div>
           <p className="finance-hero__card-lead">{c.cardLead}</p>
-          <button type="button" className="finance-hero__cta">
+          <PopupButton popup="loan-check" className="finance-hero__cta">
             {c.ctaLabel}
-          </button>
+          </PopupButton>
         </aside>
 
         <div className="finance-hero__copy">

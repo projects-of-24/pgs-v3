@@ -3,6 +3,7 @@
  * Desktop: 18760:12302 · Mobile title: 18760:11359 · Mobile stats: 18760:11363
  * Scoped CSS bands: >1366 · 601–1366 · ≤600. Live /usmlerotation untouched.
  */
+import { PopupButton } from "@/features/popups/popup-button";
 import { USMLE_ROTATION_HERO } from "./content";
 import "./usmle-rotation-hero.css";
 
@@ -42,9 +43,9 @@ export function UsmleRotationHero() {
           </div>
 
           <div className="usmle-hero__cta-block">
-            <button type="button" className="usmle-hero__cta">
+            <PopupButton popup="rotation-enquiry" className="usmle-hero__cta">
               {c.ctaLabel}
-            </button>
+            </PopupButton>
             <ul className="usmle-hero__guarantees">
               {c.guarantees.map((item) => (
                 <li key={item} className="usmle-hero__guarantee">

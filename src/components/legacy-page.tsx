@@ -3,7 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ViewportWidthOverlay } from "@/features/countries/viewport-width-overlay";
-import { openJoinTeamPopup } from "@/features/join-team/join-team-popup";
+import { openPopup } from "@/features/popups/popup-open";
 import { signOutAndNavigate } from "@/lib/logout-navigation";
 
 type Props = {
@@ -840,7 +840,7 @@ export function LegacyPage({ html, page, studentState="anonymous", children }: P
       // Investor Access (#joinPremiumModal) is parked: markup kept, no trigger.
       if (target.closest(".btn-join, [data-join-team-open]")) {
         event.preventDefault();
-        openJoinTeamPopup();
+        openPopup("join-team");
         return;
       }
 

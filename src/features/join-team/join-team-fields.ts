@@ -1,18 +1,14 @@
 /**
  * Join the Team popup — shared field rules (browser + server).
- * Options must match the website_leads check constraint and the Zoho
- * Referral_Interest picklist values.
+ * The referral options are data (join_team_drop_down table, edited at /ops/popups). They should
+ * also exist in the Zoho Referral_Interest picklist.
  */
-
-export const REFERRAL_INTERESTS = ["Reshare Courses", "Introduce Students", "University Tie-Up"] as const;
-export type ReferralInterest = (typeof REFERRAL_INTERESTS)[number];
-export const DEFAULT_REFERRAL_INTEREST: ReferralInterest = "Reshare Courses";
 
 export type JoinTeamInput = {
   name: string;
   email: string;
   phone: string;
-  referralInterest: ReferralInterest;
+  referralInterest: string;
   sourcePage: string;
 };
 
@@ -86,6 +82,8 @@ export function phoneError(phone: string): string {
   return "";
 }
 
+export const CHOOSE_REFERRAL = "Choose a referral type.";
+
 export function validateJoinTeam(raw: Record<string, unknown>): JoinTeamValidation {
   const name = text(raw.name, 120);  // trimmed; length rule checked in nameError
   const email = text(raw.email, 254).toLowerCase();
@@ -100,8 +98,8 @@ export function validateJoinTeam(raw: Record<string, unknown>): JoinTeamValidati
   if (emailProblem) errors.email = emailProblem;
   const phoneProblem = phoneError(phone);
   if (phoneProblem) errors.phone = phoneProblem;
-  if (!REFERRAL_INTERESTS.includes(interest as ReferralInterest)) errors.referralInterest = "Choose a referral type.";
+  if (!interest) errors.referralInterest = CHOOSE_REFERRAL;
 
   if (Object.keys(errors).length) return { ok: false, errors };
-  return { ok: true, value: { name, email, phone, referralInterest: interest as ReferralInterest, sourcePage } };
+  return { ok: true, value: { name, email, phone, referralInterest: interest, sourcePage } };
 }

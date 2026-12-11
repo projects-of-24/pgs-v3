@@ -41,7 +41,7 @@ Source: `src/features/uni-tieup/uni-tieup-preview-shell.tsx`
 | UT4 | `#higlights` | `uni-tieup-highlights` → shared `PremiumHighlights` | `uni-tieup-highlights.*` |
 
 Figma: desk `17067:11021` · mob `524:6634`.  
-Partner CTA removed from Figma (no mob) — not on this page.  
+“Partner With Us” (UT2 hero) opens the **Partnership enquiry** popup: `src/features/partnership/`, Figma popup-pgs-for-development `0:1996` / `0:2000`. Leads: `partnership_leads` + Zoho (Lead_Source PARTNERSHIP_ENQUIRY) + Resend alert. Switches: `partnership_aiming_dropdown`, edited at `/ops/popups`. It was an email link to partnerships@purpleguide.study before.  
 Copy/constants: `src/features/uni-tieup/content.ts`  
 Assets: `public/assets/img/uni-tieup/`
 
@@ -61,6 +61,7 @@ Assets: `public/assets/img/uni-tieup/`
 |---|---|---|
 | 2026-09-22 | **UT1–UT4** | Intro → Hero → Initiatives → Highlights in preview lab. |
 | 2026-09-22 | **CUTOVER** | Live `/unitieup` → modular shell (`live`). Hostinger unhooked (archive kept). Generator entry retired. |
+| 2026-12-11 | **Partner popup** | “Partner With Us” opens the Partnership enquiry popup (owner). |
 
 ---
 

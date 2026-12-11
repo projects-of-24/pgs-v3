@@ -64,7 +64,7 @@ export function PremiumPlab2Shell({ live = false, picks = [] }: PremiumPlab2Shel
         <PremiumPlabKnow />
         <PremiumPlabGuide />
         <PremiumHighlights />
-        <PremiumExpense />
+        <PremiumExpense popup="medical-finance" />
         <PremiumPlabDashboard />
         <PremiumEnroll content={PREMIUM_ENROLL_CARD} />
         <PremiumQuestions />

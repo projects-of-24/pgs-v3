@@ -76,15 +76,19 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  margin: 0;
   padding: 8px;
+  border: 0;
   border-radius: 8px;
   background: #000;
   color: #fff;
+  font-family: Roboto, system-ui, sans-serif;
   font-weight: 600;
   font-size: var(--uni-tieup-type-floor);
   line-height: 16px;
   letter-spacing: 0.08px;
   text-decoration: none;
+  cursor: pointer;
 }
 
 .uni-tieup-hero__cta:focus-visible {

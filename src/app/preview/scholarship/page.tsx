@@ -3,7 +3,7 @@
  * Header = <PublicHeader/> · Strip = <PublicStrip/> · Body = ScholarshipPreviewShell (QC'd, untouched)
  * Footer = <PublicFooter/>. No chrome HTML strings on this route.
  * CSS = still Hostinger until Step 2 (layout.tsx OWNED_SPLIT_ROUTES).
- * Book / Find CTAs + pager = DEFERRED to popup pass (visual only).
+ * "apply with #PGS" and the Find CTA open popups. Book CTA + pager = still visual only.
  * Live `/scholarship` is untouched until CUTOVER.
  */
 import { LegacyPage } from "@/components/legacy-page";

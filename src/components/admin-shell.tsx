@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Activity,
+  AppWindow,
   Bell,
   BookOpen,
   BriefcaseBusiness,
@@ -143,6 +144,16 @@ const liveItems: LiveNavItem[] = [
   },
   {
     kind: "live",
+    href: "/ops/popups",
+    label: "Popups",
+    permission: "overview.read",
+    icon: AppWindow,
+    superAdminOnly: true,
+    group: "admin",
+    adminTone: "users"
+  },
+  {
+    kind: "live",
     href: "/studio/profile",
     label: "Edit Profile",
     permission: "overview.read",
@@ -239,6 +250,7 @@ const sectionTitles: Record<string, string> = {
   "/ops/team/invite": "Invite staff",
   "/ops/admin/users": "User Management",
   "/ops/leads": "Leads",
+  "/ops/popups": "Popups",
   "/ops/notifications": "Notifications",
   "/ops/activity": "Activity",
   "/ops/admin-panel": "Admin Panel",

@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import Script from "next/script";
 import type { ReactNode } from "react";
 import { StudentSidebarStateProvider } from "@/components/student-sidebar-state-provider";
-import { JoinTeamPopup } from "@/features/join-team/join-team-popup";
+import { PopupHost } from "@/features/popups/popup-host";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -123,7 +123,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           data-pgs-workspace={isWorkspaceSurface ? "1" : undefined}
         >
         <StudentSidebarStateProvider>{children}</StudentSidebarStateProvider>
-        {!isWorkspaceSurface ? <JoinTeamPopup /> : null}
+        {!isWorkspaceSurface ? <PopupHost /> : null}
         {!skipLegacyChromeScripts ? (
           <>
             <Script src="/assets/js/jquery.js" strategy="beforeInteractive" />

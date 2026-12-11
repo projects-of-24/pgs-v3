@@ -65,7 +65,7 @@ Chrome = LOCKED. Do not rebuild.
 
 | Item | Note |
 |---|---|
-| **Check Your Eligibility** | Hostinger opened `#applicantPremiumModal` (loan-check form). **Do not wire in backend gates.** Ship in dedicated **popup pass**. Button stays visual-only until then. |
+| **Check Your Eligibility** | **DONE (2026-12-11):** opens the loan check popup (`src/features/loan-check/`). Leads: `loan_leads` + Zoho (Lead_Source LOAN) + Resend alert. Options: `/ops/popups`. |
 | Talk CTA deep wire | Still visual `button` (was `href="#"`). Optional later — not a modal in Figma. |
 | Logo click URLs | Owner: image swap only (W1). |
 | iPad band | 601–1366 deferred. |

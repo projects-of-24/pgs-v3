@@ -4,23 +4,23 @@ set local search_path = public, extensions;
 select plan(13);
 
 -- ── shape ──────────────────────────────────────────────────────────────────
-select has_table('public', 'website_leads', 'website_leads table exists');
-select col_default_is('public', 'website_leads', 'lead_source', 'JOIN THE TEAM', 'lead_source defaults to JOIN THE TEAM');
-select col_default_is('public', 'website_leads', 'sync_status', 'PENDING', 'sync_status defaults to PENDING');
+select has_table('public', 'join_team_leads', 'join_team_leads table exists');
+select col_default_is('public', 'join_team_leads', 'lead_source', 'JOIN THE TEAM', 'lead_source defaults to JOIN THE TEAM');
+select col_default_is('public', 'join_team_leads', 'sync_status', 'PENDING', 'sync_status defaults to PENDING');
 
 -- ── no direct browser access ───────────────────────────────────────────────
-select is(has_table_privilege('anon', 'public.website_leads', 'SELECT'), false, 'anon cannot read website_leads');
-select is(has_table_privilege('anon', 'public.website_leads', 'INSERT'), false, 'anon cannot insert website_leads');
-select is(has_table_privilege('authenticated', 'public.website_leads', 'INSERT'), false, 'authenticated cannot insert website_leads');
-select is(has_table_privilege('authenticated', 'public.website_leads', 'UPDATE'), false, 'authenticated cannot update website_leads');
+select is(has_table_privilege('anon', 'public.join_team_leads', 'SELECT'), false, 'anon cannot read join_team_leads');
+select is(has_table_privilege('anon', 'public.join_team_leads', 'INSERT'), false, 'anon cannot insert join_team_leads');
+select is(has_table_privilege('authenticated', 'public.join_team_leads', 'INSERT'), false, 'authenticated cannot insert join_team_leads');
+select is(has_table_privilege('authenticated', 'public.join_team_leads', 'UPDATE'), false, 'authenticated cannot update join_team_leads');
 
 -- ── checks ─────────────────────────────────────────────────────────────────
 select throws_ok(
-  $$insert into public.website_leads(name,email,phone,referral_interest) values ('A','a@example.test','1','Reshare Webinars')$$,
-  '23514', null, 'unknown referral interest is rejected'
+  $$insert into public.join_team_leads(name,email,phone,referral_interest) values ('A','a@example.test','1','  ')$$,
+  '23514', null, 'blank referral interest is rejected (the API checks the live list)'
 );
 select throws_ok(
-  $$insert into public.website_leads(name,email,phone,referral_interest) values ('  ','a@example.test','1','Reshare Courses')$$,
+  $$insert into public.join_team_leads(name,email,phone,referral_interest) values ('  ','a@example.test','1','Reshare Courses')$$,
   '23514', null, 'blank name is rejected'
 );
 
@@ -34,15 +34,15 @@ insert into public.staff_role_assignments(staff_user_id, role_id, assigned_by)
 select sp.user_id, r.id, sp.user_id from public.staff_profiles sp join public.staff_roles r on r.key = sp.role
 where sp.user_id = 'd0280000-0000-4000-8000-000000000010';
 
-insert into public.website_leads(name,email,phone,referral_interest,source_page)
+insert into public.join_team_leads(name,email,phone,referral_interest,source_page)
 values ('Priya Sharma','priya@example.test','+91 9800000000','Reshare Courses','/about');
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"d0280000-0000-4000-8000-000000000010","role":"authenticated"}';
-select is((select count(*)::int from public.website_leads where email='priya@example.test'), 1, 'admin (leads.read) can read leads');
+select is((select count(*)::int from public.join_team_leads where email='priya@example.test'), 1, 'admin (leads.read) can read leads');
 
 set local request.jwt.claims = '{"sub":"d0280000-0000-4000-8000-000000000020","role":"authenticated"}';
-select is((select count(*)::int from public.website_leads), 0, 'student sees no leads');
+select is((select count(*)::int from public.join_team_leads), 0, 'student sees no leads');
 
 reset role;
 -- ── rate-limit scope ───────────────────────────────────────────────────────

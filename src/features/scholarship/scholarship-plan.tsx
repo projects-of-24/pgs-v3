@@ -3,12 +3,14 @@
  * Desktop strip `17041:18785` · checklist `17041:18793`.
  * Mobile `328:3150` / `328:3166` — widths Figma-exact (290 / 252 / 309), not 85% rail.
  * Owned CSS. Find CTA deferred to S5 (Figma order). Heart mark visual-only (motion polish later).
+ * "apply with #PGS" opens the Apply with PGS popup (`src/features/apply-pgs/`).
  *
  * FIGMA ACCESSIBILITY ADAPTATION
  * ORIGINAL: mobile body 14px
  * ISSUE: owner reading lock 16px
  * PGS IMPLEMENTATION: mobile body/checklist 16px via --sch-plan-* vars
  */
+import { PopupButton } from "@/features/popups/popup-button";
 import { SCHOLARSHIP_PLAN } from "./content";
 import "./scholarship-plan.css";
 
@@ -32,9 +34,9 @@ export function ScholarshipPlan() {
               {c.planTitle}
             </h2>
           </div>
-          <div className="scholarship-plan__strip-bottom">
-            <p className="scholarship-plan__apply">{c.applyLine}</p>
-          </div>
+          <PopupButton popup="apply-pgs" className="scholarship-plan__strip-bottom">
+            <span className="scholarship-plan__apply">{c.applyLine}</span>
+          </PopupButton>
           {/* Figma: absolute on strip seam (top ~64 / left ~138 of 562). */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img

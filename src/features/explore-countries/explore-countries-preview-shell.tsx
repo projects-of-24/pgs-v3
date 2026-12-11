@@ -52,7 +52,7 @@ export function ExploreCountriesPreviewShell({
         <ExploreCountriesSwitcherSecondary />
         <ExploreCountriesBentoSecondary />
         <ExploreCountriesUniv />
-        <PremiumExpense />
+        <PremiumExpense popup="financial-blueprint" />
         {/* iPad Figma only — hidden on desk/phone via shell CSS */}
         <OutroCta />
         <SupportHub />

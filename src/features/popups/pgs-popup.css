@@ -1,0 +1,491 @@
+/*
+ * The one website popup. Sizes are the Figma numbers times --k, and --k cancels the zoom the site
+ * puts on <html> (pgs-popup.tsx sets --zoom), so on screen they are the Figma pixels: 800 x 504 on
+ * desktop and iPad (owner, 2026-12-11: "exactly 800 x 504"), 287 x 729 on phones.
+ * Text follows Figma, below the 16px floor, by owner decision (docs/PGS-PUBLIC-DESIGN-SYSTEM.md).
+ * Everything is scoped under .pgs-popup so the legacy input and button rules cannot leak in.
+ */
+.pgs-popup {
+  --zoom: 0.9;
+  --k: calc(1 / var(--zoom));
+  --purple: #150035;
+  --yellow: #ffc524;
+  --blue: #0400ff;
+  --red: #d60700;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  color: #000;
+  font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.pgs-popup::backdrop { background: rgba(10, 0, 25, 0.55); }
+.pgs-popup *, .pgs-popup *::before, .pgs-popup *::after { box-sizing: border-box; }
+.pgs-popup p, .pgs-popup h2, .pgs-popup ul, .pgs-popup label { margin: 0; letter-spacing: 0; }
+.pgs-popup .pgs-popup__line { display: block; }
+.pgs-popup .pgs-popup__on-phone { display: none; }
+
+.pgs-popup .pgs-popup__card {
+  position: relative;
+  display: flex;
+  gap: calc(32px * var(--k));
+  width: min(calc(800px * var(--k)), calc(100vw / var(--zoom) - 32px));
+  min-height: calc(504px * var(--k));
+  background: #fff;
+  border: calc(2px * var(--k)) solid #000;
+  border-radius: calc(20px * var(--k));
+  filter: drop-shadow(calc(10px * var(--k)) calc(13px * var(--k)) calc(8.8px * var(--k)) rgba(0, 0, 0, 0.25));
+}
+
+/* Purple panel: taller than the card and flush with its left edge. */
+.pgs-popup .pgs-popup__brand {
+  position: relative;
+  flex: 0 0 calc(377px * var(--k));
+  margin: calc(-16.5px * var(--k)) 0 calc(-16.5px * var(--k)) calc(-2px * var(--k));
+  padding: calc(20px * var(--k));
+  background: var(--purple);
+  color: #fff;
+  border-radius: calc(20px * var(--k));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+.pgs-popup .pgs-popup__head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(12px * var(--k));
+}
+/* line-height near the cap height, like Figma's trimmed text boxes */
+.pgs-popup .pgs-popup__title { font: 700 calc(64px * var(--k)) / 0.72 Roboto, sans-serif; color: #fff; white-space: nowrap; }
+.pgs-popup .pgs-popup__tag { font: 400 calc(24px * var(--k)) / 0.72 "Bebas Neue", "Roboto Condensed", sans-serif; color: #fff; text-transform: uppercase; white-space: nowrap; }
+.pgs-popup .pgs-popup__heart {
+  position: absolute;
+  left: calc(100% + 5.8px * var(--k));
+  top: 0;
+  width: calc(33.3px * var(--k));
+  height: calc(36.8px * var(--k));
+  border-radius: calc(6.4px * var(--k));
+  object-fit: cover;
+}
+.pgs-popup .pgs-popup__tagline { margin-top: calc(20px * var(--k)); font: 400 calc(16px * var(--k)) / 1.17 Roboto, sans-serif; color: #fff; }
+.pgs-popup .pgs-popup__note {
+  margin: calc(12px * var(--k)) 0 0 calc(238px * var(--k));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(6px * var(--k));
+  font: 400 calc(16px * var(--k)) / 1.125 Roboto, sans-serif;
+  color: #fff;
+}
+.pgs-popup .pgs-popup__arrow { display: grid; place-items: center; width: calc(59.8px * var(--k)); height: calc(47.7px * var(--k)); }
+.pgs-popup .pgs-popup__arrow img { display: block; width: calc(65.8px * var(--k)); max-width: none; height: calc(11.2px * var(--k)); transform: rotate(-36deg) scaleY(-1); }
+.pgs-popup .pgs-popup__art { align-self: center; width: calc(284px * var(--k)); max-width: 100%; height: auto; margin-top: calc(12px * var(--k)); display: block; }
+
+/* Form, centred in the card. */
+.pgs-popup .pgs-popup__form {
+  flex: 0 1 calc(330px * var(--k));
+  align-self: center;
+  min-width: 0;
+  margin: 0;
+  padding: calc(20px * var(--k)) 0;
+  display: flex;
+  flex-direction: column;
+}
+.pgs-popup .pgs-popup__field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 calc(8px * var(--k));
+  min-height: calc(50px * var(--k));
+  padding: 0 calc(8px * var(--k)) 0 calc(20px * var(--k));
+  border-bottom: 1px solid #000;
+  cursor: text;
+}
+.pgs-popup .pgs-popup__field label,
+.pgs-popup .pgs-popup__question { font: 500 calc(14px * var(--k)) / calc(16px * var(--k)) Roboto, sans-serif; color: #000; }
+/* Figma trims the space above and below the letters. */
+.pgs-popup .pgs-popup__question { margin-block: calc(-3px * var(--k)); }
+.pgs-popup .pgs-popup__req { font: 700 calc(13px * var(--k)) / 1 "Roboto Mono", monospace; color: var(--red); vertical-align: middle; }
+.pgs-popup .pgs-popup__input { position: relative; flex: 1 1 0; min-width: 0; }
+.pgs-popup .pgs-popup__field input {
+  display: block;
+  width: 100%;
+  height: calc(48px * var(--k));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  font: 400 calc(14px * var(--k)) / 1.3 Roboto, sans-serif;
+  letter-spacing: 0;
+  color: #000;
+}
+.pgs-popup .pgs-popup__hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: calc(8px * var(--k));
+  font: 300 calc(14px * var(--k)) / 1.17 Roboto, sans-serif;
+  color: #000;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.pgs-popup .pgs-popup__hint[hidden] { display: none; }
+.pgs-popup .pgs-popup__field:focus-within { border-bottom-color: var(--blue); box-shadow: 0 1px 0 var(--blue); }
+.pgs-popup .pgs-popup__field.is-invalid { border-bottom-color: var(--red); box-shadow: none; }
+.pgs-popup .pgs-popup__error,
+.pgs-popup .pgs-popup__status { font: 400 calc(12px * var(--k)) / 1.3 Roboto, sans-serif; color: var(--red); }
+.pgs-popup .pgs-popup__field .pgs-popup__error { flex: 1 0 100%; padding-bottom: calc(6px * var(--k)); margin-top: calc(-8px * var(--k)); }
+
+.pgs-popup .pgs-popup__pick {
+  display: flex;
+  flex-direction: column;
+  gap: calc(16px * var(--k));
+  padding: calc(16px * var(--k)) calc(20px * var(--k)) calc(24px * var(--k) - 1px);
+  border-bottom: 1px solid #000;
+}
+
+/* On/off switches (3D Switch in Figma). More than six scroll. */
+.pgs-popup .pgs-popup__switches {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(10px * var(--k));
+  max-height: calc(222px * var(--k));
+  overflow-y: auto;
+  padding: calc(16px * var(--k)) calc(20px * var(--k)) calc(16px * var(--k) - 1px);
+  border-bottom: 1px solid #000;
+}
+.pgs-popup .pgs-popup__switches .pgs-popup__question { margin-bottom: calc(3px * var(--k)); }
+.pgs-popup .pgs-popup__switch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(8.2px * var(--k));
+  min-height: calc(19px * var(--k));
+  font: 400 calc(14px * var(--k)) / calc(18.3px * var(--k)) Roboto, sans-serif;
+  color: #000;
+  cursor: pointer;
+}
+/* The rows touch, so a tap between two switches still hits one. */
+.pgs-popup .pgs-popup__switch::after { content: ""; position: absolute; inset: calc(-5px * var(--k)) 0; }
+.pgs-popup .pgs-popup__switch input {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: calc(29.28px * var(--k));
+  height: calc(16.47px * var(--k));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: #cfcfd4;
+  box-shadow: inset 0 calc(5.49px * var(--k)) calc(7.32px * var(--k)) calc(2.745px * var(--k)) rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+}
+.pgs-popup .pgs-popup__switch input::before {
+  content: "";
+  position: absolute;
+  top: 11.11%;
+  left: 6.25%;
+  width: 43.75%;
+  height: 77.78%;
+  border-radius: 50%;
+  background: linear-gradient(#fff, #e8eaea);
+  box-shadow: calc(2px * var(--k)) calc(1px * var(--k)) calc(6px * var(--k)) rgba(0, 0, 0, 0.25);
+  transition: left 120ms ease-out;
+}
+.pgs-popup .pgs-popup__switch input:checked { background: #76ee59; }
+.pgs-popup .pgs-popup__switch input:checked::before { left: 50%; }
+.pgs-popup .pgs-popup__switch input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.pgs-popup .pgs-popup__select { display: flex; align-items: flex-start; gap: calc(8.2px * var(--k)); }
+.pgs-popup .pgs-popup__anchor { position: relative; flex: 0 1 calc(232px * var(--k)); min-width: 0; }
+.pgs-popup .pgs-popup__box {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: calc(3px * var(--k) - 1px) 0;
+  border: 1px solid #000;
+  border-radius: 0;
+  background: var(--yellow);
+  box-shadow: calc(2px * var(--k)) calc(2px * var(--k)) 0 #000;
+  color: #000;
+  font: 500 calc(14px * var(--k)) / calc(20px * var(--k)) Roboto, sans-serif;
+  letter-spacing: 0;
+  text-align: center;
+  text-transform: none;
+  cursor: pointer;
+}
+.pgs-popup .pgs-popup__box:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+.pgs-popup .pgs-popup__current { padding-inline: calc(8px * var(--k)); }
+.pgs-popup .pgs-popup__options { padding-block: calc(9px * var(--k) - 1px); }
+.pgs-popup .pgs-popup__current:hover,
+.pgs-popup .pgs-popup__current:focus,
+.pgs-popup .pgs-popup__current:active { color: #000; background: var(--yellow); border-color: #000; }
+.pgs-popup .pgs-popup__current:disabled { opacity: 1; cursor: progress; }
+/* On top of the line and the button. Up to six options show at once; more scroll inside the box. */
+.pgs-popup .pgs-popup__options { position: absolute; z-index: 2; top: 0; left: 0; list-style: none; max-height: calc(140px * var(--k)); overflow-y: auto; overscroll-behavior: contain; }
+.pgs-popup .pgs-popup__option { margin: 0 calc(18px * var(--k)); padding: 0 calc(4px * var(--k)); overflow-wrap: anywhere; user-select: none; }
+.pgs-popup .pgs-popup__option.is-active { background: #ffd76a; }
+.pgs-popup .pgs-popup__option:active { background: #d99a00; }
+.pgs-popup .pgs-popup__option.is-chosen:not(:active) { background: #000; color: #fff; }
+.pgs-popup .pgs-popup__option.is-chosen.is-active { outline: 2px solid #ffd76a; outline-offset: -2px; }
+.pgs-popup .pgs-popup__chev {
+  position: relative;
+  flex: none;
+  width: calc(24px * var(--k));
+  height: calc(24px * var(--k));
+  margin: 0;
+  padding: calc(1px * var(--k));
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+.pgs-popup .pgs-popup__chev::after { content: ""; position: absolute; inset: -10px; }
+.pgs-popup .pgs-popup__chev img { display: block; width: 100%; height: 100%; }
+
+.pgs-popup .pgs-popup__cta {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(8px * var(--k));
+  margin: 0;
+  padding: calc(8px * var(--k)) calc(12px * var(--k));
+  border: 0;
+  border-radius: calc(8px * var(--k));
+  background: transparent;
+  box-shadow: none;
+  color: var(--blue);
+  font: 500 calc(19.2px * var(--k)) / 1.17 Roboto, sans-serif;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+/* The site's button hover must never take the label colour. */
+.pgs-popup .pgs-popup__cta:hover,
+.pgs-popup .pgs-popup__cta:focus,
+.pgs-popup .pgs-popup__cta:active { color: var(--blue); background: transparent; text-decoration: underline; text-underline-offset: 4px; }
+.pgs-popup .pgs-popup__cta:focus-visible { outline: 2px solid var(--blue); outline-offset: 0; }
+.pgs-popup .pgs-popup__cta:disabled { opacity: 0.6; cursor: progress; }
+.pgs-popup .pgs-popup__cta img { display: block; width: calc(16.2px * var(--k)); height: calc(10.8px * var(--k)); }
+.pgs-popup .pgs-popup__status { text-align: center; }
+.pgs-popup .pgs-popup__retry { padding: 0; border: 0; background: none; color: var(--blue); font: inherit; text-decoration: underline; cursor: pointer; }
+.pgs-popup .pgs-popup__hp { position: absolute; left: -10000px; width: 1px; height: 1px; opacity: 0; }
+
+.pgs-popup .pgs-popup__close {
+  position: absolute;
+  top: calc(2px * var(--k));
+  right: calc(5px * var(--k));
+  width: calc(40px * var(--k));
+  height: calc(40px * var(--k));
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: calc(9.4px * var(--k));
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+.pgs-popup .pgs-popup__close:hover { background: rgba(128, 128, 128, 0.18); }
+.pgs-popup .pgs-popup__close:focus-visible { outline: 2px solid #3d8bff; outline-offset: -2px; }
+.pgs-popup .pgs-popup__close img { display: block; width: calc(18.8px * var(--k)); height: calc(18.8px * var(--k)); }
+
+/* After sending */
+.pgs-popup .pgs-popup__card--done { align-items: center; justify-content: center; }
+.pgs-popup .pgs-popup__done { display: flex; flex-direction: column; align-items: center; gap: calc(12px * var(--k)); text-align: center; }
+.pgs-popup .pgs-popup__done-title { display: flex; align-items: flex-start; gap: calc(6px * var(--k)); margin-block: -0.23em; font: 700 calc(48px * var(--k)) / 1.17 Roboto, sans-serif; color: #000; }
+.pgs-popup .pgs-popup__done-title img { flex: none; width: calc(28.8px * var(--k)); height: calc(28.8px * var(--k)); margin-top: 0.23em; }
+.pgs-popup .pgs-popup__done-art { width: calc(81px * var(--k)); height: auto; display: block; }
+.pgs-popup .pgs-popup__done-line { font: 400 calc(24px * var(--k)) / 1.2 "Bebas Neue", "Roboto Condensed", sans-serif; color: #000; text-transform: uppercase; }
+
+/* After sending, with more to say: three columns (a stack on phones). */
+.pgs-popup .pgs-popup__card--done:has(.pgs-popup__call) .pgs-popup__done { flex: 0 0 calc(215.4px * var(--k)); white-space: nowrap; }
+.pgs-popup .pgs-popup__next,
+.pgs-popup .pgs-popup__call { font: 400 calc(13px * var(--k)) / calc(15px * var(--k)) Roboto, sans-serif; letter-spacing: -0.15px; }
+.pgs-popup .pgs-popup__next { flex: 0 0 calc(181px * var(--k)); color: #000; }
+.pgs-popup .pgs-popup__next ul { padding: 0; list-style: none; }
+.pgs-popup .pgs-popup__next > * + * { margin-top: calc(15px * var(--k)); }
+.pgs-popup .pgs-popup__next a { color: inherit; }
+.pgs-popup .pgs-popup__small { font-size: calc(10px * var(--k)); }
+.pgs-popup .pgs-popup__next li { margin: 0; padding: 0; }
+@media (min-width: 601px) { .pgs-popup .pgs-popup__next--large { font-size: calc(24px * var(--k)); line-height: 1.17; } }
+.pgs-popup .pgs-popup__next--large > * + * { margin-top: 0; }
+.pgs-popup .pgs-popup__call {
+  position: relative;
+  flex: 0 0 calc(195px * var(--k));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(4px * var(--k));
+  padding: calc(6.4px * var(--k)) calc(8px * var(--k));
+  background: var(--purple);
+  color: #fff;
+}
+.pgs-popup .pgs-popup__call a,
+.pgs-popup .pgs-popup__call a:hover,
+.pgs-popup .pgs-popup__call a:focus { color: #fff; font-weight: 400; text-decoration: underline; }
+.pgs-popup .pgs-popup__call a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.pgs-popup .pgs-popup__call-heart {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 14px * var(--k));
+  width: calc(33.3px * var(--k));
+  height: calc(36.8px * var(--k));
+  border-radius: calc(6.4px * var(--k));
+  object-fit: cover;
+}
+
+/* What Figma draws differently per popup. */
+.pgs-popup[data-popup="join-team"] .pgs-popup__current { padding-block: calc(9px * var(--k) - 1px); }
+.pgs-popup[data-popup="join-team"] .pgs-popup__heart { top: calc(-28px * var(--k)); }
+@media (min-width: 601px) {
+  .pgs-popup[data-popup="apply-pgs"] .pgs-popup__heart { top: calc(9.5px * var(--k)); left: calc(100% + 3px * var(--k)); }
+  .pgs-popup[data-popup="scholarship"] .pgs-popup__heart { left: calc(100% + 27px * var(--k)); }
+  /* Beside the centred title, also when the tag is wider than the title. Owner 2026-12-11: Figma's
+     medical popup has the heart on top of the "S"; it follows the other popups instead. */
+  .pgs-popup:is([data-popup="medical-finance"], [data-popup="financial-blueprint"], [data-popup="partnership"], [data-popup="rotation-enquiry"], [data-popup="rotation-documents"]) .pgs-popup__heart { left: calc(50% + (var(--title-half, 81.1px) + 5.8px) * var(--k)); }
+  .pgs-popup[data-popup="partnership"] .pgs-popup__note { white-space: nowrap; }
+  .pgs-popup[data-popup="partnership"] .pgs-popup__brand { min-width: 0; }
+}
+
+@media (min-width: 851px) { .pgs-popup:is([data-popup="medical-finance"], [data-popup="financial-blueprint"], [data-popup="partnership"], [data-popup="rotation-enquiry"], [data-popup="rotation-documents"]) .pgs-popup__note { margin-left: calc(248px * var(--k)); } }
+
+/* Short windows: smaller, so the whole popup fits. */
+@media (min-width: 601px) and (max-height: 580px) { .pgs-popup { --k: calc(0.8 / var(--zoom)); } }
+@media (min-width: 601px) and (max-height: 450px) { .pgs-popup { --k: calc(0.62 / var(--zoom)); } }
+
+/* Small iPad: the same two columns in less width. */
+@media (min-width: 601px) and (max-width: 850px) {
+  .pgs-popup .pgs-popup__card { gap: calc(20px * var(--k)); }
+  .pgs-popup .pgs-popup__brand { flex-basis: 42%; }
+  .pgs-popup .pgs-popup__form { flex: 1 1 0; padding-right: calc(20px * var(--k)); }
+  .pgs-popup .pgs-popup__field,
+  .pgs-popup .pgs-popup__switches,
+  .pgs-popup .pgs-popup__pick { padding-inline: calc(8px * var(--k)) 0; }
+  .pgs-popup .pgs-popup__title { font-size: calc(52px * var(--k)); }
+  .pgs-popup { --title-half: 65.9px; }
+  .pgs-popup .pgs-popup__note { align-self: flex-end; margin-left: 0; }
+}
+
+/* Phone: purple panel on top, slightly wider than the card. */
+@media (max-width: 600px) {
+  .pgs-popup {
+    --side: calc(6.5px * var(--k));
+    width: calc(300px * var(--k));
+    max-height: calc(100dvh / var(--zoom) - 24px);
+    overflow: hidden auto;
+    border-radius: calc(20px * var(--k));
+  }
+  .pgs-popup .pgs-popup__card {
+    flex-direction: column;
+    gap: 0;
+    width: auto;
+    margin: 0 var(--side);
+    min-height: min(calc(729px * var(--k)), calc(100dvh / var(--zoom) - 24px));
+    border-width: calc(1px * var(--k));
+    border-radius: calc(16px * var(--k));
+    filter: none;
+  }
+  .pgs-popup .pgs-popup__brand {
+    flex: none;
+    margin: calc(-1px * var(--k)) calc(-1px * var(--k) - var(--side)) 0;
+    min-height: calc(325px * var(--k));
+    padding: calc(30px * var(--k)) calc(42px * var(--k));
+  }
+  .pgs-popup .pgs-popup__head { align-items: flex-start; }
+  .pgs-popup .pgs-popup__title { font-size: calc(48px * var(--k)); }
+  .pgs-popup .pgs-popup__tag { font-size: calc(16px * var(--k)); }
+  .pgs-popup .pgs-popup__heart { left: calc(137px * var(--k)); top: 0; width: calc(26.6px * var(--k)); height: calc(29.4px * var(--k)); border-radius: calc(5px * var(--k)); }
+  .pgs-popup .pgs-popup__tagline { margin-top: calc(14.4px * var(--k)); font-size: calc(14px * var(--k)); }
+  .pgs-popup .pgs-popup__art { width: calc(170.4px * var(--k)); }
+  .pgs-popup .pgs-popup__note { order: 1; align-self: center; margin: calc(12px * var(--k)) 0 0; flex-direction: row-reverse; align-items: center; gap: calc(3.6px * var(--k)); font: 400 calc(14px * var(--k)) / calc(18px * var(--k)) "Roboto Mono", monospace; letter-spacing: -0.15px; }
+  .pgs-popup .pgs-popup__arrow { width: calc(28.6px * var(--k)); height: calc(35.9px * var(--k)); }
+  .pgs-popup .pgs-popup__arrow img { width: calc(39.5px * var(--k)); height: calc(6.7px * var(--k)); transform: rotate(54deg) scaleY(-1); }
+
+  .pgs-popup .pgs-popup__form { flex: none; width: calc(279px * var(--k)); align-self: center; padding: 0 0 calc(54px * var(--k)); }
+  .pgs-popup .pgs-popup__field { min-height: calc(49px * var(--k)); padding: 0 calc(8px * var(--k)); gap: 0 calc(6px * var(--k)); }
+  .pgs-popup .pgs-popup__field label { font-weight: 700; }
+  /* 16px or iPhones zoom in on focus */
+  .pgs-popup .pgs-popup__field input { height: calc(47px * var(--k)); font-size: 16px; }
+  .pgs-popup .pgs-popup__hint { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; font-size: calc(12px * var(--k)); color: rgba(0, 0, 0, 0.65); }
+  .pgs-popup .pgs-popup__pick { gap: calc(9.6px * var(--k)); padding: calc(12px * var(--k)) calc(8px * var(--k)) calc(12px * var(--k) - 1px); }
+  /* Figma: the last of these rows is 2px shorter. */
+  .pgs-popup .pgs-popup__switches { max-height: none; padding-inline: calc(8px * var(--k)); }
+  .pgs-popup .pgs-popup__field:not(:has(+ .pgs-popup__field)) { min-height: calc(47px * var(--k)); }
+  .pgs-popup .pgs-popup__field:not(:has(+ .pgs-popup__field)) input { height: calc(45px * var(--k)); }
+  .pgs-popup .pgs-popup__anchor { flex: 0 1 auto; min-width: calc(139.2px * var(--k)); }
+  .pgs-popup .pgs-popup__box { padding-block: calc(3px * var(--k) - 1px); box-shadow: 1.2px 1.2px 0 #000; }
+  .pgs-popup[data-popup="join-team"] .pgs-popup__current { padding-block: calc(3px * var(--k) - 1px); }
+  /* The box is 26px tall in Figma: a larger invisible area makes it easy to tap. */
+  .pgs-popup .pgs-popup__current::after { content: ""; position: absolute; inset: -9px 0; }
+  .pgs-popup .pgs-popup__options { max-height: calc(134px * var(--k)); }
+  /* Figma draws 20px rows; on a phone they are taller so a thumb can hit the right one. */
+  .pgs-popup .pgs-popup__option { margin: 0 calc(5px * var(--k)); padding: calc(5px * var(--k)) calc(2px * var(--k)); }
+  .pgs-popup .pgs-popup__select { align-items: center; gap: calc(5px * var(--k)); }
+  .pgs-popup .pgs-popup__chev { width: calc(14.4px * var(--k)); height: calc(14.4px * var(--k)); padding: 0; }
+  .pgs-popup .pgs-popup__cta { gap: calc(4.5px * var(--k)); padding-block: calc(12px * var(--k)); font: 500 calc(16px * var(--k)) / 1.3 "Roboto Mono", monospace; }
+  .pgs-popup .pgs-popup__cta img { width: calc(13px * var(--k)); height: calc(13px * var(--k)); }
+  .pgs-popup .pgs-popup__close { top: calc(4.2px * var(--k)); right: calc(-3.2px * var(--k)); }
+  .pgs-popup .pgs-popup__close img { width: calc(14px * var(--k)); height: calc(14px * var(--k)); }
+
+  .pgs-popup .pgs-popup__card--done .pgs-popup__close { top: calc(6.2px * var(--k)); right: calc(7px * var(--k)); }
+  .pgs-popup .pgs-popup__card--done .pgs-popup__close img { width: calc(18.8px * var(--k)); height: calc(18.8px * var(--k)); }
+  .pgs-popup .pgs-popup__done { text-align: left; }
+
+  .pgs-popup .pgs-popup__on-wide { display: none; }
+  .pgs-popup .pgs-popup__on-phone { display: inline; }
+  .pgs-popup .pgs-popup__card--done:has(.pgs-popup__call) { gap: calc(18px * var(--k)); }
+  .pgs-popup .pgs-popup__card--done:has(.pgs-popup__call) .pgs-popup__done { flex: none; }
+  .pgs-popup .pgs-popup__next { flex: none; width: calc(181px * var(--k)); }
+  .pgs-popup .pgs-popup__next ul { padding-left: calc(19.5px * var(--k)); }
+  .pgs-popup .pgs-popup__next li { display: list-item; list-style: disc outside; }
+  .pgs-popup .pgs-popup__call { flex: none; width: calc(195px * var(--k)); }
+  .pgs-popup .pgs-popup__call-heart { display: none; }
+
+  .pgs-popup[data-popup="join-team"] .pgs-popup__note { font: 400 calc(16px * var(--k)) / 1.125 Roboto, sans-serif; letter-spacing: 0; }
+  .pgs-popup[data-popup="join-team"] .pgs-popup__form { width: calc(263px * var(--k)); }
+  .pgs-popup[data-popup="join-team"] .pgs-popup__done-title { font-size: calc(32px * var(--k)); }
+  .pgs-popup[data-popup="join-team"] .pgs-popup__heart { top: 0; }
+
+  .pgs-popup[data-popup="loan-check"] .pgs-popup__brand { padding-block: calc(24px * var(--k)); }
+  .pgs-popup[data-popup="loan-check"] .pgs-popup__tagline { font-size: calc(16px * var(--k)); }
+
+  .pgs-popup:is([data-popup="medical-finance"], [data-popup="financial-blueprint"]) .pgs-popup__card:not(.pgs-popup__card--done) { min-height: min(calc(591px * var(--k)), calc(100dvh / var(--zoom) - 24px)); }
+  .pgs-popup:is([data-popup="medical-finance"], [data-popup="financial-blueprint"]) .pgs-popup__card--done { min-height: min(calc(732px * var(--k)), calc(100dvh / var(--zoom) - 24px)); }
+  .pgs-popup:is([data-popup="medical-finance"], [data-popup="financial-blueprint"]) .pgs-popup__form { padding-bottom: 0; }
+
+  .pgs-popup:is([data-popup="partnership"], [data-popup="rotation-enquiry"], [data-popup="rotation-documents"]) .pgs-popup__brand { padding-block: calc(20px * var(--k)); }
+  .pgs-popup:is([data-popup="partnership"], [data-popup="rotation-enquiry"], [data-popup="rotation-documents"]) .pgs-popup__form { padding-bottom: 0; }
+  .pgs-popup:is([data-popup="partnership"], [data-popup="rotation-enquiry"], [data-popup="rotation-documents"]) .pgs-popup__card--done { min-height: min(calc(732px * var(--k)), calc(100dvh / var(--zoom) - 24px)); }
+  .pgs-popup:is([data-popup="partnership"], [data-popup="rotation-enquiry"], [data-popup="rotation-documents"]) .pgs-popup__next b { font-weight: 400; }
+  .pgs-popup[data-popup="rotation-enquiry"] .pgs-popup__card:not(.pgs-popup__card--done) { min-height: min(calc(751px * var(--k)), calc(100dvh / var(--zoom) - 24px)); }
+  .pgs-popup[data-popup="rotation-documents"] .pgs-popup__card:not(.pgs-popup__card--done) { min-height: min(calc(591px * var(--k)), calc(100dvh / var(--zoom) - 24px)); }
+  .pgs-popup[data-popup="rotation-enquiry"] .pgs-popup__switch { font-size: calc(13px * var(--k)); }
+  .pgs-popup[data-popup="rotation-enquiry"] .pgs-popup__bracket { display: none; }
+
+  .pgs-popup[data-popup="scholarship"] .pgs-popup__card { min-height: min(calc(663px * var(--k)), calc(100dvh / var(--zoom) - 24px)); }
+  .pgs-popup[data-popup="scholarship"] .pgs-popup__brand { padding-block: calc(21px * var(--k)); }
+  .pgs-popup[data-popup="scholarship"] .pgs-popup__form { padding-bottom: 0; }
+  .pgs-popup[data-popup="scholarship"] .pgs-popup__anchor { flex-basis: calc(232px * var(--k)); }
+  .pgs-popup[data-popup="scholarship"] .pgs-popup__chev { width: calc(23px * var(--k)); height: calc(23px * var(--k)); }
+  .pgs-popup[data-popup="scholarship"] .pgs-popup__done { gap: calc(8px * var(--k)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pgs-popup[open] { animation: pgs-popup-in 160ms ease-out; }
+  @keyframes pgs-popup-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+}

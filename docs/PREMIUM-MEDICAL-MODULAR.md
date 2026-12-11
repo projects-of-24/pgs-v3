@@ -163,7 +163,9 @@ The body does not save anything. Most buttons are visual only. Three reads happe
 
 Body actions that are not connected:
 
-- Hero, Join, Enroll, Expense request, Schedule now, Start your journey: visual buttons. No destination.
+- Hero, Join, Enroll, Schedule now, Start your journey: visual buttons. No destination.
+- Expense request “Request it here”: **DONE (2026-12-11)** on USMLE, PLAB and AMC. Opens the medical pathway finance popup (`src/features/medical-finance/`, Figma popup-pgs-for-development `0:1823` / `0:1827`). Leads: `medical_finance_leads` + Zoho (Lead_Source MEDICAL_PATHWAY_FINANCE) + Resend alert. Options: `medical_prep_dropdown`, edited at `/ops/popups`. Explore Countries passes its own popup (`financial-blueprint`). Premium Home shares the section, but its button still does nothing: pass `popup` to `<PremiumExpense />` when its popup is decided.
+- **OPEN:** the popup says “Your medical pathway expense checklist is on its way” (Figma copy). Nothing emails a checklist yet: needs the file, or other words, before it goes live.
 - Call and email: real `tel:` and `mailto:` links. Not a database write.
 - FAQ open/close, dashboard arrows, picks arrows: on this page only. No save.
 - Highlights, expense, enroll, questions, FAQ, outro, hub copy: typed files. Not CMS yet.

@@ -66,7 +66,7 @@ export function PremiumUsmle2Shell({ live = false, picks = [] }: PremiumUsmle2Sh
         <PremiumUsmleKnow />
         <PremiumUsmleGuide />
         <PremiumHighlights />
-        <PremiumExpense />
+        <PremiumExpense popup="medical-finance" />
         <PremiumUsmleDashboard />
         <PremiumEnroll content={PREMIUM_ENROLL_CARD} />
         <PremiumQuestions />

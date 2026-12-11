@@ -3,10 +3,13 @@
  * Desktop: grey card left, student photo right, doctor photo overlapping the card.
  * Phone: card, then doctor photo, then student photo. Figma `17055:14537` / `433:5205`.
  */
+import { PopupButton } from "@/features/popups/popup-button";
+import type { PopupKey } from "@/features/popups/popup-open";
 import { PREMIUM_EXPENSE } from "./content";
 import "./premium-expense.css";
 
-export function PremiumExpense() {
+/** `popup` is what "Request it here" opens. Without it the button does nothing yet. */
+export function PremiumExpense({ popup }: { popup?: PopupKey }) {
   const c = PREMIUM_EXPENSE;
 
   return (
@@ -20,9 +23,11 @@ export function PremiumExpense() {
             <br />
             {c.title[2]}
           </h2>
-          <button type="button" className="premium-expense__cta">
-            {c.cta}
-          </button>
+          {popup ? (
+            <PopupButton popup={popup} className="premium-expense__cta">{c.cta}</PopupButton>
+          ) : (
+            <button type="button" className="premium-expense__cta">{c.cta}</button>
+          )}
           <p className="premium-expense__note">{c.note}</p>
           <p className="premium-expense__body">{c.body}</p>
         </div>

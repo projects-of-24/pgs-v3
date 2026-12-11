@@ -72,7 +72,10 @@ Hero photo: `public/assets/img/scholarship/hero-premium.jpg`
 
 | Item | Note |
 |---|---|
-| **Book Your Free Scholarship Call** / apply CTAs | Legacy `SCHOapplicantPremiumModal*`. **Do not wire now.** Buttons visual-only until popup pass. |
+| **apply with #PGS** (S4 strip) | **DONE (2026-12-11):** opens Apply with PGS (`src/features/apply-pgs/`). Leads: `apply_pgs_leads` + Zoho (Lead_Source APPLY PGS) + Resend alert. Options: `/ops/popups`. |
+| **Let’s Find Your Scholarships** (S5) | **DONE (2026-12-11):** opens Scholarships await (`src/features/scholarship-popup/`), as the legacy page did. Leads: `scholarship_leads` + Zoho (Lead_Source SCHOLARSHIP) + Resend alert. Options: `/ops/popups`. |
+| Scholarship Guide email | **OPEN:** the popup says “We’ve sent the #PGS Scholarship Guide to your email” (Figma copy). Nothing emails a guide yet: needs the guide file, or other words, before it goes live. |
+| **Book Your Free Scholarship Call** (S1) | Still visual-only: waits for the booking link. |
 | iPad band | 601–1366 deferred. |
 | Type floor | Final-draft only. Minimum text now at 13/14 lifts to 16 on phone, iPad, desktop. 20px+ left alone unless visual QC. Do not sweep during fast QC. |
 | CMS copy slots | Later content wire if needed. |
@@ -110,8 +113,8 @@ Hero photo: `public/assets/img/scholarship/hero-premium.jpg`
 - **S2:** intro (2nd sentence italic semibold) · For example - + 3 green checks · Myth/Truth yellow cards · mobile 16px.
 - **S3:** Bebas heading · 6 scenario cards (3×2 desk / 2×3 mob) · arrow note centered · tip ≥14px.
 - **S4:** black/yellow plan strip · process copy · 8 green-check steps · mobile 16px · **mobile widths Figma-exact** (strip 290 / copy 252 / checklist 309 — not 85% rail).
-- **S5:** Bebas steps heading · 3 bordered Step cards · Raina testimonial + decorative pager · Find CTA visual-only · mob steps horizontal scroll (474 track) · bullet a11y ≥14px.
+- **S5:** Bebas steps heading · 3 bordered Step cards · Raina testimonial + decorative pager · Find CTA opens the scholarship popup · mob steps horizontal scroll (474 track) · bullet a11y ≥14px.
 - **S6:** Things you should know · 3 tabs · Basics accordion (Q1 open) · Q2 + Process/Timeline deferred empty · answer ≥14px.
 - **S7:** Find disclaimer + arrow · batch card (2025 Batch) · arrows/dots visual-only · mob “Useful Tips…” heading.
 - **SM:** batch prev/next + dots work · CSS enter animation · `prefers-reduced-motion` · slide 2/3 same Figma copy until replaced.
-- **Live `/scholarship`:** modular body (Hostinger unhooked) · CTAs visual-only · same as preview.
+- **Live `/scholarship`:** modular body (Hostinger unhooked) · Book CTA visual-only · same as preview.

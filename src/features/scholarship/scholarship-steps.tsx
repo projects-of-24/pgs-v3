@@ -3,7 +3,7 @@
  * Desktop steps `17041:18807` · testimonial placed `17041:18836` (~253, not master 395)
  * · Find CTA `17041:18804`.
  * Mobile `328:3201` / `331:3250` / `331:3262`.
- * Owned CSS. Find CTA + pager visual-only (popup / carousel deferred).
+ * Owned CSS. Find CTA opens the scholarship popup (`src/features/scholarship-popup/`). Pager visual-only.
  *
  * H-R gap pass: this file renders THREE sibling <section>s (steps cards · testimonial · Find CTA) so each
  * is its own block and the shell's one uniform section gap applies between them.
@@ -13,6 +13,7 @@
  * ISSUE: below WCAG readable floor / owner reading locks
  * PGS IMPLEMENTATION: desk bullets ≥14px · mobile body ≥14px · quote/name ≥14px via --sch-steps-* vars
  */
+import { PopupButton } from "@/features/popups/popup-button";
 import { SCHOLARSHIP_STEPS } from "./content";
 import "./scholarship-steps.css";
 
@@ -144,9 +145,9 @@ export function ScholarshipSteps() {
           <div className="scholarship-steps__find">
             <p className="scholarship-steps__find-support">{c.find.support}</p>
             <div className="scholarship-steps__find-actions">
-              <button type="button" className="scholarship-steps__find-cta">
+              <PopupButton popup="scholarship" className="scholarship-steps__find-cta">
                 {c.find.ctaLabel}
-              </button>
+              </PopupButton>
               <aside className="scholarship-steps__find-note">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img

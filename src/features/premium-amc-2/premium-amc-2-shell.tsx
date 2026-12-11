@@ -64,7 +64,7 @@ export function PremiumAmc2Shell({ live = false, picks = [] }: PremiumAmc2ShellP
         <PremiumAmcKnow />
         <PremiumAmcGuide />
         <PremiumHighlights />
-        <PremiumExpense />
+        <PremiumExpense popup="medical-finance" />
         <PremiumAmcDashboard />
         <PremiumEnroll content={PREMIUM_ENROLL_CARD} />
         <PremiumQuestions />

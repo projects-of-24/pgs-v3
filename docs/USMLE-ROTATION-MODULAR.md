@@ -103,6 +103,19 @@ Preview page: `src/app/preview/usmlerotation-body/page.tsx`
 
 ---
 
+## Popups (2026-12-11)
+
+| Button | Popup | Leads table | Zoho Lead_Source |
+|---|---|---|---|
+| “Secure Your Spot Now” (hero and steps) | Rotation enquiry, `src/features/rotation-enquiry/`, Figma popup-pgs-for-development `0:2064` / `0:2068` | `rotation_enquiry_leads` | ROTATION_ENQUIRY |
+| “Request it here” (docs request) | Rotation documents, `src/features/rotation-documents/`, Figma `0:2138` / `0:2142` | `rotation_document_leads` | ROTATION_DOCUMENTS |
+
+Options, edited at `/ops/popups`: `rotation_enquiry_aims_dropdown` (switches; words in brackets are hidden on phones, as in Figma) and `rotation_best_dropdown` (“What describes you best?”, both popups).
+
+**OPEN:** the page says “we’ll send it straight to your inbox” and the popup says “Get checklist you need”. Nothing emails a checklist yet: needs the file, or other words, before it goes live.
+
+---
+
 ## Deferred (not done)
 
 - iPad mid-band sign-off  

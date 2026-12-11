@@ -14,11 +14,15 @@ const REQUEST_TIMEOUT_MS = 8_000;
 export type ZohoLeadInput = {
   name: string;
   email: string;
-  phone: string;
-  referralInterest: string;
+  /** Left out when the visitor gave none. */
+  phone?: string | null;
+  /** Join the Team only. */
+  referralInterest?: string;
   leadSource: string;
   company: string;
   sourcePage?: string | null;
+  /** The website form, for the lead's description. */
+  form?: string;
 };
 
 export type ZohoResult = { ok: true; id: string } | { ok: false; error: string };
@@ -35,13 +39,13 @@ export function buildZohoLeadPayload(input: ZohoLeadInput) {
   const record: Record<string, string> = {
     Last_Name: lastName,
     Email: input.email,
-    Mobile: input.phone,
     Company: input.company,
-    Lead_Source: input.leadSource,
-    Referral_Interest: input.referralInterest
+    Lead_Source: input.leadSource
   };
+  if (input.phone) record.Mobile = input.phone;
+  if (input.referralInterest) record.Referral_Interest = input.referralInterest;
   if (firstName) record.First_Name = firstName;
-  if (input.sourcePage) record.Description = `Website Join the Team popup: ${input.sourcePage}`;
+  if (input.sourcePage) record.Description = `Website ${input.form ?? "Join the Team"} popup: ${input.sourcePage}`;
   return { data: [record], trigger: ["workflow"] };
 }
 

@@ -11,7 +11,6 @@ export const UNI_TIEUP_HERO = {
   titleLines: ["with university", "partnerships"] as const,
   body: "Connect your students with global opportunities through our comprehensive international programs",
   cta: "Partner With Us",
-  ctaHref: "mailto:partnerships@purpleguide.study",
   impactHeading: "Partnership Impact",
   stats: [
     {

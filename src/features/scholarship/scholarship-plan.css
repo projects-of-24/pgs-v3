@@ -90,6 +90,17 @@
   min-height: 46px; /* Figma `17041:18789` */
   padding: 0 12px;
   background: var(--sch-yellow);
+  /* It is a button: it opens the Apply with PGS popup. */
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.scholarship-plan__strip-bottom:focus-visible {
+  outline: 3px solid #150035;
+  outline-offset: 2px;
 }
 
 /* Figma absolute top-left on strip (no centering transform) */

@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
       { source: "/ops/team/:path*", destination: "/admin/staff/:path*" },
       { source: "/ops/notifications", destination: "/admin/notifications" },
       { source: "/ops/leads", destination: "/admin/leads" },
+      { source: "/ops/popups", destination: "/admin/popups" },
       { source: "/ops/lms", destination: "/admin/lms" },
       { source: "/ops/lms/:path*", destination: "/admin/lms/:path*" },
       { source: "/ops/activity", destination: "/admin/audit" },
