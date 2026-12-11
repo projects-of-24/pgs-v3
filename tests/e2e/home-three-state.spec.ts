@@ -25,10 +25,7 @@ test.describe("anonymous home source",()=>{
     await expect(page.locator('header a.btn-login[href="/login"]',{hasText:"Login"})).toHaveCount(2);
   });
 
-  test("/simplehome and /purplepremiumhome remain standalone routes",async({page})=>{
-    await page.goto("/simplehome",{waitUntil:"domcontentloaded"});
-    await expect(page.locator('[data-legacy-page="simplehome"]')).toHaveCount(1);
-    await expect(page.locator("#masterclass-tabs-section")).toHaveCount(1);
+  test("/purplepremiumhome remains a standalone route",async({page})=>{
     await page.goto("/purplepremiumhome",{waitUntil:"domcontentloaded"});
     await expect(page.locator('[data-legacy-page="purplepremiumhome"]')).toHaveCount(1);
     await expect(page.locator('[id^="premium-event-accordion-"]').first()).toBeAttached();

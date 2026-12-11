@@ -35,7 +35,7 @@ const pages = [
   ["purplepremiumhome", "purplePremiumHomeHtml"],
   ["purpleusme", "purpleUsmeHtml"],
   ["scholarship", "scholarshipHtml"],
-  ["simplehome", "simpleHomeHtml"],
+  // simplehome deleted 2026-12-11 (owner: leftover duplicate of Home) — do not regenerate
   ["signup", "signupHtml"],
   ["studentresources", "studentResourcesHtml"],
   // unitieup retired — modular Figma body (2026-09-22); do not regenerate Hostinger HTML

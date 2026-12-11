@@ -4,7 +4,6 @@ import { applyAuthenticatedShell } from "@/lib/account-shell";
 import { homeHtml } from "@/legacy/generated/home";
 import { homeStandardHtml } from "@/legacy/generated/home-standard";
 import { homePremiumHtml } from "@/legacy/generated/home-premium";
-import { simpleHomeHtml } from "@/legacy/generated/simplehome";
 import { purplePremiumHomeHtml } from "@/legacy/generated/purplepremiumhome";
 import sourceManifest from "@/legacy/generated/home-root-states.manifest.json";
 
@@ -14,7 +13,6 @@ describe("home state source selection", () => {
     expect(homeSourceHtml("anonymous")).toBe(homeHtml);
     expect(homeSourceHtml("authenticated_standard")).toBe(homeStandardHtml);
     expect(homeSourceHtml("authenticated_premium")).toBe(homePremiumHtml);
-    expect(homeStandardHtml).not.toBe(simpleHomeHtml);
     expect(homePremiumHtml).not.toBe(purplePremiumHomeHtml);
   });
 
