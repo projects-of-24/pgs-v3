@@ -8,7 +8,7 @@ const publicRoutes = [
   "/cvreadyprogram", "/explorecountries", "/finance", "/scholarship", "/purpleamc", "/purpleplab",
   "/purpleusmle", "/purplenonmedical", "/unitieup", "/usmlerotation", "/purpleboard", "/purpleevents",
   "/purpleevents/session/10", "/programsfull/program/preview", "/studentresources", "/purplepremiumhome",
-  "/simplehome", "/login", "/forgot_password", "/reset_password", "/change_password", "/singup", "/error_404"
+  "/login", "/forgot_password", "/reset_password", "/change_password", "/singup", "/error_404"
 ] as const;
 
 test("every implemented public route returns a V3 screen", async ({ request }, testInfo) => {

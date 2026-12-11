@@ -72,7 +72,6 @@ export type PublicContentMap = {
   purplepremiumhome: PremiumLandingContent;
   purpleusme: PathwayContent;
   scholarship: ScholarshipContent;
-  simplehome: PremiumLandingContent;
   signup: AuthContent;
   studentresources: StudentResourcesContent;
   unitieup: TieUpContent;
@@ -140,7 +139,6 @@ export const defaultPublicContent: PublicContentMap = {
   purplepremiumhome: { ...seo("Purple Premium", "Purple Premium: your own study-abroad workspace — upload documents, track progress and get guidance from your PurpleGuide mentor."), heroHeading: "Explore #PGS", overviewLabel: "OVERVIEW", applicationCta: "Join Purple Premium", videoCta: "Watch Video" },
   purpleusme: pathway("USMLE Pathway", "USMLE pathway for doctors aiming at the USA: a structured #PurplePremium workflow with PurpleGuide mentors."),
   scholarship: { ...seo("PurpleGuide Scholarship Guide", "The #PGS Scholarship Guide: find study-abroad scholarships and see how to prepare, with common student scenarios."), heroHeading: "#PGS Scholarship Guide", scenariosHeading: "We’ve added a few common student scenarios below", applicationCta: "Apply Now" },
-  simplehome: { ...seo("PurpleGuide", "PurpleGuide study-abroad admissions guidance."), heroHeading: "#pgs", overviewLabel: "OVERVIEW", applicationCta: "Join Purple Premium", videoCta: "Watch Video" },
   signup: { ...seo("Complete your PurpleGuide profile", "Complete your secure PurpleGuide student profile."), heading: "Complete your profile", submitLabel: "Continue" },
   studentresources: { ...seo("Student Resources", "Key dates, deadlines, facts and events for study-abroad applicants."), datesHeading: "Upcoming Key Dates", deadlinesHeading: "Deadlines & Updates", factsHeading: "Study Abroad Facts You Probably Didn’t Know", subscribeCta: "Subscribe" },
   unitieup: { ...seo("University Partnerships", "University partnerships with PurpleGuide: co-developed initiatives with universities that welcome study-abroad students."), heroHeading: "with university partnerships", initiativesHeading: "Co-Developed Initiatives", partnershipCta: "Ready to Partner With Us?" },

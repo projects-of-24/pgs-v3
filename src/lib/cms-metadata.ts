@@ -35,7 +35,6 @@ const slugRoutes: Record<string, string> = {
   purplepremiumhome: "/purplepremiumhome",
   purpleusme: "/purpleusmle",
   scholarship: "/scholarship",
-  simplehome: "/simplehome",
   signup: "/singup",
   studentresources: "/studentresources",
   unitieup: "/unitieup",
