@@ -12,6 +12,8 @@ import { UploadYourDocsTableStub } from "./upload-your-docs-table-stub";
 import "./upload-your-docs-preview.css";
 /* ZOOM-18 (2026-12-03): generated ×0.9 bake — only active on zoom-free routes (docs/ZOOM-REMOVAL-PLAN.md) */
 import "./upload-your-docs-zoom-baked.css";
+/* iPad (601–1366) — same pass as Premium (owner 2026-12-11: Family A = Premium + lock overlay); docs/UPLOAD-YOUR-DOCS-IPAD.md */
+import "./upload-your-docs-premium-ipad.css";
 
 export function UploadYourDocsPreviewShell() {
   return (
@@ -25,6 +27,7 @@ export function UploadYourDocsPreviewShell() {
       data-figma-mobile-locked="217:4374"
       data-shell-gate="p0"
       data-block-gate="family-a-locked"
+      data-pgs-ipad-lab=""
     >
       <div className="uyd-preview-shell__body">
         <UploadYourDocsHero locked />

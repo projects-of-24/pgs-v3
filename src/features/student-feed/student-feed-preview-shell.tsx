@@ -16,6 +16,9 @@ import { StudentFeedWhereYouStand } from "./student-feed-where-you-stand";
 import "./student-feed-preview-shell.css";
 /* ZOOM-16 (2026-12-03): generated ×0.9 bake — only active on zoom-free routes (docs/ZOOM-REMOVAL-PLAN.md) */
 import "./student-feed-zoom-baked.css";
+/* iPad (601–1366) — same pass as Premium (owner 2026-12-11: Family A = Premium + lock overlay + extra blocks); docs/STUDENT-FEED-IPAD.md */
+import "./premium/student-feed-premium-ipad.css";
+import "./student-feed-ipad.css";
 
 type Props = {
   upcomingEvents?: FeedUpcomingEvent[];
@@ -34,6 +37,7 @@ export function StudentFeedPreviewShell({
       data-pgs-zoom-baked=""
       data-feed-family="locked"
       data-feed-state={anonymous ? "anonymous" : "authenticated_standard"}
+      data-pgs-ipad-lab=""
     >
       <div className="student-feed-preview-shell__body">
         <StudentFeedIdentityCard premiumActive={false} anonymous={anonymous} />
@@ -45,7 +49,7 @@ export function StudentFeedPreviewShell({
             <StudentFeedMidCluster premiumActive={false} />
           </div>
           <div className="student-feed-preview-shell__mid-band-picks">
-            <StudentFeedTopPicks />
+            <StudentFeedTopPicks collapseQuery="(max-width: 1366px)" />
           </div>
         </div>
         <StudentFeedUnlockPitch premiumActive={false} />

@@ -47,3 +47,8 @@ Notes, not changed: Top picks focus ring 1px (inherited from desk — owner call
 ## Regression
 
 All rules sit inside 601–1366 media queries under `[data-pgs-ipad-lab]` → desk 1500 / phone 390 untouched; Top picks query change only affects the lab (≤600 behaviour identical). No horizontal overflow at 1366 · 1100 · 834 · 800 · 750 · 601. `pnpm typecheck` clean.
+
+## Family A (anonymous / standard) — 2026-12-11
+Owner: Family A = Premium + lock overlay + extra blocks. `StudentFeedPreviewShell` sets `data-pgs-ipad-lab` (lab + live) and imports the Premium iPad pass; Top picks collapses ≤1366 like Premium.
+Extra blocks: **Help hub** — desk box already fits, no rules. **Unlock pitch** — `student-feed-ipad.css`: desk row at ×1 (1041–1366) and zoom ×0.8 (801–1040; copy 30.7 / labels 61 Bebas, NO copy held 16). **601–800 unchanged (stack) — owner decision** (desk row would need ×0.6, Bebas < 30). Desk "YE/S" label break is desk-inherited.
+Overlaps on iPad: prod 10–13 → 0 (601: one highlighted-line touch in the unchanged stack). 1440 / 390 identical to prod.

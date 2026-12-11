@@ -33,3 +33,6 @@ Notes, not changed: table "view / re-upload / upload" are `<span>`s (100 × 29, 
 ## Regression
 
 All rules sit inside 601–1366 media queries under `[data-pgs-ipad-lab]` → desk 1500 / phone 390 unchanged (measured: same block x/y/w/h as before). No horizontal overflow at 1366 · 1100 · 834 · 800 · 750 · 601. `pnpm typecheck` clean.
+
+## Family A (anonymous / standard) — 2026-12-11
+`UploadYourDocsPreviewShell` sets `data-pgs-ipad-lab` (lab + live) and imports `upload-your-docs-premium-ipad.css` — same blocks as Premium + lock overlay. 0 overlaps 601–1366; 1440 / 390 identical to prod. (Family A "owner locked" note = desk/phone; iPad opened by owner 2026-12-11.)
