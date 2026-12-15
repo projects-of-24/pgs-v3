@@ -28,14 +28,18 @@ export type QuickCallSetup = {
   words: Record<string, string>;
   /** A logged-in student's details, shown on "ready to book". */
   account?: { name?: string; email?: string; phone?: string };
+  /** A logged-in student's call still to come: one call each, so the popup opens on "You're booked!". */
+  booked?: Booked;
 };
+
+type Booked = Extract<QuickCallStatus, { booked: true }>;
 
 export async function fetchQuickCallSetup(): Promise<QuickCallSetup> {
   try {
     const response = await fetch("/api/popups/text/quick-call", { cache: "no-store", signal: AbortSignal.timeout(3000) });
-    const data = (await response.json()) as { audience?: Audience; text?: unknown; shown?: unknown; account?: QuickCallSetup["account"] };
+    const data = (await response.json()) as { audience?: Audience; text?: unknown; shown?: unknown; account?: QuickCallSetup["account"]; booked?: Booked };
     if (!response.ok || !data.audience) throw new Error("No words.");
-    return { audience: data.audience, words: quickCallWords(data.audience, data), account: data.account };
+    return { audience: data.audience, words: quickCallWords(data.audience, data), account: data.account, booked: data.booked?.booked ? data.booked : undefined };
   } catch {
     // The words did not arrive: the first words, and the form. The server still knows who the visitor is.
     return { audience: "anonymous", words: quickCallWords("anonymous", null) };
@@ -46,7 +50,7 @@ function firstScreen(audience: Audience): QuickCallScreen {
   return audience === "premium" ? "premium" : audience === "standard" ? "ready" : "form";
 }
 
-function whenLabel(status: Extract<QuickCallStatus, { booked: true }>): string {
+function whenLabel(status: Booked): string {
   const zone = status.timezone || "Asia/Kolkata";
   const start = new Date(status.startTime);
   const minutes = status.endTime ? Math.round((new Date(status.endTime).getTime() - start.getTime()) / 60_000) : 15;
@@ -68,7 +72,7 @@ export function QuickCallPopup({ setup, openCount, preview }: { setup: QuickCall
   const honeypotRef = useRef<HTMLInputElement>(null);
   const uid = useId();
   const { audience, words, account } = setup;
-  const [ownScreen, setScreen] = useState<QuickCallScreen>(() => firstScreen(audience));
+  const [ownScreen, setScreen] = useState<QuickCallScreen>(() => (setup.booked ? "booked" : firstScreen(audience)));
   const screen = preview?.screen ?? ownScreen;
   const [values, setValues] = useState<Record<string, string>>({ name: "", email: "", phone: "" });
   const [errors, setErrors] = useState<PopupErrors>({});
@@ -76,7 +80,8 @@ export function QuickCallPopup({ setup, openCount, preview }: { setup: QuickCall
   const [busy, setBusy] = useState(false);
   /** call_leads.id and the Zoho page with it, once the request is saved. */
   const [booking, setBooking] = useState<{ ref: string; url: string } | null>(null);
-  const [booked, setBooked] = useState<Extract<QuickCallStatus, { booked: true }> | null>(null);
+  /** The booked call; its time arrives with Zoho's webhook (null until then). */
+  const [booked, setBooked] = useState<Booked | null>(setup.booked ?? null);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -92,15 +97,9 @@ export function QuickCallPopup({ setup, openCount, preview }: { setup: QuickCall
     if (!preview) dialogRef.current?.close();
   };
 
-  /** After a booking, or for Premium, the next open starts again. A half-done request is kept. */
+  /** One call each (owner, 2026-12-15): once booked, the popup keeps showing the booked call. A half-done request is kept. */
   function onClosed() {
     setOpen(false);
-    if (screen === "booked") {
-      setScreen(firstScreen(audience));
-      setBooking(null);
-      setBooked(null);
-      setValues({ name: "", email: "", phone: "" });
-    }
     setStatus("");
   }
 
@@ -110,6 +109,7 @@ export function QuickCallPopup({ setup, openCount, preview }: { setup: QuickCall
       const result = (await response.json()) as QuickCallStatus;
       if (response.ok && result.booked) {
         setBooked(result);
+        // Off the calendar (and Zoho's "Book another appointment") at once.
         setScreen("booked");
         return true;
       }
@@ -119,15 +119,16 @@ export function QuickCallPopup({ setup, openCount, preview }: { setup: QuickCall
     return false;
   }, []);
 
-  // While the calendar is open: ask every 2 seconds whether Zoho's booking has arrived,
-  // and at once when Zoho sends the visitor to our thank-you page inside the frame.
+  // While the calendar is open: ask every 2 seconds whether Zoho's booking has arrived. When Zoho sends the
+  // visitor to our thank-you page inside the frame, the calendar goes at once (one call each) and the time follows.
   useEffect(() => {
-    if (preview || !open || screen !== "calendar" || !booking) return;
+    if (preview || !open || !booking || booked || (screen !== "calendar" && screen !== "booked")) return;
     let stopped = false;
     const timer = window.setInterval(() => { if (!stopped) void checkBooked(booking.ref); }, POLL_MS);
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin || event.source !== frameRef.current?.contentWindow) return;
       if ((event.data as { type?: string } | null)?.type !== QUICK_CALL_BOOKED_MESSAGE) return;
+      setScreen("booked");
       // The webhook may land a moment after the redirect: keep asking quickly.
       void (async () => {
         for (let attempt = 0; attempt < 10 && !stopped; attempt += 1) {
@@ -142,7 +143,7 @@ export function QuickCallPopup({ setup, openCount, preview }: { setup: QuickCall
       window.clearInterval(timer);
       window.removeEventListener("message", onMessage);
     };
-  }, [preview, open, screen, booking, checkBooked]);
+  }, [preview, open, screen, booking, booked, checkBooked]);
 
   /** Saves the request (call_leads) and gets the booking page. Anonymous visitors send the form. */
   async function request(contact?: Record<string, string>): Promise<boolean> {
@@ -154,9 +155,17 @@ export function QuickCallPopup({ setup, openCount, preview }: { setup: QuickCall
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ ...contact, sourcePage: window.location.pathname, website: honeypotRef.current?.value ?? "" })
       });
-      const result = (await response.json().catch(() => ({}))) as { ref?: string; bookingUrl?: string; message?: string; errors?: PopupErrors; premium?: boolean };
+      const result = (await response.json().catch(() => ({}))) as {
+        ref?: string; bookingUrl?: string; message?: string; errors?: PopupErrors; premium?: boolean; alreadyBooked?: QuickCallStatus;
+      };
       if (result.premium) {
         setScreen("premium");
+        return false;
+      }
+      // One call each: already booked, so no calendar. A typed email is not told the time (it is in their email).
+      if (result.alreadyBooked?.booked) {
+        if ("startTime" in result.alreadyBooked) setBooked(result.alreadyBooked);
+        setScreen("booked");
         return false;
       }
       if (!response.ok || !result.ref || !result.bookingUrl) {
@@ -323,7 +332,7 @@ export function QuickCallPopup({ setup, openCount, preview }: { setup: QuickCall
         <div className="qc-panel">
           {words.booked_chip ? <span className="qc-chip">{words.booked_chip}</span> : null}
           <h2 className="qc-title" id={`${uid}-title`}>{words.booked_title}</h2>
-          <p className="qc-when">{booked ? whenLabel(booked) : "Thu 17 Dec · 11:30 am IST · 15 min"}</p>
+          {booked ? <p className="qc-when">{whenLabel(booked)}</p> : preview ? <p className="qc-when">Thu 17 Dec · 11:30 am IST · 15 min</p> : null}
           {words.booked_text ? <p className="qc-text">{words.booked_text}</p> : null}
           {words.booked_small ? <p className="qc-later">{words.booked_small}</p> : null}
         </div>
