@@ -54,9 +54,7 @@ create table public.call_bookings (
   student_name text not null check (char_length(student_name) between 1 and 200),
   student_email text not null check (char_length(student_email) between 3 and 254),
   student_phone text check (char_length(student_phone) <= 40),
-  -- The host of the call (the Super Admin for now). The student's assigned mentor is mentor_id.
-  mentor_name text check (char_length(mentor_name) <= 200),
-  mentor_email text not null check (char_length(mentor_email) between 3 and 254),
+  -- No host name or email is stored (owner, 15 Dec 2026). The student's assigned mentor is mentor_id.
   start_time timestamptz not null,
   end_time timestamptz,
   duration_minutes int default 15 check (duration_minutes between 1 and 600),
@@ -102,7 +100,7 @@ revoke all on public.call_bookings from public, anon, authenticated;
 -- Signed-in users read every column but the host's start link and Zoho's payload: those stay on the server
 -- (the Super Admin's /ops/booking-calls page reads them with the service role after checking the role).
 grant select (
-  id, booking_id, consultation_name, student_name, student_email, student_phone, mentor_name, mentor_email,
+  id, booking_id, consultation_name, student_name, student_email, student_phone,
   start_time, end_time, duration_minutes, timezone, meeting_provider, meeting_url, status, custom_answers,
   audience, lead_id, student_id, mentor_id, source_page, zoho_lead_id, email_status, created_at, updated_at
 ) on public.call_bookings to authenticated;
@@ -114,7 +112,6 @@ create policy "students read own call bookings" on public.call_bookings
 
 comment on table public.call_bookings is
   'Booked quick calls from the Zoho Bookings webhook (/api/webhooks/zoho-bookings). Server writes only. Super Admin: /ops/booking-calls.';
-comment on column public.call_bookings.mentor_email is 'The host''s email: the Super Admin for now.';
 comment on column public.call_bookings.mentor_id is 'The student''s assigned mentor (mentor_assignments, active) when the call was booked; saved for later.';
 comment on column public.call_bookings.host_start_url is 'Starts the meeting as host. Super Admin only (not granted to authenticated).';
 

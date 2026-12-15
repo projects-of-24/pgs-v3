@@ -28,8 +28,6 @@ type Row = {
   student_name: string;
   student_email: string;
   student_phone: string | null;
-  mentor_name: string | null;
-  mentor_email: string;
   start_time: string;
   end_time: string | null;
   duration_minutes: number | null;
@@ -59,7 +57,7 @@ async function loadCalls(tab: Tab, now: Date): Promise<Row[]> {
   const admin = createSupabaseAdminClient();
   let query = admin
     .from("call_bookings")
-    .select("id,booking_id,student_name,student_email,student_phone,mentor_name,mentor_email,start_time,end_time,duration_minutes,timezone,meeting_url,host_start_url,status,audience,lead_id,student_id,mentor_id,source_page")
+    .select("id,booking_id,student_name,student_email,student_phone,start_time,end_time,duration_minutes,timezone,meeting_url,host_start_url,status,audience,lead_id,student_id,mentor_id,source_page")
     .limit(300);
   const iso = now.toISOString();
   if (tab === "cancelled") query = query.eq("status", "cancelled").order("start_time", { ascending: false });
@@ -131,7 +129,7 @@ export default async function BookingCallsPage({ searchParams }: { searchParams:
           <table>
             <thead>
               <tr>
-                <th>When (IST)</th><th>Student</th><th>Type</th><th>Host</th><th>From page</th><th>Status</th><th><span className="ops:sr-only">Join</span></th>
+                <th>When (IST)</th><th>Student</th><th>Type</th><th>Mentor</th><th>From page</th><th>Status</th><th><span className="ops:sr-only">Join</span></th>
               </tr>
             </thead>
             <tbody>
@@ -146,7 +144,7 @@ export default async function BookingCallsPage({ searchParams }: { searchParams:
                       <br />{row.student_email}{row.student_phone ? <><br />{row.student_phone}</> : null}
                     </td>
                     <td data-label="Type">{row.audience === "standard" ? "Logged in" : row.audience === "premium" ? "Premium" : "Not logged in"}</td>
-                    <td data-label="Host">{row.mentor_name || row.mentor_email}{mentor ? <><br /><small>Mentor: {mentor}</small></> : null}</td>
+                    <td data-label="Mentor">{mentor ?? "None"}</td>
                     <td data-label="From page">{row.source_page ? <code>{row.source_page}</code> : "Unknown"}</td>
                     <td data-label="Status">{STATUS[row.status] ?? row.status}</td>
                     <td data-label="Join">

@@ -35,12 +35,12 @@ select throws_ok(
   '23514', null, 'Premium students get no request'
 );
 
-insert into public.call_bookings (booking_id, student_name, student_email, mentor_email, start_time, lead_id, audience)
-values ('LE-TEST-1', 'Asha Rao', 'asha@example.com', 'admin@example.com', '2026-12-17 06:00:00+00', '00000000-0000-4000-8000-0000000000c1', 'anonymous');
+insert into public.call_bookings (booking_id, student_name, student_email, start_time, lead_id, audience)
+values ('LE-TEST-1', 'Asha Rao', 'asha@example.com', '2026-12-17 06:00:00+00', '00000000-0000-4000-8000-0000000000c1', 'anonymous');
 select is((select duration_minutes from public.call_bookings where booking_id = 'LE-TEST-1'), 15, 'calls are 15 minutes by default');
 select is((select status from public.call_bookings where booking_id = 'LE-TEST-1'), 'scheduled', 'a booking starts scheduled');
 select throws_ok(
-  $$insert into public.call_bookings (booking_id, student_name, student_email, mentor_email, start_time) values ('LE-TEST-1', 'Asha', 'a@example.com', 'b@example.com', now())$$,
+  $$insert into public.call_bookings (booking_id, student_name, student_email, start_time) values ('LE-TEST-1', 'Asha', 'a@example.com', now())$$,
   '23505', null, 'the same Zoho booking is saved once'
 );
 select throws_ok(
