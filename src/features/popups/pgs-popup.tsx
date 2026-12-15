@@ -8,6 +8,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { PopupDropdown } from "./popup-dropdown";
 import type { PopupBlock, PopupContent, PopupErrors, PopupField, PopupLabel, PopupText, PopupValues } from "./popup-content";
+import { isBlank } from "./popup-text";
+import { fetchPopupContent } from "./popup-text-client";
 import "./pgs-popup.css";
 
 const ART = "/assets/img/popups";
@@ -27,11 +29,15 @@ function emptyValues(content: PopupContent): PopupValues {
   return Object.fromEntries([...content.fields.map((field) => [field.name, ""]), ...content.choices.map((choice) => [choice.name, ""])]);
 }
 
-export function PgsPopup({ content, openCount }: { content: PopupContent; openCount: number }) {
+/** Super Admin preview (/popup-preview): shows one screen, never sends and never closes. */
+export type PopupPreview = { step: "form" | "done" };
+
+export function PgsPopup({ content, openCount, preview }: { content: PopupContent; openCount: number; preview?: PopupPreview }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const honeypotRef = useRef<HTMLInputElement>(null);
   const uid = useId();
-  const [step, setStep] = useState<"form" | "done">("form");
+  const [ownStep, setStep] = useState<"form" | "done">("form");
+  const step = preview?.step ?? ownStep;
   const [values, setValues] = useState<PopupValues>(() => emptyValues(content));
   const [errors, setErrors] = useState<PopupErrors>({});
   const [status, setStatus] = useState("");
@@ -40,6 +46,8 @@ export function PgsPopup({ content, openCount }: { content: PopupContent; openCo
   const [listsFailed, setListsFailed] = useState(false);
   /** Switches start on (Figma), so only the ones turned off are remembered. */
   const [switchedOff, setSwitchedOff] = useState<string[]>([]);
+  /** The "after sending" words as saved when the form was sent: an admin may have changed them since the popup opened. */
+  const [freshDone, setFreshDone] = useState<PopupContent["done"] | null>(null);
   const { choices, switches } = content;
 
   const loadLists = useCallback(async () => {
@@ -74,7 +82,9 @@ export function PgsPopup({ content, openCount }: { content: PopupContent; openCo
     void loadLists();
   }, [openCount, loadLists]);
 
-  const close = () => dialogRef.current?.close();
+  const close = () => {
+    if (!preview) dialogRef.current?.close();
+  };
 
   /** After a sent form, the next open starts fresh. A half-filled form is kept. */
   function onClosed() {
@@ -82,6 +92,7 @@ export function PgsPopup({ content, openCount }: { content: PopupContent; openCo
     setStep("form");
     setValues(emptyValues(content));
     setSwitchedOff([]);
+    setFreshDone(null);
     setErrors({});
     setStatus("");
   }
@@ -93,7 +104,7 @@ export function PgsPopup({ content, openCount }: { content: PopupContent; openCo
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (submitting) return;
+    if (submitting || preview) return;
     const problems = content.validate(values);
     if (Object.values(problems).some(Boolean)) {
       setErrors(problems);
@@ -104,6 +115,8 @@ export function PgsPopup({ content, openCount }: { content: PopupContent; openCo
     }
     setSubmitting(true);
     setStatus("");
+    // Fetched while the form is sent, so the next screen does not wait longer.
+    const latest = fetchPopupContent(content.key);
     try {
       const response = await fetch(content.endpoint, {
         method: "POST",
@@ -123,6 +136,8 @@ export function PgsPopup({ content, openCount }: { content: PopupContent; openCo
         if ([...choices, ...(switches ? [switches] : [])].some(({ name }) => result.errors?.[name])) void loadLists();
         return;
       }
+      const fresh = await latest;
+      if (fresh) setFreshDone(fresh.done);
       setStep("done");
     } catch {
       setStatus("No connection. Check your internet and try again.");
@@ -131,7 +146,8 @@ export function PgsPopup({ content, openCount }: { content: PopupContent; openCo
     }
   }
 
-  const { brand, done } = content;
+  const { brand } = content;
+  const done = (!preview && freshDone) || content.done;
   const loadError = listsFailed && !lists ? (
     <p className="pgs-popup__error" role="alert">
       The options did not load.{" "}
@@ -145,7 +161,11 @@ export function PgsPopup({ content, openCount }: { content: PopupContent; openCo
       className="pgs-popup"
       data-popup={content.key}
       aria-labelledby={`${uid}-title`}
+      aria-label={isBlank(step === "form" ? content.brand.title : content.done.title) ? "Popup" : undefined}
       onClose={onClosed}
+      onCancel={(event) => {
+        if (preview) event.preventDefault();
+      }}
       onClick={(event) => {
         if (event.target === dialogRef.current) close();
       }}
@@ -154,12 +174,13 @@ export function PgsPopup({ content, openCount }: { content: PopupContent; openCo
         <div className="pgs-popup__card">
           <div className="pgs-popup__brand">
             <div className="pgs-popup__head">
-              <p className="pgs-popup__title" id={`${uid}-title`}>{brand.title}</p>
-              <p className="pgs-popup__tag"><Label label={brand.tag} /></p>
-              <img className="pgs-popup__heart" src="/assets/img/heart.gif" alt="" />
+              {/* A Super Admin can hide any of these words (popup-text.ts). */}
+              {brand.title ? <p className="pgs-popup__title" id={`${uid}-title`}>{brand.title}</p> : null}
+              {isBlank(brand.tag) ? null : <p className="pgs-popup__tag"><Label label={brand.tag} /></p>}
+              {brand.title ? <img className="pgs-popup__heart" src="/assets/img/heart.gif" alt="" /> : null}
             </div>
-            <p className="pgs-popup__tagline"><Text text={brand.tagline} /></p>
-            <div className="pgs-popup__note">
+            {isBlank(brand.tagline) ? null : <p className="pgs-popup__tagline"><Text text={brand.tagline} /></p>}
+            {isBlank(brand.note) ? null : <div className="pgs-popup__note">
               <span className="pgs-popup__arrow" aria-hidden="true">
                 <picture>
                   <source media={PHONE} srcSet={`${ART}/arrow-small.svg`} />
@@ -167,7 +188,7 @@ export function PgsPopup({ content, openCount }: { content: PopupContent; openCo
                 </picture>
               </span>
               <span><Text text={brand.note} /></span>
-            </div>
+            </div>}
             <img className="pgs-popup__art" src={brand.art} alt="" />
           </div>
 
@@ -209,7 +230,11 @@ export function PgsPopup({ content, openCount }: { content: PopupContent; openCo
 
             {choices.map((choice, index) => (
               <div className="pgs-popup__pick" key={choice.name}>
-                <span className="pgs-popup__question" id={`${uid}-${choice.name}-label`}><Label label={choice.question} /></span>
+                {isBlank(choice.question) ? (
+                  <span className="pgs-popup__sr" id={`${uid}-${choice.name}-label`}>Choose an option</span>
+                ) : (
+                  <span className="pgs-popup__question" id={`${uid}-${choice.name}-label`}><Label label={choice.question} /></span>
+                )}
                 {loadError ?? (
                   <PopupDropdown
                     id={`${uid}-${choice.name}`}
@@ -240,14 +265,16 @@ export function PgsPopup({ content, openCount }: { content: PopupContent; openCo
       ) : (
         <div className="pgs-popup__card pgs-popup__card--done">
           <div className="pgs-popup__done">
-            <h2 className="pgs-popup__done-title" id={`${uid}-title`}>
-              <img src={`${ART}/check.svg`} alt="" />
-              <span><Lines lines={done.title} /></span>
-            </h2>
+            {isBlank(done.title) ? null : (
+              <h2 className="pgs-popup__done-title" id={`${uid}-title`}>
+                <img src={`${ART}/check.svg`} alt="" />
+                <span><Lines lines={done.title} /></span>
+              </h2>
+            )}
             <img className="pgs-popup__done-art" src={done.art} alt="" />
-            <p className="pgs-popup__done-line"><Text text={done.line} /></p>
+            {isBlank(done.line) ? null : <p className="pgs-popup__done-line"><Text text={done.line} /></p>}
           </div>
-          {done.next ? (
+          {done.next?.length ? (
             <div className={`pgs-popup__next${done.nextLarge ? " pgs-popup__next--large" : ""}`}>
               {done.next.map((block, index) => <Block block={block} key={index} />)}
             </div>

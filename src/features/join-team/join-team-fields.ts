@@ -8,7 +8,7 @@ export type JoinTeamInput = {
   name: string;
   email: string;
   phone: string;
-  referralInterest: string;
+  referralInterest: string | null;
   sourcePage: string;
 };
 
@@ -84,22 +84,26 @@ export function phoneError(phone: string): string {
 
 export const CHOOSE_REFERRAL = "Choose a referral type.";
 
-export function validateJoinTeam(raw: Record<string, unknown>): JoinTeamValidation {
+/** `hidden`: dropdowns not in the popup (popup-text.ts hiddenChoices), their answer is null; and name, email, phone from a logged-in account. */
+export function validateJoinTeam(raw: Record<string, unknown>, hidden: readonly string[] = []): JoinTeamValidation {
   const name = text(raw.name, 120);  // trimmed; length rule checked in nameError
   const email = text(raw.email, 254).toLowerCase();
   const phone = text(raw.phone, 32);
-  const interest = text(raw.referralInterest, 40);
+  const asked = !hidden.includes("referralInterest");
+  const interest = asked ? text(raw.referralInterest, 40) : "";
   const sourcePage = text(raw.sourcePage, 120).replace(/[^\w\-/.?=&#%]/g, "") || "unknown";
 
+  // Name, email or phone in `hidden` come from a logged-in student's account: no form rule (the phone may be empty).
+  const typed = (field: string) => !hidden.includes(field);
   const errors: JoinTeamFieldErrors = {};
-  const nameProblem = nameError(name);
+  const nameProblem = typed("name") ? nameError(name) : "";
   if (nameProblem) errors.name = nameProblem;
-  const emailProblem = emailError(email);
+  const emailProblem = typed("email") ? emailError(email) : "";
   if (emailProblem) errors.email = emailProblem;
-  const phoneProblem = phoneError(phone);
+  const phoneProblem = typed("phone") ? phoneError(phone) : "";
   if (phoneProblem) errors.phone = phoneProblem;
-  if (!interest) errors.referralInterest = CHOOSE_REFERRAL;
+  if (asked && !interest) errors.referralInterest = CHOOSE_REFERRAL;
 
   if (Object.keys(errors).length) return { ok: false, errors };
-  return { ok: true, value: { name, email, phone, referralInterest: interest, sourcePage } };
+  return { ok: true, value: { name, email, phone, referralInterest: interest || null, sourcePage } };
 }

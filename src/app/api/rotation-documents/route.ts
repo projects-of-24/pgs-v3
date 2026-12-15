@@ -6,8 +6,8 @@ import { submitPopupLead } from "@/lib/popup-leads-server";
 export const maxDuration = 30;
 
 export async function POST(request: Request) {
-  return submitPopupLead(request, "rotation-documents", (body) => {
-    const checked = validateRotationDocuments(body);
+  return submitPopupLead(request, "rotation-documents", (body, hidden) => {
+    const checked = validateRotationDocuments(body, hidden);
     if (!checked.ok) return checked;
     const { name, email, phone, describesBest, sourcePage } = checked.value;
     return {

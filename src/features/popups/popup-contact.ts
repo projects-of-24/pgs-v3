@@ -19,17 +19,28 @@ const MAX_PICKED = 30;
 export const cleanOptions = (value: unknown) =>
   Array.isArray(value) ? [...new Set(value.slice(0, MAX_PICKED).map(cleanOption).filter(Boolean))] : [];
 
-/** `choices` are the dropdowns: field name → [the picked option, the message when it is empty]. */
+/**
+ * `choices` are the dropdowns: field name → [the picked option, the message when it is empty].
+ * `hidden`: dropdowns a Super Admin took out of the popup (popup-text.ts hiddenChoices): not asked, so not needed;
+ * and name, email, phone for a logged-in student (from the account).
+ */
 export function validateContact(
   raw: Record<string, unknown>,
-  choices: Record<string, [picked: string, message: string]>
+  choices: Record<string, [picked: string, message: string]>,
+  hidden: readonly string[] = []
 ): { ok: true; contact: PopupContact } | { ok: false; errors: Record<string, string> } {
   const name = text(raw.name, 120);
   const email = text(raw.email, 254).toLowerCase();
   const phone = text(raw.phone, 32);
   const sourcePage = text(raw.sourcePage, 120).replace(/[^\w\-/.?=&#%]/g, "") || "unknown";
-  const problems: Record<string, string> = { name: nameError(name), email: emailError(email), phone: phone && phoneError(phone) };
-  for (const [field, [picked, message]] of Object.entries(choices)) problems[field] = picked ? "" : message;
+  // Name, email or phone in `hidden` come from a logged-in student's account: no form rule.
+  const typed = (field: string) => !hidden.includes(field);
+  const problems: Record<string, string> = {
+    name: typed("name") ? nameError(name) : "",
+    email: typed("email") ? emailError(email) : "",
+    phone: phone && typed("phone") ? phoneError(phone) : ""
+  };
+  for (const [field, [picked, message]] of Object.entries(choices)) problems[field] = picked || hidden.includes(field) ? "" : message;
   const errors = Object.fromEntries(Object.entries(problems).filter(([, message]) => message));
   if (Object.keys(errors).length) return { ok: false, errors };
   return { ok: true, contact: { name, email, phone: phone || null, sourcePage } };

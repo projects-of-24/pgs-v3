@@ -36,3 +36,202 @@
 .operations-root[data-operations-product="true"] .ops-popup-search { margin-bottom: 12px; }
 .operations-root[data-operations-product="true"] .ops-popup-card .ops-popup-options { max-height: 420px; overflow-y: auto; }
 .operations-root[data-operations-product="true"] .ops-popup-none { margin: 0 0 12px; color: var(--lms-muted); }
+
+/* Popup words with a live preview of the real popup (popup-text-card.tsx). */
+.operations-root[data-operations-product="true"] .ops-popup-text { margin-bottom: 24px; }
+.operations-root[data-operations-product="true"] .ops-popup-text__body {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.7fr);
+  gap: 24px;
+  align-items: start;
+}
+/* Split view on wide screens: words scroll on the left, the preview fills the right. */
+@media (min-width: 1001px) {
+  .operations-root[data-operations-product="true"] .ops-popup-text__body { align-items: start; }
+  .operations-root[data-operations-product="true"] .ops-popup-text__form { display: flex; flex-direction: column; max-height: var(--popup-room, none); }
+  .operations-root[data-operations-product="true"] .ops-popup-text__scroll { flex: 0 1 auto; min-height: 0; overflow-y: auto; padding-right: 8px; }
+  .operations-root[data-operations-product="true"] .ops-popup-text__form .ops-popup-text__tabs { position: sticky; top: 0; z-index: 2; background: #fff; }
+  .operations-root[data-operations-product="true"] .ops-popup-text__preview { position: static; display: flex; flex-direction: column; min-height: 0; }
+  .operations-root[data-operations-product="true"] .ops-popup-text__preview .ops-popup-text__stage { flex: 0 0 auto; }
+  .operations-root[data-operations-product="true"] .ops-popup-text { margin-bottom: 0; }
+  .operations-root[data-operations-product="true"] .ops-popup-text__body { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
+  /* The words side shows its parts in two columns, so a tab fits without scrolling. */
+  .operations-root[data-operations-product="true"] .ops-popup-text__form fieldset {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-items: start;
+  }
+  .operations-root[data-operations-product="true"] .ops-popup-text__form fieldset > legend { grid-column: 1 / -1; }
+  .operations-root[data-operations-product="true"] .ops-popup-text__form fieldset > .ops-popup-text__part:nth-of-type(2) { border-top: 0; }
+  .operations-root[data-operations-product="true"] .ops-popup-text__tabs { flex-wrap: nowrap; }
+  .operations-root[data-operations-product="true"] .ops-popup-text__controls { display: flex; flex-wrap: wrap; align-items: center; }
+
+}
+.operations-root[data-operations-product="true"] .ops-popup-text__intro { margin: 0 0 12px; color: var(--lms-muted); }
+@media (max-width: 1000px) {
+  .operations-root[data-operations-product="true"] .ops-popup-text__body { grid-template-columns: minmax(0, 1fr); }
+}
+/* The popup pages use the whole screen: no empty footer band under them. */
+.operations-root[data-operations-product="true"]:has(.ops-popup-wide) .ops-system-footer-rail { display: none; }
+.operations-root[data-operations-product="true"] .ops-popup-text fieldset {
+  margin: 0 0 16px;
+  padding: 12px 16px 4px;
+  border: 1px solid var(--lms-line);
+  border-radius: 10px;
+}
+.operations-root[data-operations-product="true"] .ops-popup-text legend {
+  width: auto;
+  margin: 0;
+  padding: 0 6px;
+  font-size: 1rem;
+  font-weight: 650;
+}
+.operations-root[data-operations-product="true"] .ops-popup-text__field { display: grid; gap: 4px; margin-bottom: 14px; }
+.operations-root[data-operations-product="true"] .ops-popup-text__field label { font-weight: 600; }
+.operations-root[data-operations-product="true"] .ops-popup-text__field textarea { resize: vertical; min-height: 0; line-height: 1.4; }
+.operations-root[data-operations-product="true"] .ops-popup-text__field small,
+.operations-root[data-operations-product="true"] .ops-popup-text__optional,
+.operations-root[data-operations-product="true"] .ops-popup-text__note,
+.operations-root[data-operations-product="true"] .ops-popup-text__saved { color: var(--lms-muted); font-weight: 400; }
+.operations-root[data-operations-product="true"] .ops-popup-text__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.operations-root[data-operations-product="true"] .ops-popup-text .ops-lms-status { min-height: 1.5em; margin: 10px 0 0; }
+.operations-root[data-operations-product="true"] .ops-popup-text .ops-lms-status:not(.ops-lms-status--ok) { color: var(--lms-danger); }
+.operations-root[data-operations-product="true"] .ops-popup-text__preview { position: sticky; top: 16px; }
+.operations-root[data-operations-product="true"] .ops-popup-text__switch {
+  display: inline-flex;
+  margin: 0 8px 8px 0;
+  border: 1px solid var(--lms-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.operations-root[data-operations-product="true"] .ops-popup-text__switch button {
+  padding: 6px 14px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.operations-root[data-operations-product="true"] .ops-popup-text__switch button[aria-pressed="true"] { background: #1d0237; color: #fff; }
+.operations-root[data-operations-product="true"] .ops-popup-text__note { margin: 0 0 8px; }
+.operations-root[data-operations-product="true"] .ops-popup-text__stage {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--lms-line);
+  border-radius: 10px;
+  background: #f4f4f6;
+}
+.operations-root[data-operations-product="true"] .ops-popup-text__screen { margin: 0 auto; overflow: hidden; }
+.operations-root[data-operations-product="true"] .ops-popup-text__stage iframe {
+  display: block;
+  border: 0;
+  transform-origin: top left;
+  background: #fff;
+}
+/* A popup's dropdown options under their question in the words card. */
+.operations-root[data-operations-product="true"] .ops-popup-card--embedded {
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #f7f6fb;
+}
+.operations-root[data-operations-product="true"] .ops-popup-card--embedded h3 { margin: 0 0 8px; font-size: 0.95rem; font-weight: 650; }
+.operations-root[data-operations-product="true"] .ops-popup-card--embedded .ops-popup-options { max-height: 260px; }
+.operations-root[data-operations-product="true"] .ops-popup-card--embedded .ops-lms-status { min-height: 0; margin: 6px 0 0; }
+/* One part of the popup: its name, a show/hide switch, its words. */
+.operations-root[data-operations-product="true"] .ops-popup-text__part { padding: 10px 0 2px; border-top: 1px solid var(--lms-line); }
+.operations-root[data-operations-product="true"] .ops-popup-text__part:first-of-type { border-top: 0; }
+.operations-root[data-operations-product="true"] .ops-popup-text__part-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-weight: 650;
+}
+.operations-root[data-operations-product="true"] .ops-popup-text__toggle { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; cursor: pointer; }
+.operations-root[data-operations-product="true"] .ops-popup-text__toggle input { width: 34px; height: 18px; accent-color: #5b2a86; cursor: pointer; }
+.operations-root[data-operations-product="true"] .ops-popup-text__always { color: var(--lms-muted); font-weight: 400; font-size: 0.9em; }
+.operations-root[data-operations-product="true"] .ops-popup-text__part.is-hidden .ops-popup-text__part-head > span:first-child { color: var(--lms-muted); }
+.operations-root[data-operations-product="true"] .ops-popup-text__part-head > label { margin: 0; font-weight: 650; }
+.operations-root[data-operations-product="true"] .ops-popup-text__off { margin: 0 0 10px; color: var(--lms-muted); font-size: 0.9em; }
+.operations-root[data-operations-product="true"] .ops-popup-text__count { color: var(--lms-muted); }
+.operations-root[data-operations-product="true"] .ops-popup-text__count.is-over { color: var(--lms-danger); font-weight: 600; }
+/* /ops/popups uses the whole width: the editor sits next to a large preview. */
+.operations-root[data-operations-product="true"] .ops-lms.ops-popup-wide { max-width: none; }
+/* The popup names as buttons (popup-nav.tsx). */
+.operations-root[data-operations-product="true"] .ops-popup-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.operations-root[data-operations-product="true"] .ops-popup-nav a {
+  padding: 6px 14px;
+  font-size: 0.9rem;
+  border: 1px solid #5b2a86;
+  border-radius: 999px;
+  background: #fff;
+  color: #5b2a86;
+  font-weight: 600;
+  text-decoration: none;
+}
+.operations-root[data-operations-product="true"] .ops-popup-nav a:hover { background: #f3ecfa; }
+.operations-root[data-operations-product="true"] .ops-popup-nav a:focus-visible { outline: 3px solid #b48be0; outline-offset: 2px; }
+.operations-root[data-operations-product="true"] .ops-popup-nav a[aria-current="page"] { background: #1d0237; border-color: #1d0237; color: #fff; }
+.operations-root[data-operations-product="true"] .ops-popup-soon { margin: 0; color: var(--lms-muted); }
+/* The three parts of the popup as tabs: click instead of scrolling. */
+.operations-root[data-operations-product="true"] .ops-popup-text__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--lms-line);
+}
+.operations-root[data-operations-product="true"] .ops-popup-text__tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: -1px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 8px 8px 0 0;
+  background: transparent;
+  color: var(--lms-muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.operations-root[data-operations-product="true"] .ops-popup-text__tabs button:hover { color: #1d0237; }
+.operations-root[data-operations-product="true"] .ops-popup-text__tabs button:focus-visible { outline: 3px solid #b48be0; outline-offset: -3px; }
+.operations-root[data-operations-product="true"] .ops-popup-text__tabs button[aria-selected="true"] {
+  border-color: var(--lms-line) var(--lms-line) #fff;
+  background: #fff;
+  color: #1d0237;
+}
+.operations-root[data-operations-product="true"] .ops-popup-text__badge {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--lms-danger);
+  color: #fff;
+  font-size: 0.8em;
+  line-height: 20px;
+  text-align: center;
+}
+.operations-root[data-operations-product="true"] .ops-page:has(.ops-popup-text) { padding-bottom: 12px; }
+/* html{zoom:0.9} (owner lock, pgs-owned-00-zoom.css) makes a 100dvh shell fill only 90% of the screen.
+   The popup editor fills the whole screen, so here the shell is sized back up to the full height. */
+.operations-root[data-operations-product="true"]:has(.ops-popup-wide) { height: calc(100dvh / 0.9); max-height: calc(100dvh / 0.9); }
+/* Save and Undo stay at the bottom right of the words card; only the words above them scroll. */
+.operations-root[data-operations-product="true"] .ops-popup-text__savebar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 16px;
+  flex: 0 0 auto; padding: 12px 0 16px; border-top: 1px solid var(--lms-line);
+}
+.operations-root[data-operations-product="true"] .ops-popup-text__savebar .ops-popup-text__actions { order: 2; align-items: center; }
+.operations-root[data-operations-product="true"] .ops-popup-text__savebar .ops-lms-status { order: 0; margin: 0; min-height: 0; }
+.operations-root[data-operations-product="true"] .ops-popup-text__savebar .ops-popup-text__saved { order: 1; margin: 0; }
+/* Not logged in / Standard / Premium: whose words are being edited (popup-nav.tsx). */
+.operations-root[data-operations-product="true"] .ops-popup-audience {
+  display: inline-flex; margin: 0 0 6px; border: 1px solid #5b2a86; border-radius: 8px; overflow: hidden;
+}
+.operations-root[data-operations-product="true"] .ops-popup-audience a {
+  padding: 7px 16px; color: #5b2a86; font-weight: 600; text-decoration: none; background: #fff;
+}
+.operations-root[data-operations-product="true"] .ops-popup-audience a + a { border-left: 1px solid #5b2a86; }
+.operations-root[data-operations-product="true"] .ops-popup-audience a:hover { background: #f3ecfa; }
+.operations-root[data-operations-product="true"] .ops-popup-audience a:focus-visible { outline: 3px solid #b48be0; outline-offset: -3px; }
+.operations-root[data-operations-product="true"] .ops-popup-audience a[aria-current="page"] { background: #1d0237; color: #fff; }
+.operations-root[data-operations-product="true"] .ops-popup-audience__help { margin: 0 0 12px; color: var(--lms-muted); }

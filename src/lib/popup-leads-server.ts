@@ -4,6 +4,9 @@ import { emailDomainAcceptsMail } from "@/lib/email-domain";
 import { readJsonObject } from "@/lib/http";
 import { createZohoLead } from "@/lib/integrations/zoho-crm";
 import { escapeHtml, sendResendEmail } from "@/lib/integrations/resend-mail";
+import { loadHiddenChoices } from "@/lib/popup-text-server";
+import { resolvePopupVisitor } from "@/lib/popup-visitor-server";
+import { CONTACT_FIELDS } from "@/features/popups/popup-text";
 import { loadPopupLabels } from "@/lib/popups-server";
 import { consumeRateLimit, logServerError, type RateLimitScope } from "@/lib/server-security";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -43,8 +46,8 @@ const LEAD_FORMS = {
     rateLimit: "public.join-team" as RateLimitScope,
     notifyTo: () => process.env.JOIN_TEAM_NOTIFY_TO,
     /** Zoho fields besides name, email, phone, company and lead source. */
-    zoho: (lead: LeadRow) => ({ referralInterest: String(lead.referral_interest) }),
-    emailRows: (lead: LeadRow): Array<[string, string]> => [["Referral interest", String(lead.referral_interest)]]
+    zoho: (lead: LeadRow) => (lead.referral_interest == null ? {} : { referralInterest: String(lead.referral_interest) }),
+    emailRows: (lead: LeadRow): Array<[string, string]> => [["Referral interest", answerOf(lead.referral_interest)]]
   },
   "loan-check": {
     table: "loan_leads",
@@ -55,7 +58,7 @@ const LEAD_FORMS = {
     zoho: () => ({}),
     emailRows: (lead: LeadRow): Array<[string, string]> => [
       ["Aiming to sort out", pickedSwitches(lead)],
-      ["Study country", String(lead.country)]
+      ["Study country", answerOf(lead.country)]
     ]
   },
   // The student's answers stay in our database here too, as for the loan popup.
@@ -65,7 +68,7 @@ const LEAD_FORMS = {
     rateLimit: "public.lead" as RateLimitScope,
     notifyTo: () => process.env.APPLY_PGS_NOTIFY_TO || process.env.JOIN_TEAM_NOTIFY_TO,
     zoho: () => ({}),
-    emailRows: (lead: LeadRow): Array<[string, string]> => [["Planning to study", String(lead.planning_to_study)]]
+    emailRows: (lead: LeadRow): Array<[string, string]> => [["Planning to study", answerOf(lead.planning_to_study)]]
   },
   scholarship: {
     table: "scholarship_leads",
@@ -74,8 +77,8 @@ const LEAD_FORMS = {
     notifyTo: () => process.env.SCHOLARSHIP_NOTIFY_TO || process.env.JOIN_TEAM_NOTIFY_TO,
     zoho: () => ({}),
     emailRows: (lead: LeadRow): Array<[string, string]> => [
-      ["Country aiming for", String(lead.country)],
-      ["Course level", String(lead.course_level)]
+      ["Country aiming for", answerOf(lead.country)],
+      ["Course level", answerOf(lead.course_level)]
     ]
   },
   "medical-finance": {
@@ -84,7 +87,7 @@ const LEAD_FORMS = {
     rateLimit: "public.lead" as RateLimitScope,
     notifyTo: () => process.env.MEDICAL_FINANCE_NOTIFY_TO || process.env.JOIN_TEAM_NOTIFY_TO,
     zoho: () => ({}),
-    emailRows: (lead: LeadRow): Array<[string, string]> => [["Describes them best", String(lead.prep_stage)]]
+    emailRows: (lead: LeadRow): Array<[string, string]> => [["Describes them best", answerOf(lead.prep_stage)]]
   },
   "financial-blueprint": {
     table: "financial_leads",
@@ -92,7 +95,7 @@ const LEAD_FORMS = {
     rateLimit: "public.lead" as RateLimitScope,
     notifyTo: () => process.env.FINANCIAL_BLUEPRINT_NOTIFY_TO || process.env.JOIN_TEAM_NOTIFY_TO,
     zoho: () => ({}),
-    emailRows: (lead: LeadRow): Array<[string, string]> => [["Describes them best", String(lead.study_stage)]]
+    emailRows: (lead: LeadRow): Array<[string, string]> => [["Describes them best", answerOf(lead.study_stage)]]
   },
   partnership: {
     table: "partnership_leads",
@@ -108,7 +111,7 @@ const LEAD_FORMS = {
     rateLimit: "public.lead" as RateLimitScope,
     notifyTo: () => process.env.ROTATION_ENQUIRY_NOTIFY_TO || process.env.JOIN_TEAM_NOTIFY_TO,
     zoho: () => ({}),
-    emailRows: (lead: LeadRow): Array<[string, string]> => [["Aiming to sort out", pickedSwitches(lead)], ["Describes them best", String(lead.describes_best)]]
+    emailRows: (lead: LeadRow): Array<[string, string]> => [["Aiming to sort out", pickedSwitches(lead)], ["Describes them best", answerOf(lead.describes_best)]]
   },
   "rotation-documents": {
     table: "rotation_document_leads",
@@ -116,9 +119,14 @@ const LEAD_FORMS = {
     rateLimit: "public.lead" as RateLimitScope,
     notifyTo: () => process.env.ROTATION_DOCUMENTS_NOTIFY_TO || process.env.JOIN_TEAM_NOTIFY_TO,
     zoho: () => ({}),
-    emailRows: (lead: LeadRow): Array<[string, string]> => [["Describes them best", String(lead.describes_best)]]
+    emailRows: (lead: LeadRow): Array<[string, string]> => [["Describes them best", answerOf(lead.describes_best)]]
   }
 };
+
+/** A dropdown a Super Admin hid has no answer. */
+function answerOf(value: unknown): string {
+  return value == null ? "Not asked" : String(value);
+}
 
 export type LeadFormKey = keyof typeof LEAD_FORMS;
 
@@ -200,10 +208,19 @@ type Checked =
       /** The table row to insert. */
       row: Record<string, unknown>;
       /** Choices that must still be in their list: the options are edited at /ops/popups. */
-      choices: Array<{ list: OptionListKey; picked: string[]; field: string; message: string }>;
+      /** A hidden dropdown's answer is null: nothing to check. */
+      choices: Array<{ list: OptionListKey; picked: Array<string | null>; field: string; message: string }>;
     };
 
-export async function submitPopupLead(request: Request, form: LeadFormKey, check: (body: Record<string, unknown>) => Checked) {
+/**
+ * `check` gets what is not asked: the dropdowns and switch groups a Super Admin hid (popup-text.ts), and for a
+ * logged-in student also name, email and phone (taken from their account).
+ */
+export async function submitPopupLead(
+  request: Request,
+  form: LeadFormKey,
+  check: (body: Record<string, unknown>, hidden: readonly string[]) => Checked
+) {
   let body: Record<string, unknown>;
   try {
     body = await readJsonObject(request, 10_000);
@@ -217,7 +234,14 @@ export async function submitPopupLead(request: Request, form: LeadFormKey, check
   const refuse = (errors: Record<string, string | undefined>, message = "Please check the highlighted fields.") =>
     NextResponse.json({ message, errors }, { status: 422 });
 
-  const checked = check(body);
+  // A logged-in student is not asked for name, email and phone: their account's are used, whatever the form sent.
+  // Only what the account is missing comes from the form (the popup asked for it).
+  const visitor = await resolvePopupVisitor();
+  const loggedIn = visitor.audience !== "anonymous";
+  if (loggedIn) body = { ...body, ...visitor.account };
+
+  // The account's details are not checked like typed ones (no phone needed, the sign-in email is used as it is).
+  const checked = check(body, [...(await loadHiddenChoices(form, visitor.audience)), ...(loggedIn ? CONTACT_FIELDS : [])]);
   if (!checked.ok) return refuse(checked.errors);
 
   const config = LEAD_FORMS[form];
@@ -229,7 +253,8 @@ export async function submitPopupLead(request: Request, form: LeadFormKey, check
     );
   }
 
-  if (!(await emailDomainAcceptsMail(checked.email))) {
+  // A typed address is checked; a logged-in student's sign-in address is theirs already.
+  if (!loggedIn && !(await emailDomainAcceptsMail(checked.email))) {
     return refuse({ email: "This email domain doesn't exist. Check the spelling after @." });
   }
 
@@ -237,7 +262,7 @@ export async function submitPopupLead(request: Request, form: LeadFormKey, check
   try {
     for (const choice of checked.choices) {
       const current = await loadPopupLabels(choice.list);
-      if (!choice.picked.every((label) => current.includes(label))) {
+      if (!choice.picked.every((label) => label === null || current.includes(label))) {
         return refuse({ [choice.field]: choice.message }, "That option has changed. Please choose again.");
       }
     }

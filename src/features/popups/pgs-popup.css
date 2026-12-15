@@ -280,6 +280,8 @@
 .pgs-popup .pgs-popup__status { text-align: center; }
 .pgs-popup .pgs-popup__retry { padding: 0; border: 0; background: none; color: var(--blue); font: inherit; text-decoration: underline; cursor: pointer; }
 .pgs-popup .pgs-popup__hp { position: absolute; left: -10000px; width: 1px; height: 1px; opacity: 0; }
+/* The name of a dropdown whose question a Super Admin hid: read out, not shown. */
+.pgs-popup .pgs-popup__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .pgs-popup .pgs-popup__close {
   position: absolute;

@@ -23,10 +23,13 @@ async function send(url: string, method: "POST" | "PATCH" | "DELETE", body?: unk
 }
 
 /** One popup on /ops/popups: add, edit and delete its dropdown options. */
-export function PopupOptionsCard({ popupKey, popup, initial }: {
+export function PopupOptionsCard({ popupKey, popup, initial, embedded = false, onSaved }: {
   popupKey: OptionListKey;
   popup: { title: string; description: string; question: string };
   initial: PopupOption[];
+  /** Inside a popup's words card: no card frame, the list name as a small heading. */
+  embedded?: boolean;
+  onSaved?: () => void;
 }) {
   const uid = useId();
   const [options, setOptions] = useState(initial);
@@ -48,6 +51,7 @@ export function PopupOptionsCard({ popupKey, popup, initial }: {
     if (!result.ok) return result.message ?? "Unable to save. Please try again.";
     if (result.options) setOptions(result.options);
     setDone(success);
+    onSaved?.();
     return "";
   }
 
@@ -73,10 +77,16 @@ export function PopupOptionsCard({ popupKey, popup, initial }: {
   }
 
   return (
-    <div role="region" className="ops-lms-card ops-popup-card" aria-labelledby={`${uid}-title`}>
-      <h2 id={`${uid}-title`}>{popup.title}</h2>
-      <p>{popup.description}</p>
-      <p className="ops-popup-question">{popup.question}</p>
+    <div role="region" className={embedded ? "ops-popup-card ops-popup-card--embedded" : "ops-lms-card ops-popup-card"} aria-labelledby={`${uid}-title`}>
+      {embedded ? (
+        <h3 id={`${uid}-title`}>Dropdown options</h3>
+      ) : (
+        <>
+          <h2 id={`${uid}-title`}>{popup.title}</h2>
+          <p>{popup.description}</p>
+          <p className="ops-popup-question">{popup.question}</p>
+        </>
+      )}
 
       {options.length > SEARCH_FROM ? (
         <label className="ops-lms-field ops-popup-search">

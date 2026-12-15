@@ -17,6 +17,7 @@ const nextConfig: NextConfig = {
       { source: "/ops/notifications", destination: "/admin/notifications" },
       { source: "/ops/leads", destination: "/admin/leads" },
       { source: "/ops/popups", destination: "/admin/popups" },
+      { source: "/ops/popups/:popup", destination: "/admin/popups/:popup" },
       { source: "/ops/lms", destination: "/admin/lms" },
       { source: "/ops/lms/:path*", destination: "/admin/lms/:path*" },
       { source: "/ops/activity", destination: "/admin/audit" },
@@ -95,7 +96,12 @@ const nextConfig: NextConfig = {
       { source: "/sanity", headers: sanityStudioHeaders },
       { source: "/sanity/:path*", headers: sanityStudioHeaders },
       // Do not stack strict CSP on /sanity (two CSP headers = broken Studio live sync).
-      { source: "/((?!sanity).*)", headers: securityHeaders },
+      { source: "/((?!sanity|popup-preview).*)", headers: securityHeaders },
+      // The Super Admin popup editor shows /popup-preview in a frame on this site only.
+      { source: "/popup-preview/:path*", headers: [...securityHeaders.map((header) =>
+        header.key === "X-Frame-Options" ? { ...header, value: "SAMEORIGIN" }
+          : header.key === "Content-Security-Policy" ? { ...header, value: header.value.replace("frame-ancestors 'none'", "frame-ancestors 'self'") }
+            : header), ...privateHeaders] },
       ...["/api/auth/:path*", "/api/student/:path*", "/api/premium/:path*", "/api/staff/:path*", "/api/admin/:path*", "/api/lms/:path*", "/auth/:path*", "/student/:path*", "/mentor/:path*", "/admin/:path*", "/ops", "/ops/:path*", "/cms", "/dashboard", "/feed_track_progress", "/upload_your_doc", "/saved", "/notifications", "/singup", "/change_password", "/studio/change-password", "/studio/profile"].map((source) => ({ source, headers: privateHeaders }))
     ];
   }

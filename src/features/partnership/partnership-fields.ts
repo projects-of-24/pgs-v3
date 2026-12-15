@@ -3,7 +3,8 @@ import { cleanOptions, validateContact, type PopupContact } from "@/features/pop
 
 export type PartnershipInput = PopupContact & { aiming: string[] };
 
-export function validatePartnership(raw: Record<string, unknown>): { ok: true; value: PartnershipInput } | { ok: false; errors: Record<string, string> } {
-  const checked = validateContact(raw, {});
-  return checked.ok ? { ok: true, value: { ...checked.contact, aiming: cleanOptions(raw.aiming) } } : checked;
+/** `hidden`: switches not in the popup (popup-text.ts hiddenChoices): no switches. */
+export function validatePartnership(raw: Record<string, unknown>, hidden: readonly string[] = []): { ok: true; value: PartnershipInput } | { ok: false; errors: Record<string, string> } {
+  const checked = validateContact(raw, {}, hidden);
+  return checked.ok ? { ok: true, value: { ...checked.contact, aiming: hidden.includes("aiming") ? [] : cleanOptions(raw.aiming) } } : checked;
 }

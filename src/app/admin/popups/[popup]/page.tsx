@@ -1,0 +1,62 @@
+import { notFound } from "next/navigation";
+import { AdminPageHeader } from "@/components/admin-page-header";
+import { loadPopupTextForAdmin } from "@/lib/popup-text-server";
+import { listPopupOptions } from "@/lib/popups-server";
+import { getStaffContext } from "@/lib/staff-auth";
+import { isPopupKey, POPUPS } from "@/features/popups/popup-list";
+import { PopupAudienceNav, PopupNav } from "@/features/popups/popup-nav";
+import { PopupOptionsCard } from "@/features/popups/popup-options-card";
+import { OPTION_LISTS } from "@/features/popups/popup-registry";
+import { PopupTextCard } from "@/features/popups/popup-text-card";
+import { AUDIENCES, isAudience, optionListsIn, POPUP_TEXT } from "@/features/popups/popup-text";
+import "@/features/lms/lms-admin.css";
+import "@/features/popups/popup-admin.css";
+
+export const dynamic = "force-dynamic";
+
+/**
+ * /ops/popups/<popup>?audience=: one popup's words for one audience (not logged in, Standard, Premium),
+ * with a live preview, and its dropdown options (the same for every audience).
+ */
+export default async function PopupPage({ params, searchParams }: {
+  params: Promise<{ popup: string }>;
+  searchParams: Promise<{ audience?: string | string[] }>;
+}) {
+  const context = await getStaffContext();
+  if (!context?.roles.includes("super_admin")) notFound();
+  const { popup } = await params;
+  if (!isPopupKey(popup)) notFound();
+  const asked = (await searchParams).audience;
+  const audience = isAudience(asked) ? asked : "anonymous";
+  const listing = POPUPS[popup];
+  const [lists, words] = await Promise.all([
+    Promise.all(listing.lists.map(async (key) => ({ key, options: await listPopupOptions(key) }))),
+    POPUP_TEXT[popup] ? loadPopupTextForAdmin(popup, audience) : null
+  ]);
+  const options = Object.fromEntries(lists.map(({ key, options }) => [key, options]));
+  // Lists shown inside the words card are not shown again on their own.
+  const inText = new Set(optionListsIn(popup));
+  const separate = lists.filter(({ key }) => !inText.has(key));
+  return (
+    <main className="ops-page">
+      <AdminPageHeader eyebrow="Super Admin · Popups" title={listing.name} description={`Opens from ${listing.opensFrom}.`} />
+      <PopupNav current={popup} audience={audience} />
+      <PopupAudienceNav popup={popup} current={audience} />
+      <p className="ops-popup-audience__help">{AUDIENCES[audience].help}</p>
+      <div className="ops-lms ops-popup-wide">
+        {words ? (
+          <PopupTextCard key={audience} popup={popup} audience={audience} initial={{ text: words.text, shown: words.shown }} updatedAt={words.updatedAt} lists={options} />
+        ) : (
+          <p className="ops-popup-soon">Changing this popup’s words comes next, after the Scholarship popup passes QC. Its dropdown options can be changed below.</p>
+        )}
+      </div>
+      {separate.length ? (
+        <div className="ops-lms ops-popup-grid ops-popup-wide">
+          {separate.map(({ key, options }) => (
+            <PopupOptionsCard key={key} popupKey={key} popup={OPTION_LISTS[key]} initial={options} />
+          ))}
+        </div>
+      ) : null}
+    </main>
+  );
+}

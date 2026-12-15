@@ -5,8 +5,8 @@ import { submitPopupLead } from "@/lib/popup-leads-server";
 export const maxDuration = 30;
 
 export async function POST(request: Request) {
-  return submitPopupLead(request, "medical-finance", (body) => {
-    const checked = validateMedicalFinance(body);
+  return submitPopupLead(request, "medical-finance", (body, hidden) => {
+    const checked = validateMedicalFinance(body, hidden);
     if (!checked.ok) return checked;
     const { name, email, phone, prepStage, sourcePage } = checked.value;
     return {

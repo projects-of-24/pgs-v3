@@ -21,10 +21,11 @@ export const SCHOLARSHIP_CONTENT: PopupContent = {
   },
   fields: [NAME_FIELD, EMAIL_FIELD, OPTIONAL_PHONE_FIELD],
   choices: [
-    { name: "country", question: { wide: "Country aiming for", phone: "Country aiming for?" }, list: "country" },
+    { name: "country", question: "Country aiming for", list: "country" },
     { name: "courseLevel", question: OPTION_LISTS["course-level"].question, list: "course-level" }
   ],
-  cta: { wide: "share update", phone: "I Need the Kit" },
+  // Phones use the desktop words (owner, 2026-12-14).
+  cta: "share update",
   done: {
     title: ["you’re in"],
     line: { wide: ["lets get things moving."] },
