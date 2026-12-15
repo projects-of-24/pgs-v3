@@ -511,35 +511,27 @@ async function saveBooking(booking: ParsedBooking, raw: Record<string, unknown>,
 
 // ── After a booking: Zoho CRM lead, then the emails ───────────────────────
 
-/** The Zoho CRM lead an earlier quick call of this email already made, if any. */
-async function knownCrmLead(email: string): Promise<string | null> {
-  const { data, error } = await createSupabaseAdminClient()
-    .from("call_leads")
-    .select("zoho_lead_id")
-    .eq("email", email.toLowerCase())
-    .eq("sync_status", "SUCCESS")
-    .not("zoho_lead_id", "is", null)
-    .order("synced_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (error) {
-    logServerError("quick_call_known_lead_read_failed", error);
-    return null;
-  }
-  return (data?.zoho_lead_id as string | undefined) ?? null;
+/** Whether this request already has another booked call with its own CRM lead. */
+async function leadHasOtherCall(leadId: string, bookingId: string): Promise<boolean> {
+  const { count, error } = await createSupabaseAdminClient()
+    .from("call_bookings")
+    .select("id", { count: "exact", head: true })
+    .eq("lead_id", leadId)
+    .neq("id", bookingId)
+    .not("zoho_lead_id", "is", null);
+  if (error) throw error;
+  return (count ?? 0) > 0;
 }
 
+/**
+ * One Zoho CRM lead for every booked call (owner, 15 Dec 2026), also when the same person books again.
+ * A request's lead is made once (the webhook, the poll and Sync may all see the same booking); a second booking
+ * on the same request (Zoho's "Book another appointment") gets a lead of its own.
+ */
 async function syncCrmLead(booking: CallBooking, lead: CallLead | null): Promise<string | null> {
-  if (lead?.sync_status === "SUCCESS" && lead.zoho_lead_id) return lead.zoho_lead_id;
-  // Someone may book many calls (owner, 15 Dec 2026): the same email keeps its one Zoho CRM lead.
-  const known = await knownCrmLead(lead?.email ?? booking.student_email);
-  if (known) {
-    if (lead) {
-      await createSupabaseAdminClient().from("call_leads")
-        .update({ zoho_lead_id: known, sync_status: "SUCCESS", sync_error: null, synced_at: new Date().toISOString() }).eq("id", lead.id);
-    }
-    return known;
-  }
+  if (booking.zoho_lead_id) return booking.zoho_lead_id;
+  const anotherCall = lead ? await leadHasOtherCall(lead.id, booking.id) : false;
+  if (!anotherCall && lead?.sync_status === "SUCCESS" && lead.zoho_lead_id) return lead.zoho_lead_id;
   const result = await createZohoLead({
     name: lead?.name ?? booking.student_name,
     email: lead?.email ?? booking.student_email,
@@ -550,7 +542,7 @@ async function syncCrmLead(booking: CallBooking, lead: CallLead | null): Promise
     form: "Quick Call"
   });
   if (!result.ok) logServerError("quick_call_zoho_failed", new Error(result.error), { booking: booking.id });
-  if (lead) {
+  if (lead && !anotherCall) {
     await createSupabaseAdminClient().from("call_leads").update(result.ok
       ? { zoho_lead_id: result.id, sync_status: "SUCCESS", sync_error: null, synced_at: new Date().toISOString(), sync_attempts: lead.sync_attempts + 1 }
       : { sync_status: "FAILED", sync_error: result.error, sync_attempts: lead.sync_attempts + 1 }).eq("id", lead.id);
