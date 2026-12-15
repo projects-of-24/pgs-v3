@@ -4,6 +4,7 @@ import { AdminPageHeader } from "@/components/admin-page-header";
 import { logServerError } from "@/lib/server-security";
 import { getStaffContext } from "@/lib/staff-auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { SyncButton } from "./sync-button";
 
 export const dynamic = "force-dynamic";
 
@@ -112,6 +113,7 @@ export default async function BookingCallsPage({ searchParams }: { searchParams:
         eyebrow="Super Admin · Booking Calls"
         title="Booking Calls"
         description="Quick calls booked through Zoho Bookings. Times are in India time (IST). Join shows from 15 minutes before a call; refresh the page to see it."
+        actions={<SyncButton />}
       />
       <nav className="ops-tabs" aria-label="Calls">
         {(Object.keys(TABS) as Tab[]).map((key) => (

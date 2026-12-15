@@ -3,6 +3,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { after, NextResponse } from "next/server";
 import { emailDomainAcceptsMail } from "@/lib/email-domain";
 import { readJsonObject, validUuid } from "@/lib/http";
+import { fetchAppointments, getAppointment, isZohoBookingsConfigured } from "@/lib/integrations/zoho-bookings";
 import { createZohoLead } from "@/lib/integrations/zoho-crm";
 import { escapeHtml, sendResendEmail } from "@/lib/integrations/resend-mail";
 import { DEFAULT_NOTIFY, ZOHO_COMPANY } from "@/lib/popup-leads-server";
@@ -19,7 +20,10 @@ import { validateQuickCall, type QuickCallStatus } from "@/features/quick-call/q
  * 2. POST /api/webhooks/zoho-bookings: Zoho's workflow says a call was booked, moved or cancelled. The booking is
  *    saved in call_bookings (once per booking_id). Only then is the Zoho CRM lead made (Lead_Source QUICK CALL)
  *    and are the emails sent (Super Admin + student). No booking: no CRM lead and no email.
- * 3. GET /api/quick-call/status?ref=: the popup asks until the booking has arrived.
+ * 3. GET /api/quick-call/status?ref=: the popup asks until the booking has arrived. With no webhook (localhost, or
+ *    the workflow not set up) PGS asks the Zoho Bookings API for that person's booking itself, at most every 6s.
+ * 4. Booking Calls → "Sync from Zoho": brings every booking of the last 30 / next 90 days up to date. It sends no
+ *    email (they would be late) and makes a CRM lead only for a booking that came through a PGS request.
  */
 
 const LEAD_SOURCE = "QUICK CALL";
@@ -233,6 +237,12 @@ export async function studentBooking(studentId: string, email: string): Promise<
 
 export async function quickCallStatus(ref: string | null): Promise<QuickCallStatus | null> {
   if (!validUuid(ref)) return null;
+  let status = await savedStatus(ref);
+  if (!status.booked && (await pullBookingFor(ref))) status = await savedStatus(ref);
+  return status;
+}
+
+async function savedStatus(ref: string): Promise<QuickCallStatus> {
   const { data, error } = await createSupabaseAdminClient()
     .from("call_bookings")
     .select("status,start_time,end_time,timezone")
@@ -243,6 +253,105 @@ export async function quickCallStatus(ref: string | null): Promise<QuickCallStat
   if (error) throw error;
   if (!data) return { booked: false };
   return { booked: true, status: data.status, startTime: data.start_time, endTime: data.end_time, timezone: data.timezone };
+}
+
+/** The quick call's service id, from the booking page link (…/portal-embed#/410117000000541126). */
+function quickCallServiceId(): string | undefined {
+  const url = quickCallPageUrl();
+  return /\d{10,}/.exec(`${url?.hash ?? ""}${url?.pathname ?? ""}`)?.[0];
+}
+
+const PULL_EVERY_MS = 6_000;
+const lastPull = new Map<string, number>();
+
+/** Asks Zoho Bookings for this request's booking. True when a booking was saved. Never throws. */
+async function pullBookingFor(ref: string): Promise<boolean> {
+  if (!isZohoBookingsConfigured()) return false;
+  const now = Date.now();
+  if ((lastPull.get(ref) ?? 0) > now - PULL_EVERY_MS) return false;
+  if (lastPull.size > 500) lastPull.clear();
+  lastPull.set(ref, now);
+  try {
+    const admin = createSupabaseAdminClient();
+    const { data: lead, error } = await admin.from("call_leads").select("id,email,created_at").eq("id", ref).maybeSingle();
+    if (error) throw error;
+    // Only a request of the last two days is looked up: the popup is open while the person books.
+    if (!lead || new Date(lead.created_at).getTime() < now - 2 * 24 * 60 * 60_000) return false;
+    const rows = await fetchAppointments(new Date(now - 24 * 60 * 60_000), new Date(now + 60 * 24 * 60 * 60_000), {
+      serviceId: quickCallServiceId(),
+      customerEmail: lead.email
+    });
+    const ids = await unsavedIds(rows.map((row) => String(row.booking_id ?? "").replace(/^#/, "")).filter(Boolean).slice(0, 10));
+    const found: Array<{ booking: ParsedBooking; raw: Record<string, unknown> }> = [];
+    for (const id of ids) {
+      const raw = await getAppointment(id);
+      const parsed = parseBookingWebhook(raw);
+      if (!parsed.ok) continue;
+      const booking = parsed.booking;
+      // This request's booking: Zoho sent back our reference, or (no reference) it was booked after the request.
+      const ours = booking.ref ? booking.ref === lead.id : !booking.bookedOn || booking.bookedOn >= lead.created_at;
+      if (ours) found.push({ booking, raw });
+    }
+    found.sort(byBookedOn);
+    for (const { booking, raw } of found) await saveBooking(booking, raw, "notify");
+    return found.length > 0;
+  } catch (error) {
+    logServerError("quick_call_pull_failed", error, { lead_id: ref });
+    return false;
+  }
+}
+
+/** The ids not yet in call_bookings. */
+async function unsavedIds(ids: string[]): Promise<string[]> {
+  if (!ids.length) return [];
+  const { data, error } = await createSupabaseAdminClient().from("call_bookings").select("booking_id").in("booking_id", ids);
+  if (error) throw error;
+  const saved = new Set((data ?? []).map((row) => row.booking_id as string));
+  return ids.filter((id) => !saved.has(id));
+}
+
+function byBookedOn(a: { booking: ParsedBooking }, b: { booking: ParsedBooking }): number {
+  return (a.booking.bookedOn ?? a.booking.startTime).localeCompare(b.booking.bookedOn ?? b.booking.startTime);
+}
+
+export type SyncResult = { seen: number; created: number; updated: number; failed: number };
+
+/** Booking Calls → "Sync from Zoho": every quick call from 30 days ago to 90 days ahead, newest details. */
+export async function syncBookingsFromZoho(): Promise<SyncResult | null> {
+  if (!isZohoBookingsConfigured()) return null;
+  const now = Date.now();
+  const rows = await fetchAppointments(new Date(now - 30 * 24 * 60 * 60_000), new Date(now + 90 * 24 * 60 * 60_000), { serviceId: quickCallServiceId() });
+  const ids = [...new Set(rows.map((row) => String(row.booking_id ?? "").replace(/^#/, "")).filter(Boolean))].slice(0, 200);
+  const result: SyncResult = { seen: ids.length, created: 0, updated: 0, failed: 0 };
+  const found: Array<{ booking: ParsedBooking; raw: Record<string, unknown> }> = [];
+  // Five at a time: the short list has no join links or booking-form answers, so each is read in full.
+  for (let index = 0; index < ids.length; index += 5) {
+    const batch = await Promise.allSettled(ids.slice(index, index + 5).map(async (id) => {
+      const raw = await getAppointment(id);
+      const parsed = parseBookingWebhook(raw);
+      if (!parsed.ok) throw new Error(`${id}: ${parsed.error}`);
+      return { booking: parsed.booking, raw };
+    }));
+    for (const item of batch) {
+      if (item.status === "fulfilled") found.push(item.value);
+      else {
+        result.failed += 1;
+        logServerError("quick_call_sync_read_failed", item.reason);
+      }
+    }
+  }
+  found.sort(byBookedOn);
+  for (const { booking, raw } of found) {
+    try {
+      const saved = await saveBooking(booking, raw, "quiet");
+      if (saved === "created") result.created += 1;
+      else if (saved === "updated") result.updated += 1;
+    } catch (error) {
+      result.failed += 1;
+      logServerError("quick_call_sync_save_failed", error, { booking: booking.bookingId });
+    }
+  }
+  return result;
 }
 
 // ── 2. Zoho Bookings tells us ─────────────────────────────────────────────
@@ -329,7 +438,16 @@ export async function receiveBookingWebhook(request: Request): Promise<WebhookOu
     logServerError("quick_call_webhook_unreadable", new Error(parsed.error));
     return { status: 422, body: { ok: false, error: parsed.error } };
   }
-  const booking = parsed.booking;
+  const saved = await saveBooking(parsed.booking, body, "notify");
+  return saved === "created" ? { status: 201, body: { ok: true, saved } } : { status: 200, body: { ok: true, saved } };
+}
+
+/**
+ * Saves a booking from the webhook, the popup's pull or the Sync button (once per booking_id).
+ * "notify": a new booking gets its CRM lead and emails, a moved or cancelled one its emails.
+ * "quiet" (Sync): no email; a new booking that came through a PGS request still gets its CRM lead.
+ */
+async function saveBooking(booking: ParsedBooking, raw: Record<string, unknown>, mode: "notify" | "quiet"): Promise<"created" | "updated" | "already"> {
   const admin = createSupabaseAdminClient();
 
   const { data: existing, error: readError } = await admin.from("call_bookings").select("*").eq("booking_id", booking.bookingId).maybeSingle();
@@ -345,7 +463,7 @@ export async function receiveBookingWebhook(request: Request): Promise<WebhookOu
     ...(booking.meetingUrl ? { meeting_provider: booking.meetingProvider, meeting_url: booking.meetingUrl } : {}),
     ...(booking.hostStartUrl ? { host_start_url: booking.hostStartUrl } : {}),
     custom_answers: booking.customAnswers,
-    raw_payload: body
+    raw_payload: raw
   };
 
   if (existing) {
@@ -356,8 +474,8 @@ export async function receiveBookingWebhook(request: Request): Promise<WebhookOu
     const { data: updated, error } = await admin.from("call_bookings").update({ ...changes, status }).eq("id", before.id).select("*").single();
     if (error) throw error;
     const change = status === "cancelled" && before.status !== "cancelled" ? "cancelled" : moved ? "moved" : null;
-    if (change) after(() => sendChangeEmails(updated as CallBooking, change));
-    return { status: 200, body: { ok: true, saved: "updated" } };
+    if (change && mode === "notify") after(() => sendChangeEmails(updated as CallBooking, change));
+    return "updated";
   }
 
   const lead = await leadFor(booking);
@@ -386,15 +504,22 @@ export async function receiveBookingWebhook(request: Request): Promise<WebhookOu
     .single();
   if (error) {
     // The same booking arriving twice at once: the other one saved it.
-    if ((error as { code?: string }).code === "23505") return { status: 200, body: { ok: true, saved: "already" } };
+    if ((error as { code?: string }).code === "23505") return "already";
     throw error;
   }
   if (lead) {
     const { error: markError } = await admin.from("call_leads").update({ booked: true }).eq("id", lead.id);
     if (markError) logServerError("quick_call_lead_mark_failed", markError, { lead_id: lead.id });
   }
-  if (booking.status !== "cancelled") after(() => processNewBooking(inserted as CallBooking, lead, hosts, earlier));
-  return { status: 201, body: { ok: true, saved: "created" } };
+  const saved = inserted as CallBooking;
+  if (booking.status === "cancelled") return "created";
+  if (mode === "notify") {
+    after(() => processNewBooking(saved, lead, hosts, earlier));
+  } else {
+    const zohoLeadId = earlier ? earlier.zoho_lead_id : lead ? await syncCrmLead(saved, lead) : null;
+    if (zohoLeadId) await admin.from("call_bookings").update({ zoho_lead_id: zohoLeadId }).eq("id", saved.id);
+  }
+  return "created";
 }
 
 // ── After a booking: Zoho CRM lead, then the emails ───────────────────────

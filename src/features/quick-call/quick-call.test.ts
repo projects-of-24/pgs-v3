@@ -135,3 +135,48 @@ describe("Zoho Bookings webhook", () => {
     expect(callTimeLabel("2026-12-17T06:00:00.000Z")).toMatch(/^Thu, 17 Dec,? 2026 · 11:30 am IST$/);
   });
 });
+
+describe("Zoho Bookings API appointment", () => {
+  // The shape getappointment returns (values made up).
+  const appointment = {
+    booking_id: "#LE-00042",
+    status: "yet_to_mark",
+    customer_name: "Asha",
+    customer_email: "Asha@Example.com",
+    customer_contact_no: "+91 98765 43210",
+    service_name: "Quick Call",
+    staff_name: "Host",
+    staff_email: "host@example.com",
+    start_time: "15-Dec-2026 15:30:00",
+    iso_start_time: "2026-12-15T15:30:00+05:30",
+    iso_end_time: "2026-12-15T15:45:00+05:30",
+    duration: "15 mins",
+    time_zone: "Asia/Calcutta",
+    booked_on: "2026-12-15 15:08:39",
+    meeting_info: { join_link: "https://meet.example.com/j/1", start_link: "https://meet.example.com/s/1" },
+    customer_more_info: { pgs_ref: "F9BDDF59-8371-4479-9EB1-BA1818093C33" }
+  };
+
+  it("reads the id without #, the ISO times, booked_on and the reference", () => {
+    const parsed = parseBookingWebhook(appointment);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.booking).toMatchObject({
+      bookingId: "LE-00042",
+      status: "scheduled",
+      studentEmail: "asha@example.com",
+      startTime: "2026-12-15T10:00:00.000Z",
+      endTime: "2026-12-15T10:15:00.000Z",
+      bookedOn: "2026-12-15T09:38:39.000Z",
+      durationMinutes: 15,
+      meetingUrl: "https://meet.example.com/j/1",
+      hostStartUrl: "https://meet.example.com/s/1",
+      ref: "f9bddf59-8371-4479-9eb1-ba1818093c33"
+    });
+  });
+
+  it("reads a cancelled appointment", () => {
+    const parsed = parseBookingWebhook({ ...appointment, status: "cancel" });
+    expect(parsed.ok && parsed.booking.status).toBe("cancelled");
+  });
+});

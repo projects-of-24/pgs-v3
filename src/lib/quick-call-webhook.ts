@@ -27,6 +27,8 @@ export type ParsedBooking = {
   customAnswers: Record<string, string>;
   /** call_leads.id, passed in the booking page link and returned by Zoho. */
   ref: string | null;
+  /** When it was booked (Zoho's booked_on), if Zoho says. */
+  bookedOn: string | null;
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -166,18 +168,19 @@ export function parseBookingWebhook(body: Json): ParseResult {
   const info = [body.bookingInfo, body.booking_info, body.booking, body.data].find(isObject) ?? body;
   const meeting = [info.meeting_info, info.meetingInfo, body.meeting_info].find(isObject) ?? {};
   const sources = [info, body];
-  const bookingId = pick(sources, ["booking_id", "bookingId", "booking_number", "id"], 80);
+  // The API writes "#LE-00010"; the id itself is "LE-00010".
+  const bookingId = pick(sources, ["booking_id", "bookingId", "booking_number", "id"], 80)?.replace(/^#/, "") || null;
   if (!bookingId) return { ok: false, error: "No booking id." };
   const status = statusOf(pick([body, info], ["event", "action", "status", "booking_status"], 40)) ?? "scheduled";
   const studentEmail = (pick(sources, ["customer_email", "customerEmail", "email"], 254) ?? "").toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(studentEmail)) return { ok: false, error: "No customer email." };
   const studentName = pick(sources, ["customer_name", "customerName", "name"], 200) ?? studentEmail;
   const timezone = validZone(pick(sources, ["time_zone", "timezone", "timeZone", "customer_time_zone"], 64));
-  const startTime = parseBookingTime(pick(sources, ["start_time", "startTime", "iso_start_time", "from"], 40), timezone);
+  const startTime = parseBookingTime(pick(sources, ["iso_start_time", "start_time", "startTime", "from"], 40), timezone);
   if (!startTime) return { ok: false, error: "No start time." };
   const duration = Number.parseInt(pick(sources, ["duration", "duration_minutes", "service_duration"], 10) ?? "", 10);
   const durationMinutes = Number.isFinite(duration) && duration > 0 && duration <= 600 ? duration : null;
-  const endTime = parseBookingTime(pick(sources, ["end_time", "endTime", "iso_end_time", "to"], 40), timezone)
+  const endTime = parseBookingTime(pick(sources, ["iso_end_time", "end_time", "endTime", "to"], 40), timezone)
     ?? (durationMinutes ? new Date(new Date(startTime).getTime() + durationMinutes * 60_000).toISOString() : null);
   const meetingUrl = httpsUrl(pick([meeting, info], ["join_link", "joinLink", "meeting_link", "meeting_url", "meetingLink", "url", "link"], 2000));
   const hostStartUrl = httpsUrl(pick([meeting, info], ["start_link", "startLink", "host_link", "host_start_url", "hostLink"], 2000));
@@ -201,7 +204,8 @@ export function parseBookingWebhook(body: Json): ParseResult {
       meetingUrl,
       hostStartUrl,
       customAnswers,
-      ref: refOf(sources, customAnswers)
+      ref: refOf(sources, customAnswers),
+      bookedOn: parseBookingTime(pick(sources, ["booked_on", "bookedOn"], 40), timezone)
     }
   };
 }
