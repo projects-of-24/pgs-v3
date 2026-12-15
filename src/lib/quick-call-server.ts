@@ -314,19 +314,54 @@ function byBookedOn(a: { booking: ParsedBooking }, b: { booking: ParsedBooking }
   return (a.booking.bookedOn ?? a.booking.startTime).localeCompare(b.booking.bookedOn ?? b.booking.startTime);
 }
 
-export type SyncResult = { seen: number; created: number; updated: number; failed: number };
+export type SyncResult = { seen: number; created: number; updated: number; unchanged: number; failed: number };
 
-/** Booking Calls → "Sync from Zoho": every quick call from 30 days ago to 90 days ahead, newest details. */
-export async function syncBookingsFromZoho(): Promise<SyncResult | null> {
+/** A booked call counts as new for emails when Zoho says it was booked in the last 2 hours. */
+const FRESH_MS = 2 * 60 * 60_000;
+const DAY_MS = 24 * 60 * 60_000;
+
+/**
+ * Brings call_bookings up to date from Zoho Bookings. Only bookings that are new, moved or cancelled are read in
+ * full (join link, pgs_ref) and saved.
+ * - "quiet" (Booking Calls → Sync from Zoho, last 30 / next 90 days): no email; a CRM lead only for PGS requests.
+ * - "notify" (the automatic poll, /api/cron/zoho-bookings): the same emails as the webhook, so a call moved or
+ *   cancelled from Zoho's email link is handled without a webhook. A new booking older than 2 hours is saved
+ *   quietly: its emails would be late.
+ */
+export async function syncBookingsFromZoho(mode: "quiet" | "notify" = "quiet"): Promise<SyncResult | null> {
   if (!isZohoBookingsConfigured()) return null;
   const now = Date.now();
-  const rows = await fetchAppointments(new Date(now - 30 * 24 * 60 * 60_000), new Date(now + 90 * 24 * 60 * 60_000), { serviceId: quickCallServiceId() });
-  const ids = [...new Set(rows.map((row) => String(row.booking_id ?? "").replace(/^#/, "")).filter(Boolean))].slice(0, 200);
-  const result: SyncResult = { seen: ids.length, created: 0, updated: 0, failed: 0 };
+  const from = new Date(now - (mode === "quiet" ? 30 : 1) * DAY_MS);
+  const rows = await fetchAppointments(from, new Date(now + 90 * DAY_MS), { serviceId: quickCallServiceId() });
+  const listed = new Map<string, Record<string, unknown>>();
+  for (const row of rows) {
+    const id = String(row.booking_id ?? "").replace(/^#/, "");
+    if (id && listed.size < 300) listed.set(id, row);
+  }
+  const result: SyncResult = { seen: listed.size, created: 0, updated: 0, unchanged: 0, failed: 0 };
+  if (!listed.size) return result;
+
+  const { data: savedRows, error } = await createSupabaseAdminClient()
+    .from("call_bookings")
+    .select("booking_id,status,start_time")
+    .in("booking_id", [...listed.keys()]);
+  if (error) throw error;
+  const saved = new Map((savedRows ?? []).map((row) => [row.booking_id as string, row as { status: string; start_time: string }]));
+
+  // The short list has the status and time: a booking that has not changed is not read again.
+  const toRead = [...listed.entries()].flatMap(([id, row]) => {
+    const before = saved.get(id);
+    const short = parseBookingWebhook(row);
+    if (before && short.ok && sameBooking(before, short.booking)) {
+      result.unchanged += 1;
+      return [];
+    }
+    return [id];
+  });
+
   const found: Array<{ booking: ParsedBooking; raw: Record<string, unknown> }> = [];
-  // Five at a time: the short list has no join links or booking-form answers, so each is read in full.
-  for (let index = 0; index < ids.length; index += 5) {
-    const batch = await Promise.allSettled(ids.slice(index, index + 5).map(async (id) => {
+  for (let index = 0; index < toRead.length; index += 5) {
+    const batch = await Promise.allSettled(toRead.slice(index, index + 5).map(async (id) => {
       const raw = await getAppointment(id);
       const parsed = parseBookingWebhook(raw);
       if (!parsed.ok) throw new Error(`${id}: ${parsed.error}`);
@@ -343,15 +378,25 @@ export async function syncBookingsFromZoho(): Promise<SyncResult | null> {
   found.sort(byBookedOn);
   for (const { booking, raw } of found) {
     try {
-      const saved = await saveBooking(booking, raw, "quiet");
-      if (saved === "created") result.created += 1;
-      else if (saved === "updated") result.updated += 1;
+      const isNew = !saved.has(booking.bookingId);
+      const fresh = !booking.bookedOn || new Date(booking.bookedOn).getTime() > now - FRESH_MS;
+      const how = mode === "notify" && (!isNew || fresh) ? "notify" : "quiet";
+      const outcome = await saveBooking(booking, raw, how);
+      if (outcome === "created") result.created += 1;
+      else if (outcome === "updated") result.updated += 1;
     } catch (error) {
       result.failed += 1;
       logServerError("quick_call_sync_save_failed", error, { booking: booking.bookingId });
     }
   }
   return result;
+}
+
+/** Same time, and a status that means the same (Zoho has no "rescheduled": a moved call is "upcoming" again). */
+function sameBooking(before: { status: string; start_time: string }, now: ParsedBooking): boolean {
+  if (new Date(before.start_time).getTime() !== new Date(now.startTime).getTime()) return false;
+  if (now.status === before.status) return true;
+  return now.status === "scheduled" && before.status === "rescheduled";
 }
 
 // ── 2. Zoho Bookings tells us ─────────────────────────────────────────────
