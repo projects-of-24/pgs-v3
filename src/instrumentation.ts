@@ -4,7 +4,8 @@
  * Quick Call, local only: Zoho Bookings cannot call the webhook on localhost, so with ZOHO_BOOKINGS_POLL_SECONDS
  * set (and CRON_SECRET) the dev server asks its own /api/cron/zoho-bookings route on a timer. That route picks up
  * new, moved and cancelled bookings from Zoho and sends the same emails the webhook would.
- * Not used on Vercel (no long-running server there): the Zoho workflows call the webhook instead.
+ * Not used on Vercel (no long-running server there): Vercel Cron calls the same route every 15 minutes
+ * (vercel.json), as a back-up to the Zoho workflows (webhook).
  */
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs" || process.env.VERCEL) return;

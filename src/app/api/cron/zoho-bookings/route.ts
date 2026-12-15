@@ -18,7 +18,8 @@ function authorised(request: Request): boolean {
  * GET /api/cron/zoho-bookings (Authorization: Bearer CRON_SECRET): asks Zoho Bookings what changed since the
  * last look (new, moved, cancelled quick calls) and handles it like the webhook would, emails included.
  * Locally src/instrumentation.ts calls it every ZOHO_BOOKINGS_POLL_SECONDS, because Zoho cannot reach localhost.
- * On the live site the Zoho workflows (webhook) do this at once; this route can run as a back-up cron.
+ * On the live site the Zoho workflows (webhook) do this at once, and Vercel Cron runs this route every 15
+ * minutes (vercel.json) to catch anything a webhook missed.
  */
 export async function GET(request: Request) {
   if (!authorised(request)) return NextResponse.json({ ok: false }, { status: 401 });
