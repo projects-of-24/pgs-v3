@@ -160,23 +160,6 @@ export async function startQuickCall(request: Request) {
     return NextResponse.json({ message: "Please check the highlighted fields.", errors: { email: "This email domain doesn't exist. Check the spelling after @." } }, { status: 422 });
   }
 
-  // One call each: someone with a call still to come is not given the calendar again.
-  try {
-    const active = await activeBookingFor({ studentId: row.student_id, email: row.email });
-    if (active) {
-      // A logged-in student sees their own call's time; a typed email only learns that it has a call.
-      return NextResponse.json(
-        row.student_id
-          ? { alreadyBooked: bookedStatus(active) }
-          : { alreadyBooked: { booked: true }, message: "This email already has a quick call booked. The time and join link are in that email." },
-        { status: 409, headers: { "cache-control": "private, no-store" } }
-      );
-    }
-  } catch (error) {
-    logServerError("quick_call_active_read_failed", error);
-    return NextResponse.json({ message: "We could not check your bookings. Please try again." }, { status: 503 });
-  }
-
   let lead: CallLead;
   try {
     const open = row.student_id ? await openStudentLead(row.student_id) : null;
@@ -193,44 +176,6 @@ export async function startQuickCall(request: Request) {
   }
 
   return NextResponse.json({ ok: true, ref: lead.id, bookingUrl: bookingUrlFor(lead) }, { status: 201, headers: { "cache-control": "private, no-store" } });
-}
-
-// ── One call each ─────────────────────────────────────────────────────────
-
-/** A call still to come (not cancelled, not long over) for this student or email. Owner (2026-12-15): one call each. */
-export async function activeBookingFor(who: { studentId?: string | null; email: string }): Promise<CallBooking | null> {
-  const since = new Date(Date.now() - 60 * 60_000).toISOString();
-  const admin = createSupabaseAdminClient();
-  // Two plain filters rather than one or(): the email comes from Zoho and is never put into a filter string.
-  const find = async (column: "student_id" | "student_email", value: string) => {
-    const { data, error } = await admin
-      .from("call_bookings")
-      .select("*")
-      .in("status", ["scheduled", "rescheduled"])
-      .gte("start_time", since)
-      .eq(column, value)
-      .order("start_time", { ascending: true })
-      .limit(1)
-      .maybeSingle();
-    if (error) throw error;
-    return data as CallBooking | null;
-  };
-  return (who.studentId ? await find("student_id", who.studentId) : null) ?? (await find("student_email", who.email.toLowerCase()));
-}
-
-function bookedStatus(booking: CallBooking): Extract<QuickCallStatus, { booked: true }> {
-  return { booked: true, status: booking.status, startTime: booking.start_time, endTime: booking.end_time, timezone: booking.timezone };
-}
-
-/** For the words API: a logged-in student who already has a call opens on "You're booked!". */
-export async function studentBooking(studentId: string, email: string): Promise<QuickCallStatus | null> {
-  try {
-    const booking = await activeBookingFor({ studentId, email });
-    return booking ? bookedStatus(booking) : null;
-  } catch (error) {
-    logServerError("quick_call_active_read_failed", error);
-    return null;
-  }
 }
 
 // ── 3. The popup asks whether the booking has arrived ─────────────────────
@@ -525,9 +470,6 @@ async function saveBooking(booking: ParsedBooking, raw: Record<string, unknown>,
 
   const lead = await leadFor(booking);
   const studentId = lead?.student_id ?? null;
-  // One call each: a second booking (Zoho's "Book another appointment", or a second tab) is still saved, so the
-  // Super Admin sees it, and the alert asks them to cancel it in Zoho. No second CRM lead.
-  const earlier = booking.status === "cancelled" ? null : await activeBookingFor({ studentId, email: booking.studentEmail });
   const hosts = await superAdminEmails();
   const { data: inserted, error } = await admin
     .from("call_bookings")
@@ -559,9 +501,9 @@ async function saveBooking(booking: ParsedBooking, raw: Record<string, unknown>,
   const saved = inserted as CallBooking;
   if (booking.status === "cancelled") return "created";
   if (mode === "notify") {
-    after(() => processNewBooking(saved, lead, hosts, earlier));
+    after(() => processNewBooking(saved, lead, hosts));
   } else {
-    const zohoLeadId = earlier ? earlier.zoho_lead_id : lead ? await syncCrmLead(saved, lead) : null;
+    const zohoLeadId = lead ? await syncCrmLead(saved, lead) : null;
     if (zohoLeadId) await admin.from("call_bookings").update({ zoho_lead_id: zohoLeadId }).eq("id", saved.id);
   }
   return "created";
@@ -569,8 +511,35 @@ async function saveBooking(booking: ParsedBooking, raw: Record<string, unknown>,
 
 // ── After a booking: Zoho CRM lead, then the emails ───────────────────────
 
+/** The Zoho CRM lead an earlier quick call of this email already made, if any. */
+async function knownCrmLead(email: string): Promise<string | null> {
+  const { data, error } = await createSupabaseAdminClient()
+    .from("call_leads")
+    .select("zoho_lead_id")
+    .eq("email", email.toLowerCase())
+    .eq("sync_status", "SUCCESS")
+    .not("zoho_lead_id", "is", null)
+    .order("synced_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) {
+    logServerError("quick_call_known_lead_read_failed", error);
+    return null;
+  }
+  return (data?.zoho_lead_id as string | undefined) ?? null;
+}
+
 async function syncCrmLead(booking: CallBooking, lead: CallLead | null): Promise<string | null> {
   if (lead?.sync_status === "SUCCESS" && lead.zoho_lead_id) return lead.zoho_lead_id;
+  // Someone may book many calls (owner, 15 Dec 2026): the same email keeps its one Zoho CRM lead.
+  const known = await knownCrmLead(lead?.email ?? booking.student_email);
+  if (known) {
+    if (lead) {
+      await createSupabaseAdminClient().from("call_leads")
+        .update({ zoho_lead_id: known, sync_status: "SUCCESS", sync_error: null, synced_at: new Date().toISOString() }).eq("id", lead.id);
+    }
+    return known;
+  }
   const result = await createZohoLead({
     name: lead?.name ?? booking.student_name,
     email: lead?.email ?? booking.student_email,
@@ -603,28 +572,9 @@ ${link ? `<p style="margin:16px 0"><a href="${escapeHtml(link.url)}" style="back
 
 const sender = () => process.env.RESEND_FROM?.trim() || `PGS Quick Call <${DEFAULT_NOTIFY}>`;
 
-async function processNewBooking(booking: CallBooking, lead: CallLead | null, hosts: string[], earlier: CallBooking | null): Promise<void> {
+async function processNewBooking(booking: CallBooking, lead: CallLead | null, hosts: string[]): Promise<void> {
   try {
     const when = callTimeLabel(booking.start_time, booking.timezone ?? undefined);
-    if (earlier) {
-      // A second call by the same person: no new CRM lead, no student email; the Super Admin cancels one in Zoho.
-      const before = callTimeLabel(earlier.start_time, earlier.timezone ?? undefined);
-      const result = await sendResendEmail({
-        from: sender(),
-        to: hosts,
-        subject: `Second quick call booked: ${booking.student_name}. Please cancel one in Zoho`,
-        ...mail("Second quick call booked", [
-          ["Name", booking.student_name],
-          ["Email", booking.student_email],
-          ["Already booked", `${before} (${earlier.booking_id})`],
-          ["New booking", `${when} (${booking.booking_id})`]
-        ], null, "One call is allowed for each person. Cancel one of these in Zoho Bookings; the cancellation updates /ops/booking-calls.")
-      });
-      if (!result.ok) logServerError("quick_call_email_failed", new Error(result.error), { booking: booking.id });
-      await createSupabaseAdminClient().from("call_bookings")
-        .update({ zoho_lead_id: earlier.zoho_lead_id, email_status: result.ok ? "SENT" : "FAILED" }).eq("id", booking.id);
-      return;
-    }
     const zohoLeadId = await syncCrmLead(booking, lead);
     const team = mail(
       "New quick call",

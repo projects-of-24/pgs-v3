@@ -40,8 +40,8 @@ export function PopupHost() {
 
   if (!request) return null;
   if (request.kind === "quick-call") {
-    // A visitor who logs in or out between opens, or whose call the server now knows of, starts on the right screen.
-    return <QuickCallPopup key={`quick-call-${request.setup.audience}-${request.setup.booked?.startTime ?? ""}`} setup={request.setup} openCount={request.count} />;
+    // A visitor who logs in or out between opens starts on the right screen.
+    return <QuickCallPopup key={`quick-call-${request.setup.audience}`} setup={request.setup} openCount={request.count} />;
   }
   return <PgsPopup key={request.content.key} content={request.content} openCount={request.count} />;
 }
