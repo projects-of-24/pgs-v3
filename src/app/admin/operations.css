@@ -116,7 +116,7 @@ html.operations-session body {
 }
 
 .operations-root[data-operations-product="true"] .ops-system-sidebar {
-  width: 280px;
+  width: 320px;
   padding: 0 16px 16px;
   background: var(--operations-shell-tint, #f7f8fb);
   border-right: 1px solid var(--operations-header-border);
@@ -2313,17 +2313,17 @@ li:first-child .ops-system-compact-row {
 
 @media (min-width: 1024px) {
   .operations-root[data-operations-product="true"] .ops-system-content {
-    padding-left: 280px;
+    padding-left: 320px;
   }
 }
 
 @media (min-width: 1024px) and (max-width: 1279px) {
   .operations-root[data-operations-product="true"] .ops-system-sidebar {
-    width: 256px;
+    width: 300px;
   }
 
   .operations-root[data-operations-product="true"] .ops-system-content {
-    padding-left: 256px;
+    padding-left: 300px;
   }
 }
 
