@@ -1,0 +1,114 @@
+/*
+ * Quick Call screens on top of the PGS popup (pgs-popup.css): the same card, purple panel, fonts and close button.
+ * Titles: Bebas Neue (30px and up); text: Roboto 16px (docs/PGS-PUBLIC-DESIGN-SYSTEM.md).
+ */
+.pgs-popup.qc .qc-card { justify-content: center; align-items: center; }
+
+.pgs-popup.qc .qc-panel {
+  flex: 1 1 calc(330px * var(--k));
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(14px * var(--k));
+  max-width: calc(440px * var(--k));
+  padding: calc(28px * var(--k)) calc(20px * var(--k));
+  text-align: center;
+}
+.pgs-popup.qc .qc-chip {
+  display: inline-block;
+  padding: calc(4px * var(--k)) calc(14px * var(--k));
+  border-radius: 999px;
+  background: #e9fbe4;
+  color: #1d6a0c;
+  font: 500 calc(14px * var(--k)) / 1.3 Roboto, sans-serif;
+}
+.pgs-popup.qc .qc-title {
+  margin: 0;
+  font: 400 calc(44px * var(--k)) / 1 "Bebas Neue", "Roboto Condensed", sans-serif;
+  color: var(--purple);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.pgs-popup.qc .qc-text,
+.pgs-popup.qc .qc-who,
+.pgs-popup.qc .qc-when { margin: 0; font: 400 calc(16px * var(--k)) / 1.4 Roboto, sans-serif; color: #333; max-width: 36ch; }
+.pgs-popup.qc .qc-when { font-weight: 700; color: var(--purple); }
+.pgs-popup.qc .qc-who {
+  align-self: stretch;
+  max-width: none;
+  padding: calc(10px * var(--k)) calc(12px * var(--k));
+  border-radius: calc(8px * var(--k));
+  background: #f3f1f6;
+  overflow-wrap: anywhere;
+}
+.pgs-popup.qc .qc-later,
+.pgs-popup.qc .qc-fine { margin: 0; font: 400 calc(14px * var(--k)) / 1.4 Roboto, sans-serif; color: #5f5a68; text-align: center; }
+.pgs-popup.qc .qc-fine { margin-top: calc(6px * var(--k)); }
+
+.pgs-popup.qc .qc-button {
+  align-self: stretch;
+  min-height: 44px;
+  margin: 0;
+  padding: calc(12px * var(--k)) calc(16px * var(--k));
+  border: 0;
+  border-radius: calc(6px * var(--k));
+  background: var(--yellow);
+  color: var(--purple);
+  font: 700 calc(16px * var(--k)) / 1.2 Roboto, sans-serif;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.pgs-popup.qc .qc-button:hover { background: #ffb800; }
+.pgs-popup.qc .qc-button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.pgs-popup.qc .qc-button:disabled { opacity: 0.6; cursor: progress; }
+
+/* The Zoho Bookings page: wider and taller than the other screens so its calendar fits. */
+.pgs-popup.qc .qc-card--calendar {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  width: min(calc(960px * var(--k)), calc(100vw / var(--zoom) - 32px));
+  height: min(calc(680px * var(--k)), calc(100dvh / var(--zoom) - 32px));
+  min-height: 0;
+  overflow: hidden;
+}
+.pgs-popup.qc .qc-frame { position: relative; flex: 1 1 auto; min-height: 0; margin-top: calc(36px * var(--k)); border-top: 1px solid #e3e3e8; }
+.pgs-popup.qc .qc-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+.pgs-popup.qc .qc-frame__placeholder {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  margin: 0;
+  padding: 24px;
+  background: #f6f6f8;
+  font: 400 16px / 1.4 Roboto, sans-serif;
+  color: #5f5a68;
+  text-align: center;
+}
+.pgs-popup.qc .qc-slots {
+  flex: none;
+  margin: 0;
+  padding: calc(12px * var(--k)) calc(16px * var(--k));
+  border-top: 1px solid #e3e3e8;
+  border-radius: 0 0 calc(18px * var(--k)) calc(18px * var(--k));
+  background: #f6f3fa;
+  font: 400 calc(16px * var(--k)) / 1.4 Roboto, sans-serif;
+  color: var(--purple);
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .pgs-popup.qc .qc-card { min-height: 0; padding-top: calc(24px * var(--k)); }
+  .pgs-popup.qc .qc-panel { padding: calc(24px * var(--k)) calc(16px * var(--k)); }
+  .pgs-popup.qc .qc-title { font-size: calc(36px * var(--k)); }
+  /* The form card keeps the other popups' phone height; the Premium card fits its words. */
+  .pgs-popup.qc[data-screen="premium"] .pgs-popup__card { min-height: 0; }
+  /* The calendar takes the screen: Zoho's page needs the room. */
+  .pgs-popup.qc[data-screen="calendar"] { width: calc(100vw / var(--zoom) - 16px); }
+  .pgs-popup.qc .qc-card--calendar { width: auto; height: calc(100dvh / var(--zoom) - 40px); padding-top: 0; }
+  .pgs-popup.qc .qc-card--calendar .pgs-popup__close { top: calc(6px * var(--k)); right: calc(6px * var(--k)); }
+  .pgs-popup.qc .qc-frame { margin-top: calc(32px * var(--k)); }
+  .pgs-popup.qc .qc-slots { font-size: 16px; }
+}

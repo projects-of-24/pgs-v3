@@ -5,6 +5,7 @@ import { PopupHttpError } from "@/lib/popups-server";
 import { AUDIENCES, checkPopupText, fieldsOf, hiddenChoices, POPUP_TEXT, type Audience, type PopupWords } from "@/features/popups/popup-text";
 import { logServerError } from "@/lib/server-security";
 import type { PopupKey } from "@/features/popups/popup-open";
+import { checkQuickCallText, QUICK_CALL, quickCallColumns, quickCallDefaults, quickCallParts } from "@/features/popups/quick-call-text";
 
 function specOf(key: PopupKey) {
   const spec = POPUP_TEXT[key];
@@ -72,4 +73,53 @@ export async function savePopupText(key: PopupKey, audience: Audience, input: Re
   if (error) throw new Error(error.message);
   if (!data?.length) throw new PopupHttpError(403, "Only a Super Admin can edit popups.");
   return { ok: true as const, ...(await loadPopupTextForAdmin(key, audience)) };
+}
+
+// ── Quick Call (quick-call-text.ts): its own parts, in the same three tables ──
+
+function quickCallWordsOf(audience: Audience, row: Record<string, unknown> | null): PopupWords {
+  const defaults = quickCallDefaults(audience);
+  if (!row) return defaults;
+  const parts = quickCallParts(audience);
+  return {
+    text: Object.fromEntries(parts.flatMap((part) => part.fields).map(({ name }) => [name, typeof row[name] === "string" ? (row[name] as string) : ""])),
+    shown: Object.fromEntries(parts.filter((part) => !part.fixed).map(({ name }) => [name, row[`show_${name}`] === true]))
+  };
+}
+
+/** For the website (service role). */
+export async function loadQuickCallText(audience: Audience): Promise<PopupWords> {
+  const { data, error } = await createSupabaseAdminClient()
+    .from(AUDIENCES[audience].table)
+    .select(quickCallColumns(audience).join(","))
+    .eq("popup", QUICK_CALL)
+    .maybeSingle();
+  if (error) throw error;
+  return quickCallWordsOf(audience, data as Record<string, unknown> | null);
+}
+
+/** For Super Admin: the signed-in session, so the database checks the role as well. */
+export async function loadQuickCallTextForAdmin(audience: Audience): Promise<PopupWords & { updatedAt: string | null }> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from(AUDIENCES[audience].table)
+    .select([...quickCallColumns(audience), "updated_at"].join(","))
+    .eq("popup", QUICK_CALL)
+    .maybeSingle();
+  if (error) throw error;
+  const row = data as Record<string, unknown> | null;
+  return { ...quickCallWordsOf(audience, row), updatedAt: typeof row?.updated_at === "string" ? row.updated_at : null };
+}
+
+export async function saveQuickCallText(audience: Audience, input: Record<string, unknown>) {
+  const { text, shown, errors } = checkQuickCallText(audience, input);
+  if (Object.keys(errors).length) return { ok: false as const, errors };
+  const row: Record<string, string | boolean | null> = {};
+  for (const [name, value] of Object.entries(text)) row[name] = value || null;
+  for (const [name, value] of Object.entries(shown)) row[`show_${name}`] = value;
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.from(AUDIENCES[audience].table).update(row).eq("popup", QUICK_CALL).select("popup");
+  if (error) throw new Error(error.message);
+  if (!data?.length) throw new PopupHttpError(403, "Only a Super Admin can edit popups.");
+  return { ok: true as const, ...(await loadQuickCallTextForAdmin(audience)) };
 }

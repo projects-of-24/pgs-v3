@@ -7,7 +7,8 @@ import type { PopupKey } from "./popup-open";
 import { withoutContact, withPopupText, type Audience, type PopupWords } from "./popup-text";
 
 /** What the editor at /ops/popups sends into the frame. */
-export type PopupPreviewMessage = { type: "pgs-popup-preview"; words: PopupWords; step: PopupPreview["step"] };
+/** `step`: "form" or "done"; Quick Call sends its own screen names (quick-call-preview-frame.tsx). */
+export type PopupPreviewMessage = { type: "pgs-popup-preview"; words: PopupWords; step: string };
 export const PREVIEW_READY = "pgs-popup-preview-ready";
 
 /** A logged-in student is shown without name, email and phone (their account has them). */

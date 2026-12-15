@@ -93,7 +93,7 @@ describe("popup words: one master component for every popup", () => {
     const content = withText("scholarship", { tag: "scholarships for you", cta: "x".repeat(99), call_url: "javascript:alert(1)" });
     expect(content.brand.tag).toBe("scholarships for you");
     expect(content.cta).toBe("share update");
-    expect(content.done.call).toEqual({ text: "Need to sort out the study journey?", link: "Book a free 15min clarity call", href: "/contact" });
+    expect(content.done.call).toEqual({ text: "Need to sort out the study journey?", link: "Book a free 15min clarity call", href: "/quick-call" });
     expect(withPopupText(CONTENT.scholarship, null).brand.title).toBe("#PGS");
   });
 

@@ -5,9 +5,10 @@ import type { PopupKey } from "./popup-open";
 import { PopupOptionsCard } from "./popup-options-card";
 import { OPTION_LISTS, type OptionListKey, type PopupOption } from "./popup-registry";
 import { PREVIEW_READY, type PopupPreviewMessage } from "./popup-preview-frame";
-import { AUDIENCES, checkPopupText, fieldsOf, POPUP_TEXT, TEXT_GROUPS, type Audience, type PopupWords, type TextField, type TextGroup } from "./popup-text";
+import { AUDIENCES, checkPopupText, POPUP_TEXT, TEXT_GROUPS, type Audience, type PopupWords, type TextField, type TextGroup } from "./popup-text";
+import { checkQuickCallText, isQuickCall, QUICK_CALL_GROUPS, quickCallParts, type QuickCallKey } from "./quick-call-text";
 
-type Step = PopupPreviewMessage["step"];
+type Step = string;
 type Size = "desktop" | "phone";
 type Result = Partial<PopupWords> & { ok?: boolean; message?: string; updatedAt?: string | null; errors?: Record<string, string> };
 
@@ -16,7 +17,28 @@ const SCREENS: Record<Size, { width: number; height: number }> = {
   desktop: { width: 1000, height: 600 },
   phone: { width: 390, height: 844 }
 };
-const GROUPS = Object.keys(TEXT_GROUPS) as TextGroup[];
+
+/** The preview's screens, and the tabs (groups of parts) each one shows. */
+type Screen = { key: string; label: string; groups: TextGroup[] };
+const FORM_SCREENS: Screen[] = [
+  { key: "form", label: "Form", groups: ["left", "form"] },
+  { key: "done", label: "After sending", groups: ["done"] }
+];
+/** Quick Call: who sees which screen (quick-call-text.ts). */
+const QUICK_CALL_SCREENS: Record<Audience, Screen[]> = {
+  anonymous: [
+    { key: "form", label: "Details", groups: ["left", "form"] },
+    { key: "ready", label: "Ready to book", groups: ["ready"] },
+    { key: "calendar", label: "Calendar", groups: ["calendar"] },
+    { key: "booked", label: "Booked", groups: ["done"] }
+  ],
+  standard: [
+    { key: "ready", label: "Ready to book", groups: ["ready"] },
+    { key: "calendar", label: "Calendar", groups: ["calendar"] },
+    { key: "booked", label: "Booked", groups: ["done"] }
+  ],
+  premium: [{ key: "premium", label: "Already in Premium", groups: ["left", "premium"] }]
+};
 
 function savedAt(value: string | null): string {
   if (!value) return "";
@@ -40,7 +62,7 @@ function sameWords(a: PopupWords, b: PopupWords): boolean {
 
 /** /ops/popups: change a popup's words, show or hide each part, and see the real popup change as you type. */
 export function PopupTextCard({ popup, audience, initial, updatedAt: initialUpdatedAt, lists }: {
-  popup: PopupKey;
+  popup: PopupKey | QuickCallKey;
   /** Whose words: not logged in, Standard or Premium. */
   audience: Audience;
   initial: PopupWords;
@@ -48,7 +70,13 @@ export function PopupTextCard({ popup, audience, initial, updatedAt: initialUpda
   /** The dropdown options of this popup, shown under their questions. */
   lists: Partial<Record<OptionListKey, PopupOption[]>>;
 }) {
-  const spec = POPUP_TEXT[popup]!;
+  const quick = isQuickCall(popup);
+  const spec = quick ? { title: "Quick call", parts: quickCallParts(audience) } : POPUP_TEXT[popup as PopupKey]!;
+  const screens = quick ? QUICK_CALL_SCREENS[audience] : FORM_SCREENS;
+  const GROUPS = screens.flatMap((screen) => screen.groups);
+  const groupLabel = (group: TextGroup) =>
+    quick ? QUICK_CALL_GROUPS.find((entry) => entry.group === group)?.label ?? group : TEXT_GROUPS[group as keyof typeof TEXT_GROUPS];
+  const check = (input: PopupWords) => (quick ? checkQuickCallText(audience, input) : checkPopupText(popup as PopupKey, input));
   const uid = useId();
   const frameRef = useRef<HTMLIFrameElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -57,8 +85,8 @@ export function PopupTextCard({ popup, audience, initial, updatedAt: initialUpda
   const [words, setWords] = useState(initial);
   const [updatedAt, setUpdatedAt] = useState(initialUpdatedAt);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [step, setStep] = useState<Step>("form");
-  const [tab, setTab] = useState<TextGroup>("left");
+  const [step, setStep] = useState<Step>(screens[0].key);
+  const [tab, setTab] = useState<TextGroup>(screens[0].groups[0]);
   const [size, setSize] = useState<Size>("desktop");
   const [scale, setScale] = useState(0.5);
   const [busy, setBusy] = useState(false);
@@ -145,18 +173,18 @@ export function PopupTextCard({ popup, audience, initial, updatedAt: initialUpda
   /** One tab at a time; the preview shows the screen the tab belongs to. */
   function openTab(group: TextGroup) {
     setTab(group);
-    setStep(group === "done" ? "done" : "form");
+    setStep(screens.find((screen) => screen.groups.includes(group))?.key ?? screens[0].key);
   }
 
   /** The preview's screen buttons move to a tab of that screen. */
   function showStep(value: Step) {
     setStep(value);
-    if (value === "done") setTab("done");
-    else if (tab === "done") setTab("left");
+    const screen = screens.find(({ key }) => key === value);
+    if (screen && !screen.groups.includes(tab)) setTab(screen.groups[0]);
   }
 
   function groupOf(field: string): TextGroup {
-    return spec.parts.find((part) => part.fields.some(({ name }) => name === field))?.group ?? "left";
+    return spec.parts.find((part) => part.fields.some(({ name }) => name === field))?.group ?? GROUPS[0];
   }
 
   function onTabKey(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -169,11 +197,11 @@ export function PopupTextCard({ popup, audience, initial, updatedAt: initialUpda
   }
 
   async function save() {
-    const check = checkPopupText(popup, words);
-    if (Object.keys(check.errors).length) {
-      setErrors(check.errors);
+    const checked = check(words);
+    if (Object.keys(checked.errors).length) {
+      setErrors(checked.errors);
       setStatus({ ok: false, text: "Check the words marked in red." });
-      const first = fieldsOf(popup).find(({ name }) => check.errors[name]);
+      const first = spec.parts.flatMap((part) => part.fields).find(({ name }) => checked.errors[name]);
       if (first) {
         // Open the tab with the first problem, then put the cursor there once it is drawn.
         openTab(groupOf(first.name));
@@ -188,7 +216,7 @@ export function PopupTextCard({ popup, audience, initial, updatedAt: initialUpda
       const response = await fetch(`/api/admin/popup-text/${popup}?audience=${audience}`, {
         method: "PUT",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ text: check.text, shown: check.shown })
+        body: JSON.stringify({ text: checked.text, shown: checked.shown })
       });
       result = (await response.json().catch(() => ({}))) as Result;
       result.ok = response.ok && result.ok !== false;
@@ -249,7 +277,9 @@ export function PopupTextCard({ popup, audience, initial, updatedAt: initialUpda
   return (
     <section className="ops-lms-card ops-popup-text" aria-labelledby={`${uid}-title`}>
       <h2 id={`${uid}-title`} className="sr-only">Words and options</h2>
-      <p className="ops-popup-text__intro">Untick a part to hide it; a ticked part needs its words. Phones use the desktop words. Dropdown options are the same for all three audiences.</p>
+      <p className="ops-popup-text__intro">{quick
+        ? "Untick a part to hide it; a ticked part needs its words. Phones use the desktop words. The calendar itself is Zoho’s page: its slots and words are changed in Zoho Bookings."
+        : "Untick a part to hide it; a ticked part needs its words. Phones use the desktop words. Dropdown options are the same for all three audiences."}</p>
 
       <div className="ops-popup-text__body" ref={bodyRef} style={room ? ({ "--popup-room": `${room}px` } as CSSProperties) : undefined}>
         {/* Not a <form>: the option lists inside have their own forms. */}
@@ -269,7 +299,7 @@ export function PopupTextCard({ popup, audience, initial, updatedAt: initialUpda
                   onClick={() => openTab(group)}
                   onKeyDown={(event) => onTabKey(event, index)}
                 >
-                  {TEXT_GROUPS[group]}
+                  {groupLabel(group)}
                   {problems ? <span className="ops-popup-text__badge" aria-label={`${problems} to fix`}>{problems}</span> : null}
                 </button>
               );
@@ -278,7 +308,7 @@ export function PopupTextCard({ popup, audience, initial, updatedAt: initialUpda
           <div className="ops-popup-text__scroll">
           {GROUPS.filter((group) => group === tab).map((group) => (
             <fieldset key={group} role="tabpanel" id={`${uid}-panel-${group}`} aria-labelledby={`${uid}-tab-${group}`}>
-              <legend className="sr-only">{TEXT_GROUPS[group]}</legend>
+              <legend className="sr-only">{groupLabel(group)}</legend>
               {spec.parts.filter((part) => part.group === group).map((part) => {
                 const shown = part.fixed || words.shown[part.name] !== false;
                 const single = part.fields.length === 1;
@@ -333,9 +363,9 @@ export function PopupTextCard({ popup, audience, initial, updatedAt: initialUpda
         <div className="ops-popup-text__preview">
           <div className="ops-popup-text__controls">
           <div className="ops-popup-text__switch" role="group" aria-label="Screen">
-            {(["form", "done"] as const).map((value) => (
-              <button type="button" key={value} aria-pressed={step === value} onClick={() => showStep(value)}>
-                {value === "form" ? "Form" : "After sending"}
+            {screens.map(({ key, label }) => (
+              <button type="button" key={key} aria-pressed={step === key} onClick={() => showStep(key)}>
+                {label}
               </button>
             ))}
           </div>

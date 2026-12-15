@@ -1,0 +1,436 @@
+import "server-only";
+import { createHash, timingSafeEqual } from "node:crypto";
+import { after, NextResponse } from "next/server";
+import { emailDomainAcceptsMail } from "@/lib/email-domain";
+import { readJsonObject, validUuid } from "@/lib/http";
+import { createZohoLead } from "@/lib/integrations/zoho-crm";
+import { escapeHtml, sendResendEmail } from "@/lib/integrations/resend-mail";
+import { DEFAULT_NOTIFY, ZOHO_COMPANY } from "@/lib/popup-leads-server";
+import { resolvePopupVisitor } from "@/lib/popup-visitor-server";
+import { callTimeLabel, parseBookingWebhook, type ParsedBooking } from "@/lib/quick-call-webhook";
+import { consumeRateLimit, logServerError } from "@/lib/server-security";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { validateQuickCall, type QuickCallStatus } from "@/features/quick-call/quick-call-fields";
+
+/**
+ * Quick Call (approved design, 15 Dec 2026).
+ * 1. POST /api/quick-call: saves a call_leads row (Anonymous: the form; Standard: the profile) and answers with
+ *    the Zoho Bookings link, with name, email, phone and pgs_ref (the row's id) filled in. Premium: refused.
+ * 2. POST /api/webhooks/zoho-bookings: Zoho's workflow says a call was booked, moved or cancelled. The booking is
+ *    saved in call_bookings (once per booking_id). Only then is the Zoho CRM lead made (Lead_Source QUICK CALL)
+ *    and are the emails sent (Super Admin + student). No booking: no CRM lead and no email.
+ * 3. GET /api/quick-call/status?ref=: the popup asks until the booking has arrived.
+ */
+
+const LEAD_SOURCE = "QUICK CALL";
+const NOT_AVAILABLE = "Booking a call is not available right now. Please try again later.";
+
+/** The booking page's own field names, filled in from the link (Zoho Bookings → booking form). */
+const PREFILL = { name: "Name", email: "Email", phone: "Contact Number", ref: "pgs_ref" } as const;
+
+type CallLead = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  audience: "anonymous" | "standard";
+  student_id: string | null;
+  source_page: string | null;
+  lead_source: string;
+  zoho_lead_id: string | null;
+  sync_status: "PENDING" | "SUCCESS" | "FAILED";
+  sync_attempts: number;
+  booked: boolean;
+};
+
+type CallBooking = {
+  id: string;
+  booking_id: string;
+  status: string;
+  start_time: string;
+  end_time: string | null;
+  timezone: string | null;
+  meeting_url: string | null;
+  host_start_url: string | null;
+  lead_id: string | null;
+  student_name: string;
+  student_email: string;
+  zoho_lead_id: string | null;
+};
+
+/** The Super Admin's quick call page in Zoho Bookings (server env). Only Zoho Bookings pages are used. */
+export function quickCallPageUrl(): URL | null {
+  const value = process.env.ZOHO_BOOKINGS_QUICK_CALL_URL?.trim();
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && /(^|\.)zohobookings\.(in|com|eu|com\.au|jp|ca|sa|uk)$/.test(url.hostname) ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The page with the details filled in. Zoho's embeddable page (…/portal-embed#/<id>) routes after the #, so the
+ * details go there; a plain page link gets them as a normal query.
+ */
+export function bookingUrlFor(lead: Pick<CallLead, "id" | "name" | "email" | "phone">): string | null {
+  const url = quickCallPageUrl();
+  if (!url) return null;
+  const params = new URLSearchParams();
+  params.set(PREFILL.name, lead.name);
+  params.set(PREFILL.email, lead.email);
+  if (lead.phone) params.set(PREFILL.phone, lead.phone);
+  params.set(PREFILL.ref, lead.id);
+  if (url.hash.length > 1) {
+    url.hash = `${url.hash.slice(1)}${url.hash.includes("?") ? "&" : "?"}${params.toString()}`;
+  } else {
+    for (const [key, value] of params) url.searchParams.set(key, value);
+  }
+  return url.toString();
+}
+
+// ── 1. The request ────────────────────────────────────────────────────────
+
+/** A Standard student's open request of the last day is used again, so pressing the button twice is one lead. */
+async function openStudentLead(studentId: string): Promise<CallLead | null> {
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const { data, error } = await createSupabaseAdminClient()
+    .from("call_leads")
+    .select("*")
+    .eq("student_id", studentId)
+    .eq("booked", false)
+    .gte("created_at", since)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  return data as CallLead | null;
+}
+
+function sourcePageOf(value: unknown): string {
+  return (typeof value === "string" ? value : "").slice(0, 120).replace(/[^\w\-/.?=&#%]/g, "") || "unknown";
+}
+
+export async function startQuickCall(request: Request) {
+  let body: Record<string, unknown>;
+  try {
+    body = await readJsonObject(request, 10_000);
+  } catch {
+    return NextResponse.json({ message: "Invalid request." }, { status: 400 });
+  }
+  // Honeypot: real visitors never fill it. No lead, no link.
+  if (typeof body.website === "string" && body.website.trim()) return NextResponse.json({ message: NOT_AVAILABLE }, { status: 503 });
+
+  const visitor = await resolvePopupVisitor();
+  if (visitor.audience === "premium") {
+    return NextResponse.json({ premium: true, message: "You’re already in Premium. For any doubts, please contact your admin." }, { status: 409 });
+  }
+  if (!quickCallPageUrl()) {
+    logServerError("quick_call_not_configured", new Error("ZOHO_BOOKINGS_QUICK_CALL_URL is missing or not a Zoho Bookings page."));
+    return NextResponse.json({ message: NOT_AVAILABLE }, { status: 503 });
+  }
+
+  const sourcePage = sourcePageOf(body.sourcePage);
+  let row: Omit<CallLead, "id" | "zoho_lead_id" | "sync_status" | "sync_attempts" | "booked" | "lead_source">;
+  if (visitor.audience === "standard" && visitor.userId) {
+    // A logged-in student is never asked: the account's details are used, whatever the form sent.
+    const { name = "PGS Student", email = "", phone = "" } = visitor.account;
+    if (!email) return NextResponse.json({ message: "Your account has no email address. Please contact your admin." }, { status: 422 });
+    row = { name, email, phone: phone || null, audience: "standard", student_id: visitor.userId, source_page: sourcePage };
+  } else {
+    const checked = validateQuickCall(body);
+    if (!checked.ok) return NextResponse.json({ message: "Please check the highlighted fields.", errors: checked.errors }, { status: 422 });
+    const { name, email, phone } = checked.value;
+    row = { name, email, phone, audience: "anonymous", student_id: null, source_page: sourcePage };
+  }
+
+  const limit = await consumeRateLimit(request, "public.lead", row.email);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { message: limit.configured ? "Please wait a few minutes before trying again." : "Submissions are temporarily unavailable." },
+      { status: limit.configured ? 429 : 503 }
+    );
+  }
+  if (row.audience === "anonymous" && !(await emailDomainAcceptsMail(row.email))) {
+    return NextResponse.json({ message: "Please check the highlighted fields.", errors: { email: "This email domain doesn't exist. Check the spelling after @." } }, { status: 422 });
+  }
+
+  let lead: CallLead;
+  try {
+    const open = row.student_id ? await openStudentLead(row.student_id) : null;
+    if (open) {
+      lead = open;
+    } else {
+      const { data, error } = await createSupabaseAdminClient().from("call_leads").insert({ ...row, lead_source: LEAD_SOURCE }).select("*").single();
+      if (error || !data) throw error ?? new Error("Insert returned no row.");
+      lead = data as CallLead;
+    }
+  } catch (error) {
+    logServerError("quick_call_lead_insert_failed", error);
+    return NextResponse.json({ message: "We could not save your details. Please try again." }, { status: 503 });
+  }
+
+  return NextResponse.json({ ok: true, ref: lead.id, bookingUrl: bookingUrlFor(lead) }, { status: 201, headers: { "cache-control": "private, no-store" } });
+}
+
+// ── 3. The popup asks whether the booking has arrived ─────────────────────
+
+export async function quickCallStatus(ref: string | null): Promise<QuickCallStatus | null> {
+  if (!validUuid(ref)) return null;
+  const { data, error } = await createSupabaseAdminClient()
+    .from("call_bookings")
+    .select("status,start_time,end_time,timezone")
+    .eq("lead_id", ref)
+    .order("updated_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return { booked: false };
+  return { booked: true, status: data.status, startTime: data.start_time, endTime: data.end_time, timezone: data.timezone };
+}
+
+// ── 2. Zoho Bookings tells us ─────────────────────────────────────────────
+
+function digest(value: string): Buffer {
+  return createHash("sha256").update(value).digest();
+}
+
+/** The workflow sends the shared secret in the x-pgs-webhook-secret header. */
+export function webhookSecretMatches(request: Request): boolean {
+  const secret = process.env.ZOHO_BOOKINGS_WEBHOOK_SECRET?.trim();
+  if (!secret || secret.length < 24) return false;
+  const sent = request.headers.get("x-pgs-webhook-secret")?.trim() ?? "";
+  return timingSafeEqual(digest(sent), digest(secret));
+}
+
+async function leadFor(booking: ParsedBooking): Promise<CallLead | null> {
+  const admin = createSupabaseAdminClient();
+  if (booking.ref) {
+    const { data, error } = await admin.from("call_leads").select("*").eq("id", booking.ref).maybeSingle();
+    if (error) throw error;
+    if (data) return data as CallLead;
+  }
+  // No reference came back: the latest open request with the same email in the last week.
+  const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+  const { data, error } = await admin
+    .from("call_leads")
+    .select("*")
+    .eq("email", booking.studentEmail)
+    .eq("booked", false)
+    .gte("created_at", since)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  return data as CallLead | null;
+}
+
+/** The student's one active mentor, saved on the booking for later (no mentor email or menu yet). */
+async function mentorOf(studentId: string | null): Promise<string | null> {
+  if (!studentId) return null;
+  const { data, error } = await createSupabaseAdminClient()
+    .from("mentor_assignments")
+    .select("mentor_id")
+    .eq("student_id", studentId)
+    .eq("status", "active")
+    .maybeSingle();
+  if (error) {
+    logServerError("quick_call_mentor_read_failed", error);
+    return null;
+  }
+  return data?.mentor_id ?? null;
+}
+
+/** The Super Admin's own email (QUICK_CALL_NOTIFY_TO, else the Super Admin accounts, else the team inbox). */
+async function superAdminEmails(): Promise<string[]> {
+  const configured = process.env.QUICK_CALL_NOTIFY_TO?.split(",").map((value) => value.trim()).filter(Boolean) ?? [];
+  if (configured.length) return configured;
+  try {
+    const admin = createSupabaseAdminClient();
+    const { data, error } = await admin.from("staff_profiles").select("user_id").eq("role", "super_admin").eq("status", "active").limit(5);
+    if (error) throw error;
+    const users = await Promise.all((data ?? []).map(({ user_id }) => admin.auth.admin.getUserById(user_id)));
+    const emails = users.map(({ data: found }) => found.user?.email?.trim()).filter((email): email is string => Boolean(email));
+    if (emails.length) return emails;
+  } catch (error) {
+    logServerError("quick_call_super_admin_read_failed", error);
+  }
+  return [DEFAULT_NOTIFY];
+}
+
+type WebhookOutcome = { status: number; body: Record<string, unknown> };
+
+export async function receiveBookingWebhook(request: Request): Promise<WebhookOutcome> {
+  if (!webhookSecretMatches(request)) return { status: 401, body: { ok: false } };
+  let body: Record<string, unknown>;
+  try {
+    body = await readJsonObject(request, 100_000);
+  } catch {
+    return { status: 400, body: { ok: false, error: "Invalid JSON." } };
+  }
+  const parsed = parseBookingWebhook(body);
+  if (!parsed.ok) {
+    logServerError("quick_call_webhook_unreadable", new Error(parsed.error));
+    return { status: 422, body: { ok: false, error: parsed.error } };
+  }
+  const booking = parsed.booking;
+  const admin = createSupabaseAdminClient();
+
+  const { data: existing, error: readError } = await admin.from("call_bookings").select("*").eq("booking_id", booking.bookingId).maybeSingle();
+  if (readError) throw readError;
+
+  const changes = {
+    consultation_name: booking.consultationName,
+    student_phone: booking.studentPhone,
+    start_time: booking.startTime,
+    end_time: booking.endTime,
+    duration_minutes: booking.durationMinutes ?? 15,
+    timezone: booking.timezone,
+    ...(booking.meetingUrl ? { meeting_provider: booking.meetingProvider, meeting_url: booking.meetingUrl } : {}),
+    ...(booking.hostStartUrl ? { host_start_url: booking.hostStartUrl } : {}),
+    custom_answers: booking.customAnswers,
+    raw_payload: body
+  };
+
+  if (existing) {
+    const before = existing as CallBooking;
+    // A booking that is moved keeps "rescheduled" until it is cancelled or done.
+    const moved = new Date(before.start_time).getTime() !== new Date(booking.startTime).getTime();
+    const status = booking.status === "scheduled" ? (moved ? "rescheduled" : before.status) : booking.status;
+    const { data: updated, error } = await admin.from("call_bookings").update({ ...changes, status }).eq("id", before.id).select("*").single();
+    if (error) throw error;
+    const change = status === "cancelled" && before.status !== "cancelled" ? "cancelled" : moved ? "moved" : null;
+    if (change) after(() => sendChangeEmails(updated as CallBooking, change));
+    return { status: 200, body: { ok: true, saved: "updated" } };
+  }
+
+  const lead = await leadFor(booking);
+  const studentId = lead?.student_id ?? null;
+  const hosts = await superAdminEmails();
+  const { data: inserted, error } = await admin
+    .from("call_bookings")
+    .insert({
+      ...changes,
+      booking_id: booking.bookingId,
+      status: booking.status,
+      student_name: booking.studentName,
+      student_email: booking.studentEmail,
+      mentor_name: booking.hostName,
+      mentor_email: booking.hostEmail ?? hosts[0],
+      audience: lead?.audience ?? (studentId ? "standard" : "anonymous"),
+      lead_id: lead?.id ?? null,
+      student_id: studentId,
+      mentor_id: await mentorOf(studentId),
+      source_page: lead?.source_page ?? null
+    })
+    .select("*")
+    .single();
+  if (error) {
+    // The same booking arriving twice at once: the other one saved it.
+    if ((error as { code?: string }).code === "23505") return { status: 200, body: { ok: true, saved: "already" } };
+    throw error;
+  }
+  if (lead) {
+    const { error: markError } = await admin.from("call_leads").update({ booked: true }).eq("id", lead.id);
+    if (markError) logServerError("quick_call_lead_mark_failed", markError, { lead_id: lead.id });
+  }
+  if (booking.status !== "cancelled") after(() => processNewBooking(inserted as CallBooking, lead, hosts));
+  return { status: 201, body: { ok: true, saved: "created" } };
+}
+
+// ── After a booking: Zoho CRM lead, then the emails ───────────────────────
+
+async function syncCrmLead(booking: CallBooking, lead: CallLead | null): Promise<string | null> {
+  if (lead?.sync_status === "SUCCESS" && lead.zoho_lead_id) return lead.zoho_lead_id;
+  const result = await createZohoLead({
+    name: lead?.name ?? booking.student_name,
+    email: lead?.email ?? booking.student_email,
+    phone: lead?.phone,
+    leadSource: LEAD_SOURCE,
+    company: process.env.ZOHO_LEAD_COMPANY?.trim() || ZOHO_COMPANY,
+    sourcePage: lead?.source_page ?? "Zoho Bookings",
+    form: "Quick Call"
+  });
+  if (!result.ok) logServerError("quick_call_zoho_failed", new Error(result.error), { booking: booking.id });
+  if (lead) {
+    await createSupabaseAdminClient().from("call_leads").update(result.ok
+      ? { zoho_lead_id: result.id, sync_status: "SUCCESS", sync_error: null, synced_at: new Date().toISOString(), sync_attempts: lead.sync_attempts + 1 }
+      : { sync_status: "FAILED", sync_error: result.error, sync_attempts: lead.sync_attempts + 1 }).eq("id", lead.id);
+  }
+  return result.ok ? result.id : null;
+}
+
+function mail(title: string, rows: Array<[string, string]>, link: { label: string; url: string } | null, footer: string) {
+  const text = [title, "", ...rows.map(([key, value]) => `${key}: ${value}`), ...(link ? ["", `${link.label}: ${link.url}`] : []), "", footer].join("\n");
+  const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#111">
+<h2 style="margin:0 0 12px">${escapeHtml(title)}</h2>
+<table cellpadding="6" style="border-collapse:collapse">${rows
+    .map(([key, value]) => `<tr><td style="color:#555">${escapeHtml(key)}</td><td><strong>${escapeHtml(value)}</strong></td></tr>`)
+    .join("")}</table>
+${link ? `<p style="margin:16px 0"><a href="${escapeHtml(link.url)}" style="background:#ffc524;color:#150035;padding:10px 16px;border-radius:6px;font-weight:bold;text-decoration:none">${escapeHtml(link.label)}</a></p>` : ""}
+<p style="margin-top:16px;color:#555">${escapeHtml(footer)}</p></div>`;
+  return { text, html };
+}
+
+const sender = () => process.env.RESEND_FROM?.trim() || `PGS Quick Call <${DEFAULT_NOTIFY}>`;
+
+async function processNewBooking(booking: CallBooking, lead: CallLead | null, hosts: string[]): Promise<void> {
+  try {
+    const zohoLeadId = await syncCrmLead(booking, lead);
+    const when = callTimeLabel(booking.start_time, booking.timezone ?? undefined);
+    const team = mail(
+      "New quick call",
+      [
+        ["Name", lead?.name ?? booking.student_name],
+        ["Email", lead?.email ?? booking.student_email],
+        ["Phone (WhatsApp)", lead?.phone || "Not given"],
+        ["Type", lead?.audience === "standard" ? "Logged-in student" : "Not logged in"],
+        ["When", when],
+        ["From page", lead?.source_page ?? "Unknown"],
+        ["Booking", booking.booking_id],
+        ["Zoho CRM", zohoLeadId ? `Lead ${zohoLeadId}` : "Lead not created: see the server log"]
+      ],
+      booking.host_start_url ? { label: "Start the call", url: booking.host_start_url } : booking.meeting_url ? { label: "Join the call", url: booking.meeting_url } : null,
+      "Every quick call is also listed at /ops/booking-calls."
+    );
+    const student = mail(
+      "Your quick call with PGS is booked",
+      [["When", when], ["Length", "15 minutes"]],
+      booking.meeting_url ? { label: "Join the call", url: booking.meeting_url } : null,
+      "Zoho Bookings also sent you a confirmation with a calendar invite. To change the time, use the link in that email."
+    );
+    const results = await Promise.all([
+      sendResendEmail({ from: sender(), to: hosts, subject: `New quick call: ${lead?.name ?? booking.student_name}, ${when}`, ...team }),
+      sendResendEmail({ from: sender(), to: [booking.student_email], subject: `Your PGS quick call: ${when}`, ...student })
+    ]);
+    for (const result of results) if (!result.ok) logServerError("quick_call_email_failed", new Error(result.error), { booking: booking.id });
+    await createSupabaseAdminClient()
+      .from("call_bookings")
+      .update({ zoho_lead_id: zohoLeadId, email_status: results.every((result) => result.ok) ? "SENT" : "FAILED" })
+      .eq("id", booking.id);
+  } catch (error) {
+    logServerError("quick_call_booking_process_failed", error, { booking: booking.id });
+  }
+}
+
+async function sendChangeEmails(booking: CallBooking, change: "moved" | "cancelled"): Promise<void> {
+  try {
+    const when = callTimeLabel(booking.start_time, booking.timezone ?? undefined);
+    const title = change === "cancelled" ? "Quick call cancelled" : "Quick call moved";
+    const rows: Array<[string, string]> = [["Name", booking.student_name], ["Email", booking.student_email], [change === "cancelled" ? "Was" : "New time", when]];
+    const results = await Promise.all([
+      sendResendEmail({ from: sender(), to: await superAdminEmails(), subject: `${title}: ${booking.student_name}`, ...mail(title, rows, null, "See /ops/booking-calls.") }),
+      sendResendEmail({
+        from: sender(),
+        to: [booking.student_email],
+        subject: change === "cancelled" ? "Your PGS quick call is cancelled" : `Your PGS quick call moved: ${when}`,
+        ...mail(title, [[change === "cancelled" ? "Was" : "New time", when]], change === "moved" && booking.meeting_url ? { label: "Join the call", url: booking.meeting_url } : null,
+          change === "cancelled" ? "You can book a new time from any “Set Up a Quick Call” button." : "The join link is the same.")
+      })
+    ]);
+    for (const result of results) if (!result.ok) logServerError("quick_call_email_failed", new Error(result.error), { booking: booking.id });
+  } catch (error) {
+    logServerError("quick_call_change_email_failed", error, { booking: booking.id });
+  }
+}

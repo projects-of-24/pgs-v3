@@ -7,6 +7,7 @@
 import { PREMIUM_NONMEDICAL_INTRO } from "./content";
 import { PremiumNonmedicalNeeds } from "./premium-nonmedical-needs";
 import "./premium-nonmedical-intro.css";
+import { PopupButton } from "@/features/popups/popup-button";
 
 export function PremiumNonmedicalIntro() {
   const c = PREMIUM_NONMEDICAL_INTRO;
@@ -31,9 +32,9 @@ export function PremiumNonmedicalIntro() {
           <p className="premium-nonmedical-intro__move">{c.move}</p>
           <p className="premium-nonmedical-intro__news">{c.goodNews}</p>
         </div>
-        <button type="button" className="premium-nonmedical-intro__cta">
+        <PopupButton popup="quick-call" className="premium-nonmedical-intro__cta">
           {c.ctaLabel}
-        </button>
+        </PopupButton>
         <PremiumNonmedicalNeeds />
       </div>
     </section>

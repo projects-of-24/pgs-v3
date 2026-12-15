@@ -7,6 +7,7 @@
  */
 import { PREMIUM_AMC_HERO } from "./content";
 import "./premium-amc-hero.css";
+import { PopupButton } from "@/features/popups/popup-button";
 
 export function PremiumAmcHero() {
   const c = PREMIUM_AMC_HERO;
@@ -27,9 +28,9 @@ export function PremiumAmcHero() {
           <p className="premium-amc-hero__lead">{c.lead}</p>
           <p className="premium-amc-hero__subtitle">{c.subtitle}</p>
           <div className="premium-amc-hero__cta-block">
-            <button type="button" className="premium-amc-hero__cta">
+            <PopupButton popup="quick-call" className="premium-amc-hero__cta">
               {c.ctaLabel}
-            </button>
+            </PopupButton>
             <p className="premium-amc-hero__cta-hint">{c.ctaHint}</p>
           </div>
         </div>

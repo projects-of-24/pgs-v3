@@ -36,6 +36,7 @@ import {
   Ticket,
   UserCog,
   MessagesSquare,
+  PhoneCall,
   School,
   ShieldCheck,
   UserRound,
@@ -154,6 +155,16 @@ const liveItems: LiveNavItem[] = [
   },
   {
     kind: "live",
+    href: "/ops/booking-calls",
+    label: "Booking Calls",
+    permission: "overview.read",
+    icon: PhoneCall,
+    superAdminOnly: true,
+    group: "admin",
+    adminTone: "users"
+  },
+  {
+    kind: "live",
     href: "/studio/profile",
     label: "Edit Profile",
     permission: "overview.read",
@@ -251,6 +262,7 @@ const sectionTitles: Record<string, string> = {
   "/ops/admin/users": "User Management",
   "/ops/leads": "Leads",
   "/ops/popups": "Popups",
+  "/ops/booking-calls": "Booking Calls",
   "/ops/notifications": "Notifications",
   "/ops/activity": "Activity",
   "/ops/admin-panel": "Admin Panel",

@@ -10,6 +10,7 @@
  */
 import { PREMIUM_NONMEDICAL_AIM } from "./content";
 import "./premium-nonmedical-aim.css";
+import { PopupButton } from "@/features/popups/popup-button";
 
 export function PremiumNonmedicalAim() {
   const c = PREMIUM_NONMEDICAL_AIM;
@@ -45,9 +46,9 @@ export function PremiumNonmedicalAim() {
 
         <div className="premium-nonmedical-aim__cta">
           <p className="premium-nonmedical-aim__cta-lead">{c.ctaLead}</p>
-          <button type="button" className="premium-nonmedical-aim__cta-btn">
+          <PopupButton popup="quick-call" className="premium-nonmedical-aim__cta-btn">
             {c.ctaLabel}
-          </button>
+          </PopupButton>
         </div>
 
         <div className="premium-nonmedical-aim__visual" aria-hidden="true">

@@ -7,7 +7,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { PopupDropdown } from "./popup-dropdown";
-import type { PopupBlock, PopupContent, PopupErrors, PopupField, PopupLabel, PopupText, PopupValues } from "./popup-content";
+import { QUICK_CALL_HREF, type PopupBlock, type PopupContent, type PopupErrors, type PopupField, type PopupLabel, type PopupText, type PopupValues } from "./popup-content";
+import { openPopup } from "./popup-open";
 import { isBlank } from "./popup-text";
 import { fetchPopupContent } from "./popup-text-client";
 import "./pgs-popup.css";
@@ -283,7 +284,19 @@ export function PgsPopup({ content, openCount, preview }: { content: PopupConten
             <div className="pgs-popup__call">
               <img className="pgs-popup__call-heart" src="/assets/img/heart.gif" alt="" />
               <p>{done.call.text}</p>
-              <Link href={done.call.href} onClick={close}>{done.call.link}</Link>
+              <Link
+                href={done.call.href}
+                onClick={(event) => {
+                  close();
+                  // The clarity call is booked in the Quick Call popup, on this page.
+                  if (done.call?.href === QUICK_CALL_HREF && !preview) {
+                    event.preventDefault();
+                    openPopup("quick-call");
+                  }
+                }}
+              >
+                {done.call.link}
+              </Link>
             </div>
           ) : null}
           <CloseButton onClick={close} />

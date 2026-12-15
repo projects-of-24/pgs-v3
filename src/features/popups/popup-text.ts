@@ -23,7 +23,8 @@ import type { OptionListKey } from "./popup-registry";
 
 /** line: one line. lines: one line per row. paragraphs: a blank line starts a new paragraph. link: a page or web address. */
 export type TextKind = "line" | "lines" | "paragraphs" | "link";
-export type TextGroup = "left" | "form" | "done";
+/** left, form and done are every popup's; ready, premium and calendar are Quick Call's (quick-call-text.ts). */
+export type TextGroup = "left" | "form" | "done" | "ready" | "premium" | "calendar";
 
 export type TextField = {
   /** The table column. */
@@ -81,7 +82,7 @@ type PopupTextSpec = {
   defaults: PopupWords;
 };
 
-export const TEXT_GROUPS: Record<TextGroup, string> = {
+export const TEXT_GROUPS: Record<"left" | "form" | "done", string> = {
   left: "Left side (purple)",
   form: "Form",
   done: "After sending"
@@ -151,7 +152,7 @@ const MASTER_PARTS: ReadonlyArray<{ part: (content: PopupContent) => TextPart; h
         {
           name: "call_url",
           label: "Link goes to",
-          help: "A page of this site such as /contact, or a full https:// address such as your Zoho Bookings page.",
+          help: "/quick-call opens the Quick Call popup. Or a page of this site such as /contact, or a full https:// address.",
           kind: "link",
           max: 300
         }
@@ -315,13 +316,17 @@ export function hiddenChoices(key: PopupKey, shown: Record<string, boolean>): st
 
 /** Tidies what was typed and lists what is wrong, by field name. Used by the editor, the server and the popup. */
 export function checkPopupText(key: PopupKey, input: { text?: unknown; shown?: unknown }): PopupWords & { errors: Record<string, string> } {
-  const spec = POPUP_TEXT[key];
+  return checkWords(POPUP_TEXT[key]?.parts ?? [], input);
+}
+
+/** The same checks for any list of parts (Quick Call has its own, quick-call-text.ts). */
+export function checkWords(parts: readonly TextPart[], input: { text?: unknown; shown?: unknown }): PopupWords & { errors: Record<string, string> } {
   const rawText = input.text && typeof input.text === "object" ? (input.text as Record<string, unknown>) : {};
   const rawShown = input.shown && typeof input.shown === "object" ? (input.shown as Record<string, unknown>) : {};
   const text: Record<string, string> = {};
   const shown: Record<string, boolean> = {};
   const errors: Record<string, string> = {};
-  for (const part of spec?.parts ?? []) {
+  for (const part of parts) {
     const show = part.fixed ? true : rawShown[part.name] !== false;
     if (!part.fixed) shown[part.name] = show;
     for (const field of part.fields) {

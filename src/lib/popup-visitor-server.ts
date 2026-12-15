@@ -16,6 +16,8 @@ export type PopupVisitor = {
   /** A logged-in student's details from their account; phone is "" when the account has none. */
   account: Partial<Record<ContactField, string>>;
   ask: ContactField[];
+  /** The logged-in student's id (Quick Call saves it on the request). */
+  userId?: string;
 };
 
 /** When the account has no usable name. */
@@ -67,6 +69,7 @@ export async function resolvePopupVisitor(): Promise<PopupVisitor> {
   return {
     audience: premium ? "premium" : "standard",
     account: { name, email: (user.email ?? "").trim().toLowerCase(), phone: phone && !phoneError(phone) ? phone : "" },
-    ask: []
+    ask: [],
+    userId: user.id
   };
 }

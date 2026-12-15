@@ -7,6 +7,7 @@
  */
 import { PREMIUM_NONMEDICAL_HERO } from "./content";
 import "./premium-nonmedical-hero.css";
+import { PopupButton } from "@/features/popups/popup-button";
 
 export function PremiumNonmedicalHero() {
   const c = PREMIUM_NONMEDICAL_HERO;
@@ -28,9 +29,9 @@ export function PremiumNonmedicalHero() {
           <p className="premium-nonmedical-hero__lead">{c.lead}</p>
           <p className="premium-nonmedical-hero__subtitle">{c.subtitle}</p>
           <div className="premium-nonmedical-hero__cta-block">
-            <button type="button" className="premium-nonmedical-hero__cta">
+            <PopupButton popup="quick-call" className="premium-nonmedical-hero__cta">
               {c.ctaLabel}
-            </button>
+            </PopupButton>
             <p className="premium-nonmedical-hero__cta-hint">{c.ctaHint}</p>
           </div>
         </div>

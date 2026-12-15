@@ -18,8 +18,8 @@ import type { OptionListKey } from "@/features/popups/popup-registry";
  */
 
 /** Owner decisions (2026-12-02): Zoho Company + notify inbox. Env can override. */
-const ZOHO_COMPANY = "orualthouse.studio";
-const DEFAULT_NOTIFY = "stack@projectsof24.com";
+export const ZOHO_COMPANY = "orualthouse.studio";
+export const DEFAULT_NOTIFY = "stack@projectsof24.com";
 const THANKS = "Thank you. We will connect with you soon.";
 
 type LeadRow = {

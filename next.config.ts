@@ -18,6 +18,7 @@ const nextConfig: NextConfig = {
       { source: "/ops/leads", destination: "/admin/leads" },
       { source: "/ops/popups", destination: "/admin/popups" },
       { source: "/ops/popups/:popup", destination: "/admin/popups/:popup" },
+      { source: "/ops/booking-calls", destination: "/admin/booking-calls" },
       { source: "/ops/lms", destination: "/admin/lms" },
       { source: "/ops/lms/:path*", destination: "/admin/lms/:path*" },
       { source: "/ops/activity", destination: "/admin/audit" },
@@ -43,6 +44,8 @@ const nextConfig: NextConfig = {
     const devScriptSrc = isDev ? " 'unsafe-eval'" : "";
     // Dev: local Supabase isn't reachable by VdoCipher, so lesson videos are posted from the browser to VdoCipher's S3 upload link.
     const devConnectSrc = isDev ? " ws://127.0.0.1:* ws://localhost:* http://127.0.0.1:* http://localhost:* https://*.amazonaws.com" : "";
+    // Quick Call: the Super Admin's Zoho Bookings page shows inside the popup (src/lib/quick-call-server.ts).
+    let zohoBookingsOrigin="https://projectmtfbwu.zohobookings.in";try{const page=process.env.ZOHO_BOOKINGS_QUICK_CALL_URL?new URL(process.env.ZOHO_BOOKINGS_QUICK_CALL_URL):null;if(page?.protocol==="https:"&&/(^|\.)zohobookings\./.test(page.hostname))zohoBookingsOrigin=page.origin;}catch{/* keep the default */}
     const contentSecurityPolicy = [
       "default-src 'self'",
       "base-uri 'self'",
@@ -55,7 +58,7 @@ const nextConfig: NextConfig = {
       `img-src 'self' data: blob: https:${supabaseOrigin ? ` ${supabaseOrigin}` : ""}`,
       "media-src 'self' blob: https:",
       `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.api.sanity.io https://*.apicdn.sanity.io https://*.sanity.io https://sanity-cdn.com https://*.sanity-cdn.com https://core.sanity-cdn.com wss://*.api.sanity.io wss://*.sanity.io${supabaseOrigin?` ${supabaseOrigin} ${supabaseOrigin.replace(/^http/,"ws")}`:""}${devConnectSrc}`,
-      "frame-src 'self' https://www.google.com https://maps.google.com https://*.sanity.io https://player.vdocipher.com",
+      `frame-src 'self' https://www.google.com https://maps.google.com https://*.sanity.io https://player.vdocipher.com ${zohoBookingsOrigin}`,
       "worker-src 'self' blob:",
       ...(process.env.NODE_ENV === "production" ? ["upgrade-insecure-requests"] : [])
     ].join("; ");
@@ -91,17 +94,20 @@ const nextConfig: NextConfig = {
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" }
     ];
+    const sameSiteFrameHeaders = securityHeaders.map((header) =>
+      header.key === "X-Frame-Options" ? { ...header, value: "SAMEORIGIN" }
+        : header.key === "Content-Security-Policy" ? { ...header, value: header.value.replace("frame-ancestors 'none'", "frame-ancestors 'self'") }
+          : header);
     const privateHeaders = [{ key: "Cache-Control", value: "private, no-cache, no-store, must-revalidate, max-age=0" }];
     return [
       { source: "/sanity", headers: sanityStudioHeaders },
       { source: "/sanity/:path*", headers: sanityStudioHeaders },
       // Do not stack strict CSP on /sanity (two CSP headers = broken Studio live sync).
-      { source: "/((?!sanity|popup-preview).*)", headers: securityHeaders },
+      { source: "/((?!sanity|popup-preview|quick-call/booked).*)", headers: securityHeaders },
       // The Super Admin popup editor shows /popup-preview in a frame on this site only.
-      { source: "/popup-preview/:path*", headers: [...securityHeaders.map((header) =>
-        header.key === "X-Frame-Options" ? { ...header, value: "SAMEORIGIN" }
-          : header.key === "Content-Security-Policy" ? { ...header, value: header.value.replace("frame-ancestors 'none'", "frame-ancestors 'self'") }
-            : header), ...privateHeaders] },
+      { source: "/popup-preview/:path*", headers: [...sameSiteFrameHeaders, ...privateHeaders] },
+      // Zoho Bookings sends the visitor to /quick-call/booked inside the Quick Call popup's frame, on this site.
+      { source: "/quick-call/booked", headers: [...sameSiteFrameHeaders, ...privateHeaders] },
       ...["/api/auth/:path*", "/api/student/:path*", "/api/premium/:path*", "/api/staff/:path*", "/api/admin/:path*", "/api/lms/:path*", "/auth/:path*", "/student/:path*", "/mentor/:path*", "/admin/:path*", "/ops", "/ops/:path*", "/cms", "/dashboard", "/feed_track_progress", "/upload_your_doc", "/saved", "/notifications", "/singup", "/change_password", "/studio/change-password", "/studio/profile"].map((source) => ({ source, headers: privateHeaders }))
     ];
   }

@@ -7,6 +7,7 @@
  */
 import { PREMIUM_PLAB_HERO } from "./content";
 import "./premium-plab-hero.css";
+import { PopupButton } from "@/features/popups/popup-button";
 
 export function PremiumPlabHero() {
   const c = PREMIUM_PLAB_HERO;
@@ -27,9 +28,9 @@ export function PremiumPlabHero() {
           <p className="premium-plab-hero__lead">{c.lead}</p>
           <p className="premium-plab-hero__subtitle">{c.subtitle}</p>
           <div className="premium-plab-hero__cta-block">
-            <button type="button" className="premium-plab-hero__cta">
+            <PopupButton popup="quick-call" className="premium-plab-hero__cta">
               {c.ctaLabel}
-            </button>
+            </PopupButton>
             <p className="premium-plab-hero__cta-hint">{c.ctaHint}</p>
           </div>
         </div>

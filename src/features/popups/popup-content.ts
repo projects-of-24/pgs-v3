@@ -92,5 +92,6 @@ export const OPTIONAL_PHONE_FIELD: PopupField = {
   hint: ["(Whatsapp number preffered)", "(optional)"]
 };
 
-/** The purple box after sending. There is no booking page yet, so the link opens the contact page. */
-export const CLARITY_CALL = { text: "Need to sort out the study journey?", link: "Book a free 15min clarity call", href: "/contact" };
+/** The purple box after sending. /quick-call opens the Quick Call popup (pgs-popup.tsx); without scripts it goes to /contact. */
+export const QUICK_CALL_HREF = "/quick-call";
+export const CLARITY_CALL = { text: "Need to sort out the study journey?", link: "Book a free 15min clarity call", href: QUICK_CALL_HREF };

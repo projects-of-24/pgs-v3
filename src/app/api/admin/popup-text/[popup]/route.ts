@@ -1,13 +1,15 @@
 import { NextResponse } from "next/server";
 import { readJsonObject } from "@/lib/http";
-import { loadPopupTextForAdmin, savePopupText } from "@/lib/popup-text-server";
+import { loadPopupTextForAdmin, loadQuickCallTextForAdmin, savePopupText, saveQuickCallText } from "@/lib/popup-text-server";
 import { PopupHttpError, popupApiError, requirePopupManager } from "@/lib/popups-server";
 import { hasPopupText, isAudience } from "@/features/popups/popup-text";
+import { isQuickCall, type QuickCallKey } from "@/features/popups/quick-call-text";
 
 type Context = { params: Promise<{ popup: string }> };
 
 async function popupFrom({ params }: Context) {
   const { popup } = await params;
+  if (isQuickCall(popup)) return popup as QuickCallKey;
   if (!hasPopupText(popup)) throw new PopupHttpError(404, "Popup not found.");
   return popup;
 }
@@ -23,7 +25,9 @@ function audienceFrom(request: Request) {
 export async function GET(request: Request, context: Context) {
   try {
     await requirePopupManager();
-    return NextResponse.json({ ok: true, ...(await loadPopupTextForAdmin(await popupFrom(context), audienceFrom(request))) });
+    const popup = await popupFrom(context);
+    const audience = audienceFrom(request);
+    return NextResponse.json({ ok: true, ...(isQuickCall(popup) ? await loadQuickCallTextForAdmin(audience) : await loadPopupTextForAdmin(popup, audience)) });
   } catch (error) {
     return popupApiError(error);
   }
@@ -36,7 +40,7 @@ export async function PUT(request: Request, context: Context) {
     const popup = await popupFrom(context);
     const audience = audienceFrom(request);
     const input = await readJsonObject(request, 12_000).catch(() => { throw new PopupHttpError(400, "Invalid request."); });
-    const result = await savePopupText(popup, audience, input);
+    const result = isQuickCall(popup) ? await saveQuickCallText(audience, input) : await savePopupText(popup, audience, input);
     if (!result.ok) return NextResponse.json({ ok: false, message: "Check the words marked in red.", errors: result.errors }, { status: 422 });
     return NextResponse.json(result);
   } catch (error) {

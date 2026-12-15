@@ -1,10 +1,11 @@
 /**
  * Shared questions and meet pair. One component. Pages import this.
  * Desktop Figma `17055:12872`. Phone `433:4660` + `433:4685`.
- * Schedule Now stays a visual button. No destination.
+ * Schedule Now opens the Quick Call popup (src/features/quick-call).
  */
 import { PREMIUM_QUESTIONS } from "./content";
 import "./premium-questions.css";
+import { PopupButton } from "@/features/popups/popup-button";
 
 export function PremiumQuestions() {
   const c = PREMIUM_QUESTIONS;
@@ -48,9 +49,9 @@ export function PremiumQuestions() {
             </p>
             <h3 className="premium-questions__card-title">{c.cardTitle}</h3>
             <p className="premium-questions__slot">{c.slot}</p>
-            <button type="button" className="premium-questions__cta">
+            <PopupButton popup="quick-call" className="premium-questions__cta">
               {c.cta}
-            </button>
+            </PopupButton>
           </div>
           <div className="premium-questions__photo">
             <img src={c.photoSrc} alt={c.photoAlt} width={643} height={429} />

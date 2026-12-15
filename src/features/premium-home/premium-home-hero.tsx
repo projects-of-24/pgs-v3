@@ -7,6 +7,7 @@
  */
 import { PREMIUM_HOME_HERO } from "./content";
 import "./premium-home-hero.css";
+import { PopupButton } from "@/features/popups/popup-button";
 
 export function PremiumHomeHero() {
   const c = PREMIUM_HOME_HERO;
@@ -27,9 +28,9 @@ export function PremiumHomeHero() {
           <p className="premium-home-hero__lead">{c.lead}</p>
           <p className="premium-home-hero__subtitle">{c.subtitle}</p>
           <div className="premium-home-hero__cta-block">
-            <button type="button" className="premium-home-hero__cta">
+            <PopupButton popup="quick-call" className="premium-home-hero__cta">
               {c.ctaLabel}
-            </button>
+            </PopupButton>
             <p className="premium-home-hero__cta-hint">{c.ctaHint}</p>
           </div>
         </div>

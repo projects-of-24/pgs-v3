@@ -7,6 +7,7 @@
  */
 import { PREMIUM_USMLE_HERO } from "./content";
 import "./premium-usmle-hero.css";
+import { PopupButton } from "@/features/popups/popup-button";
 
 export function PremiumUsmleHero() {
   const c = PREMIUM_USMLE_HERO;
@@ -27,9 +28,9 @@ export function PremiumUsmleHero() {
           <p className="premium-usmle-hero__lead">{c.lead}</p>
           <p className="premium-usmle-hero__subtitle">{c.subtitle}</p>
           <div className="premium-usmle-hero__cta-block">
-            <button type="button" className="premium-usmle-hero__cta">
+            <PopupButton popup="quick-call" className="premium-usmle-hero__cta">
               {c.ctaLabel}
-            </button>
+            </PopupButton>
             <p className="premium-usmle-hero__cta-hint">{c.ctaHint}</p>
           </div>
         </div>

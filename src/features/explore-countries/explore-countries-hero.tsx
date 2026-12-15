@@ -6,6 +6,7 @@
  */
 import { EXPLORE_COUNTRIES_HERO } from "./content";
 import "./explore-countries-hero.css";
+import { PopupButton } from "@/features/popups/popup-button";
 
 export function ExploreCountriesHero() {
   const c = EXPLORE_COUNTRIES_HERO;
@@ -29,9 +30,9 @@ export function ExploreCountriesHero() {
           <p className="explore-countries-hero__lead">{c.lead}</p>
           <p className="explore-countries-hero__subtitle">{c.subtitle}</p>
           <div className="explore-countries-hero__cta-block">
-            <button type="button" className="explore-countries-hero__cta">
+            <PopupButton popup="quick-call" className="explore-countries-hero__cta">
               {c.ctaLabel}
-            </button>
+            </PopupButton>
             <p className="explore-countries-hero__cta-hint">{c.ctaHint}</p>
           </div>
         </div>

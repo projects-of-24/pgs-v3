@@ -2,7 +2,7 @@
  * #premiumNonMedical questions + meet — N14.
  * Desktop `17055:11221` · phone `430:4214`.
  * Page-owned. Do not import shared premium-questions.
- * Figma copy kept as drawn. Schedule Now is visual-only.
+ * Figma copy kept as drawn. Schedule Now opens the Quick Call popup.
  *
  * FIGMA ACCESSIBILITY ADAPTATION
  * ORIGINAL: lead green #009c70 · slot 12.8 · phone body 14–15
@@ -11,6 +11,7 @@
  */
 import { PREMIUM_NONMEDICAL_QUESTIONS } from "./content";
 import "./premium-nonmedical-questions.css";
+import { PopupButton } from "@/features/popups/popup-button";
 
 export function PremiumNonmedicalQuestions() {
   const c = PREMIUM_NONMEDICAL_QUESTIONS;
@@ -62,9 +63,9 @@ export function PremiumNonmedicalQuestions() {
             </p>
             <h3 className="premium-nonmedical-questions__card-title">{c.cardTitle}</h3>
             <p className="premium-nonmedical-questions__slot">{c.slot}</p>
-            <button type="button" className="premium-nonmedical-questions__cta">
+            <PopupButton popup="quick-call" className="premium-nonmedical-questions__cta">
               {c.cta}
-            </button>
+            </PopupButton>
           </div>
           <div className="premium-nonmedical-questions__photo">
             <img src={c.photoSrc} alt={c.photoAlt} width={643} height={429} />
