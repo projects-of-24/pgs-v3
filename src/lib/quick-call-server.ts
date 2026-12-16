@@ -481,7 +481,7 @@ async function saveBooking(booking: ParsedBooking, raw: Record<string, unknown>,
 
   const lead = await leadFor(booking);
   const studentId = lead?.student_id ?? null;
-  const hosts = await superAdminEmails();
+  const hosts = adminEmailsOn() ? await superAdminEmails() : [];
   const { data: inserted, error } = await admin
     .from("call_bookings")
     .insert({
@@ -574,10 +574,24 @@ ${link ? `<p style="margin:16px 0"><a href="${escapeHtml(link.url)}" style="back
 
 const sender = () => process.env.RESEND_FROM?.trim() || `PGS Quick Call <${DEFAULT_NOTIFY}>`;
 
+/**
+ * PGS sends no booking emails by default (owner, 16 Dec 2026): Zoho Bookings already emails the student and the
+ * consultant (join / start link, moved, cancelled). QUICK_CALL_ADMIN_EMAILS=on brings back the Super Admin's
+ * "New quick call / scholarship call" email (with call type, page and CRM lead), and its moved / cancelled emails.
+ */
+function adminEmailsOn(): boolean {
+  return /^(on|true|1|yes)$/i.test(process.env.QUICK_CALL_ADMIN_EMAILS?.trim() ?? "");
+}
+
 async function processNewBooking(booking: CallBooking, lead: CallLead | null, hosts: string[]): Promise<void> {
   try {
     const when = callTimeLabel(booking.start_time, booking.timezone ?? undefined);
     const zohoLeadId = await syncCrmLead(booking, lead);
+    if (!adminEmailsOn() || !hosts.length) {
+      // No PGS email: only the CRM lead is saved on the booking (email_status stays PENDING: none was sent).
+      await createSupabaseAdminClient().from("call_bookings").update({ zoho_lead_id: zohoLeadId }).eq("id", booking.id);
+      return;
+    }
     const word = callWord(booking.call_from);
     const team = mail(
       `New ${word}`,
@@ -594,8 +608,7 @@ async function processNewBooking(booking: CallBooking, lead: CallLead | null, ho
       booking.host_start_url ? { label: "Start the call", url: booking.host_start_url } : booking.meeting_url ? { label: "Join the call", url: booking.meeting_url } : null,
       `Every ${word} is also listed at /ops/booking-calls.`
     );
-    // The student gets no email from PGS (owner, 16 Dec 2026): Zoho Bookings already sends the confirmation with
-    // the join link, and the moved and cancelled emails. Only the Super Admin is told here.
+    // The student never gets an email from PGS: Zoho Bookings sends the confirmation, moved and cancelled emails.
     const results = [await sendResendEmail({ from: sender(), to: hosts, subject: `New ${word}: ${lead?.name ?? booking.student_name}, ${when}`, ...team })];
     for (const result of results) if (!result.ok) logServerError("quick_call_email_failed", new Error(result.error), { booking: booking.id });
     await createSupabaseAdminClient()
@@ -608,6 +621,7 @@ async function processNewBooking(booking: CallBooking, lead: CallLead | null, ho
 }
 
 async function sendChangeEmails(booking: CallBooking, change: "moved" | "cancelled"): Promise<void> {
+  if (!adminEmailsOn()) return;
   try {
     const when = callTimeLabel(booking.start_time, booking.timezone ?? undefined);
     const word = callWord(booking.call_from);
