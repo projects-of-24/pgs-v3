@@ -3,13 +3,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { PREVIEW_READY } from "@/features/popups/popup-preview-frame";
 import type { Audience, PopupWords } from "@/features/popups/popup-text";
-import { quickCallWords } from "@/features/popups/quick-call-text";
+import { quickCallWords, type QuickCallKey } from "@/features/popups/quick-call-text";
 import { QuickCallPopup, type QuickCallScreen } from "./quick-call-popup";
 
 const SCREENS: readonly QuickCallScreen[] = ["form", "ready", "premium", "calendar", "booked"];
 
-/** The Quick Call popup inside the Super Admin editor's frame (/ops/popups/quick-call). Never sends, never closes. */
-export function QuickCallPreviewFrame({ audience, initial }: { audience: Audience; initial: PopupWords }) {
+/** A call popup inside the Super Admin editor's frame (/ops/popups/quick-call, /ops/popups/scholarship-call). Never sends, never closes. */
+export function QuickCallPreviewFrame({ popup, audience, initial }: { popup: QuickCallKey; audience: Audience; initial: PopupWords }) {
   const [words, setWords] = useState(initial);
   const [screen, setScreen] = useState<QuickCallScreen>(audience === "premium" ? "premium" : audience === "standard" ? "ready" : "form");
 
@@ -28,9 +28,10 @@ export function QuickCallPreviewFrame({ audience, initial }: { audience: Audienc
   }, []);
 
   const setup = useMemo(() => ({
+    popup,
     audience,
-    words: quickCallWords(audience, words),
+    words: quickCallWords(audience, words, popup),
     account: audience === "standard" ? { name: "Asha Rao", email: "asha@example.com", phone: "+91 98765 43210" } : undefined
-  }), [audience, words]);
+  }), [popup, audience, words]);
   return <QuickCallPopup setup={setup} openCount={1} preview={{ screen }} />;
 }

@@ -6,7 +6,7 @@ import { PopupOptionsCard } from "./popup-options-card";
 import { OPTION_LISTS, type OptionListKey, type PopupOption } from "./popup-registry";
 import { PREVIEW_READY, type PopupPreviewMessage } from "./popup-preview-frame";
 import { AUDIENCES, checkPopupText, POPUP_TEXT, TEXT_GROUPS, type Audience, type PopupWords, type TextField, type TextGroup } from "./popup-text";
-import { checkQuickCallText, isQuickCall, QUICK_CALL_GROUPS, quickCallParts, type QuickCallKey } from "./quick-call-text";
+import { CALL_POPUP_NAMES, checkQuickCallText, isQuickCall, QUICK_CALL_GROUPS, quickCallParts, type QuickCallKey } from "./quick-call-text";
 
 type Step = string;
 type Size = "desktop" | "phone";
@@ -71,7 +71,7 @@ export function PopupTextCard({ popup, audience, initial, updatedAt: initialUpda
   lists: Partial<Record<OptionListKey, PopupOption[]>>;
 }) {
   const quick = isQuickCall(popup);
-  const spec = quick ? { title: "Quick call", parts: quickCallParts(audience) } : POPUP_TEXT[popup as PopupKey]!;
+  const spec = quick ? { title: CALL_POPUP_NAMES[popup as QuickCallKey], parts: quickCallParts(audience) } : POPUP_TEXT[popup as PopupKey]!;
   const screens = quick ? QUICK_CALL_SCREENS[audience] : FORM_SCREENS;
   const GROUPS = screens.flatMap((screen) => screen.groups);
   const groupLabel = (group: TextGroup) =>

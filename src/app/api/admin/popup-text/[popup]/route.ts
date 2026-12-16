@@ -27,7 +27,7 @@ export async function GET(request: Request, context: Context) {
     await requirePopupManager();
     const popup = await popupFrom(context);
     const audience = audienceFrom(request);
-    return NextResponse.json({ ok: true, ...(isQuickCall(popup) ? await loadQuickCallTextForAdmin(audience) : await loadPopupTextForAdmin(popup, audience)) });
+    return NextResponse.json({ ok: true, ...(isQuickCall(popup) ? await loadQuickCallTextForAdmin(audience, popup) : await loadPopupTextForAdmin(popup, audience)) });
   } catch (error) {
     return popupApiError(error);
   }
@@ -40,7 +40,7 @@ export async function PUT(request: Request, context: Context) {
     const popup = await popupFrom(context);
     const audience = audienceFrom(request);
     const input = await readJsonObject(request, 12_000).catch(() => { throw new PopupHttpError(400, "Invalid request."); });
-    const result = isQuickCall(popup) ? await saveQuickCallText(audience, input) : await savePopupText(popup, audience, input);
+    const result = isQuickCall(popup) ? await saveQuickCallText(audience, input, popup) : await savePopupText(popup, audience, input);
     if (!result.ok) return NextResponse.json({ ok: false, message: "Check the words marked in red.", errors: result.errors }, { status: 422 });
     return NextResponse.json(result);
   } catch (error) {

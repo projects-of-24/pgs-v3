@@ -9,13 +9,19 @@ import { PopupOptionsCard } from "@/features/popups/popup-options-card";
 import { OPTION_LISTS } from "@/features/popups/popup-registry";
 import { PopupTextCard } from "@/features/popups/popup-text-card";
 import { AUDIENCES, isAudience, optionListsIn, POPUP_TEXT } from "@/features/popups/popup-text";
-import { isQuickCall, QUICK_CALL } from "@/features/popups/quick-call-text";
+import { CALL_POPUP_NAMES, isQuickCall, type QuickCallKey } from "@/features/popups/quick-call-text";
 import "@/features/lms/lms-admin.css";
 import "@/features/popups/popup-admin.css";
 
 export const dynamic = "force-dynamic";
 
-/** Who sees which Quick Call screens. */
+/** Where each call popup opens from. Both book the same Zoho Bookings consultation. */
+const CALL_POPUP_WHERE: Record<QuickCallKey, string> = {
+  "quick-call": "Opens from “Set Up a Quick Call” and “Schedule Now” on the Premium, USMLE, PLAB, AMC, non-medical and Explore Countries pages, and from “Book a free 15min clarity call” in the other popups.",
+  "scholarship-call": "Opens from “Book Your Free Scholarship Call” on the Scholarship page. The same screens and Zoho calendar as Quick call; its leads are saved as SCHOLARSHIP CALL."
+};
+
+/** Who sees which call popup screens. */
 const QUICK_CALL_HELP = {
   anonymous: "Visitors who are not logged in: they type their name, email and phone, then pick a time in the calendar.",
   standard: "Logged-in students: no form (details come from their profile). They go straight to “ready to book”, then the calendar.",
@@ -36,15 +42,15 @@ export default async function PopupPage({ params, searchParams }: {
   const asked = (await searchParams).audience;
   const audience = isAudience(asked) ? asked : "anonymous";
   if (isQuickCall(popup)) {
-    const words = await loadQuickCallTextForAdmin(audience);
+    const words = await loadQuickCallTextForAdmin(audience, popup);
     return (
       <main className="ops-page">
-        <AdminPageHeader eyebrow="Super Admin · Popups" title="Quick call" description="Opens from “Set Up a Quick Call” and “Schedule Now” on the Premium, USMLE, PLAB, AMC, non-medical and Explore Countries pages, and from “Book a free 15min clarity call” in the other popups." />
-        <PopupNav current={QUICK_CALL} audience={audience} />
-        <PopupAudienceNav popup={QUICK_CALL} current={audience} />
+        <AdminPageHeader eyebrow="Super Admin · Popups" title={CALL_POPUP_NAMES[popup]} description={CALL_POPUP_WHERE[popup]} />
+        <PopupNav current={popup} audience={audience} />
+        <PopupAudienceNav popup={popup} current={audience} />
         <p className="ops-popup-audience__help">{QUICK_CALL_HELP[audience]}</p>
         <div className="ops-lms ops-popup-wide">
-          <PopupTextCard key={audience} popup={QUICK_CALL} audience={audience} initial={{ text: words.text, shown: words.shown }} updatedAt={words.updatedAt} lists={{}} />
+          <PopupTextCard key={`${popup}-${audience}`} popup={popup} audience={audience} initial={{ text: words.text, shown: words.shown }} updatedAt={words.updatedAt} lists={{}} />
         </div>
       </main>
     );

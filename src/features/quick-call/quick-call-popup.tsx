@@ -6,11 +6,13 @@
  *   Standard:  ready to book (details from the profile) → calendar → booked
  *   Premium:   "You're already in Premium. For any doubts, please contact your admin." (nothing is saved)
  * The words come from /api/popups/text/quick-call (Super Admin, /ops/popups/quick-call).
+ * Scholarship Call ("Book Your Free Scholarship Call", 16 Dec 2026) is the same popup with its own words
+ * (/ops/popups/scholarship-call); its requests are saved with lead source SCHOLARSHIP CALL.
  */
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { EMAIL_FIELD, NAME_FIELD, PHONE_FIELD, type PopupErrors, type PopupField } from "@/features/popups/popup-content";
 import type { Audience } from "@/features/popups/popup-text";
-import { quickCallWords } from "@/features/popups/quick-call-text";
+import { QUICK_CALL, quickCallWords, type QuickCallKey } from "@/features/popups/quick-call-text";
 import { QUICK_CALL_BOOKED_MESSAGE, validateQuickCall, type QuickCallStatus } from "./quick-call-fields";
 import "@/features/popups/pgs-popup.css";
 import "./quick-call.css";
@@ -24,6 +26,8 @@ export type QuickCallScreen = "form" | "ready" | "premium" | "calendar" | "booke
 
 /** What the words API answers for this visitor. */
 export type QuickCallSetup = {
+  /** Which call popup: Quick Call or Scholarship Call. */
+  popup: QuickCallKey;
   audience: Audience;
   words: Record<string, string>;
   /** A logged-in student's details, shown on "ready to book". */
@@ -32,15 +36,15 @@ export type QuickCallSetup = {
 
 type Booked = Extract<QuickCallStatus, { booked: true }>;
 
-export async function fetchQuickCallSetup(): Promise<QuickCallSetup> {
+export async function fetchQuickCallSetup(popup: QuickCallKey = QUICK_CALL): Promise<QuickCallSetup> {
   try {
-    const response = await fetch("/api/popups/text/quick-call", { cache: "no-store", signal: AbortSignal.timeout(3000) });
+    const response = await fetch(`/api/popups/text/${popup}`, { cache: "no-store", signal: AbortSignal.timeout(3000) });
     const data = (await response.json()) as { audience?: Audience; text?: unknown; shown?: unknown; account?: QuickCallSetup["account"] };
     if (!response.ok || !data.audience) throw new Error("No words.");
-    return { audience: data.audience, words: quickCallWords(data.audience, data), account: data.account };
+    return { popup, audience: data.audience, words: quickCallWords(data.audience, data, popup), account: data.account };
   } catch {
     // The words did not arrive: the first words, and the form. The server still knows who the visitor is.
-    return { audience: "anonymous", words: quickCallWords("anonymous", null) };
+    return { popup, audience: "anonymous", words: quickCallWords("anonymous", null, popup) };
   }
 }
 
@@ -69,7 +73,7 @@ export function QuickCallPopup({ setup, openCount, preview }: { setup: QuickCall
   const frameRef = useRef<HTMLIFrameElement>(null);
   const honeypotRef = useRef<HTMLInputElement>(null);
   const uid = useId();
-  const { audience, words, account } = setup;
+  const { popup, audience, words, account } = setup;
   const [ownScreen, setScreen] = useState<QuickCallScreen>(() => firstScreen(audience));
   const screen = preview?.screen ?? ownScreen;
   const [values, setValues] = useState<Record<string, string>>({ name: "", email: "", phone: "" });
@@ -159,7 +163,7 @@ export function QuickCallPopup({ setup, openCount, preview }: { setup: QuickCall
       const response = await fetch("/api/quick-call", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...contact, sourcePage: window.location.pathname, website: honeypotRef.current?.value ?? "" })
+        body: JSON.stringify({ ...contact, popup, sourcePage: window.location.pathname, website: honeypotRef.current?.value ?? "" })
       });
       const result = (await response.json().catch(() => ({}))) as {
         ref?: string; bookingUrl?: string; message?: string; errors?: PopupErrors; premium?: boolean;
@@ -345,7 +349,7 @@ export function QuickCallPopup({ setup, openCount, preview }: { setup: QuickCall
     <dialog
       ref={dialogRef}
       className="pgs-popup qc"
-      data-popup="quick-call"
+      data-popup={popup}
       data-screen={screen}
       aria-labelledby={screen === "form" && words.title ? `${uid}-brand` : `${uid}-title`}
       onClose={onClosed}

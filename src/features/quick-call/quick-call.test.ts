@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { callTimeLabel, parseBookingTime, parseBookingWebhook, statusOf } from "@/lib/quick-call-webhook";
 import { AUDIENCE_KEYS } from "@/features/popups/popup-text";
-import { checkQuickCallText, quickCallColumns, quickCallDefaults, quickCallParts, quickCallWords } from "@/features/popups/quick-call-text";
+import { CALL_LEAD_SOURCES, callPopupOf, checkQuickCallText, isQuickCall, quickCallColumns, quickCallDefaults, quickCallParts, quickCallWords } from "@/features/popups/quick-call-text";
 import { validateQuickCall } from "./quick-call-fields";
 
 const REF = "8f14e45f-ceea-4e7a-9c3b-2b1d6a0e5f10";
@@ -54,6 +54,23 @@ describe("quick call words", () => {
   it("reads and writes only its audience's columns", () => {
     expect(quickCallColumns("standard")).not.toContain("cta");
     expect(quickCallColumns("premium")).toEqual(expect.arrayContaining(["premium_title", "show_premium_text", "title"]));
+  });
+});
+
+describe("scholarship call", () => {
+  it("is a call popup with its own lead source", () => {
+    expect(isQuickCall("scholarship-call")).toBe(true);
+    expect(isQuickCall("scholarship")).toBe(false);
+    expect(CALL_LEAD_SOURCES["scholarship-call"]).toBe("SCHOLARSHIP CALL");
+    expect(callPopupOf("SCHOLARSHIP CALL")).toBe("scholarship-call");
+    expect(callPopupOf(null)).toBe("quick-call");
+  });
+
+  it("has its own left side, valid for every audience; Premium keeps the Premium words", () => {
+    for (const audience of AUDIENCE_KEYS) expect(checkQuickCallText(audience, quickCallDefaults(audience, "scholarship-call")).errors).toEqual({});
+    expect(quickCallWords("anonymous", null, "scholarship-call").tag).toBe("scholarship call");
+    expect(quickCallWords("anonymous", null, "quick-call").tag).toBe("quick call");
+    expect(quickCallWords("premium", null, "scholarship-call").tag).toBe("#purplepremium");
   });
 });
 

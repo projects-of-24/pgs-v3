@@ -17,6 +17,24 @@ export const dynamic = "force-dynamic";
 const TABS = { upcoming: "Upcoming", today: "Today", past: "Past", cancelled: "Cancelled" } as const;
 type Tab = keyof typeof TABS;
 
+/** Which button the call was booked from (call_bookings.call_from, 16 Dec 2026). */
+const FROM = { all: "All", quick: "Quick call", scholarship: "Scholarship call" } as const;
+type From = keyof typeof FROM;
+const CALL_FROM: Record<Exclude<From, "all">, string> = { quick: "QUICK CALL", scholarship: "SCHOLARSHIP CALL" };
+const FROM_LABEL: Record<string, string> = { "QUICK CALL": "Quick call", "SCHOLARSHIP CALL": "Scholarship call" };
+const FROM_CHIP: Record<string, { background: string; color: string }> = {
+  "QUICK CALL": { background: "#e3eefb", color: "#123f73" },
+  "SCHOLARSHIP CALL": { background: "#ece0fb", color: "#4b1d8c" }
+};
+
+function hrefOf(tab: Tab, from: From): string {
+  const params = new URLSearchParams();
+  if (tab !== "upcoming") params.set("tab", tab);
+  if (from !== "all") params.set("from", from);
+  const query = params.toString();
+  return query ? `/ops/booking-calls?${query}` : "/ops/booking-calls";
+}
+
 const ZONE = "Asia/Kolkata";
 /** The Join button shows from 15 minutes before the start until 30 minutes after the end. */
 const JOIN_BEFORE_MS = 15 * 60_000;
@@ -40,6 +58,7 @@ type Row = {
   student_id: string | null;
   mentor_id: string | null;
   source_page: string | null;
+  call_from: string;
 };
 
 const when = new Intl.DateTimeFormat("en-IN", { timeZone: ZONE, weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true });
@@ -53,12 +72,13 @@ function todayInIndia(now: Date): { from: string; to: string } {
   return { from: from.toISOString(), to: new Date(from.getTime() + 24 * 60 * 60_000).toISOString() };
 }
 
-async function loadCalls(tab: Tab, now: Date): Promise<Row[]> {
+async function loadCalls(tab: Tab, from: From, now: Date): Promise<Row[]> {
   const admin = createSupabaseAdminClient();
   let query = admin
     .from("call_bookings")
-    .select("id,booking_id,student_name,student_email,student_phone,start_time,end_time,duration_minutes,timezone,meeting_url,host_start_url,status,audience,lead_id,student_id,mentor_id,source_page")
+    .select("id,booking_id,student_name,student_email,student_phone,start_time,end_time,duration_minutes,timezone,meeting_url,host_start_url,status,audience,lead_id,student_id,mentor_id,source_page,call_from")
     .limit(300);
+  if (from !== "all") query = query.eq("call_from", CALL_FROM[from]);
   const iso = now.toISOString();
   if (tab === "cancelled") query = query.eq("status", "cancelled").order("start_time", { ascending: false });
   else if (tab === "today") {
@@ -88,17 +108,18 @@ function canJoin(row: Row, now: number): boolean {
   return now >= start - JOIN_BEFORE_MS && now <= end + JOIN_AFTER_MS;
 }
 
-export default async function BookingCallsPage({ searchParams }: { searchParams: Promise<{ tab?: string | string[] }> }) {
+export default async function BookingCallsPage({ searchParams }: { searchParams: Promise<{ tab?: string | string[]; from?: string | string[] }> }) {
   const context = await getStaffContext();
   if (!context?.roles.includes("super_admin")) notFound();
-  const asked = (await searchParams).tab;
+  const { tab: asked, from: askedFrom } = await searchParams;
   const tab: Tab = typeof asked === "string" && Object.hasOwn(TABS, asked) ? (asked as Tab) : "upcoming";
+  const from: From = typeof askedFrom === "string" && Object.hasOwn(FROM, askedFrom) ? (askedFrom as From) : "all";
   const now = new Date();
 
   let rows: Row[] = [];
   let failed = false;
   try {
-    rows = await loadCalls(tab, now);
+    rows = await loadCalls(tab, from, now);
   } catch (error) {
     logServerError("booking_calls_read_failed", error);
     failed = true;
@@ -110,26 +131,33 @@ export default async function BookingCallsPage({ searchParams }: { searchParams:
       <AdminPageHeader
         eyebrow="Super Admin · Booking Calls"
         title="Booking Calls"
-        description="Quick calls booked through Zoho Bookings. Times are in India time (IST). Join shows from 15 minutes before a call; refresh the page to see it."
+        description="Quick calls and scholarship calls booked through Zoho Bookings. Times are in India time (IST). Join shows from 15 minutes before a call; refresh the page to see it."
         actions={<SyncButton />}
       />
       <nav className="ops-tabs" aria-label="Calls">
         {(Object.keys(TABS) as Tab[]).map((key) => (
-          <Link key={key} href={key === "upcoming" ? "/ops/booking-calls" : `/ops/booking-calls?tab=${key}`} aria-current={key === tab ? "page" : undefined}>
+          <Link key={key} href={hrefOf(key, from)} aria-current={key === tab ? "page" : undefined}>
             {TABS[key]}
+          </Link>
+        ))}
+      </nav>
+      <nav className="ops-tabs" aria-label="Booked from">
+        {(Object.keys(FROM) as From[]).map((key) => (
+          <Link key={key} href={hrefOf(tab, key)} aria-current={key === from ? "page" : undefined}>
+            {FROM[key]}
           </Link>
         ))}
       </nav>
       {failed ? (
         <p className="ops-empty" role="alert">The calls could not be loaded. Refresh to try again.</p>
       ) : !rows.length ? (
-        <p className="ops-empty">No {TABS[tab].toLowerCase()} calls. Calls appear here when someone books a slot from “Set Up a Quick Call”.</p>
+        <p className="ops-empty">No {TABS[tab].toLowerCase()} {from === "all" ? "" : `${FROM[from].toLowerCase()} `}calls. Calls appear here when someone books a slot from “Set Up a Quick Call” or “Book Your Free Scholarship Call”.</p>
       ) : (
         <div className="ops-table-wrap">
           <table>
             <thead>
               <tr>
-                <th>When (IST)</th><th>Student</th><th>Type</th><th>Mentor</th><th>From page</th><th>Status</th><th><span className="ops:sr-only">Join</span></th>
+                <th>When (IST)</th><th>Student</th><th>From</th><th>Type</th><th>Mentor</th><th>From page</th><th>Status</th><th><span className="ops:sr-only">Join</span></th>
               </tr>
             </thead>
             <tbody>
@@ -140,8 +168,13 @@ export default async function BookingCallsPage({ searchParams }: { searchParams:
                   <tr key={row.id}>
                     <td data-label="When" style={{ whiteSpace: "nowrap" }}>{when.format(new Date(row.start_time))}</td>
                     <td data-label="Student">
-                      <Link href={row.student_id ? `/ops/students/${row.student_id}` : "/ops/leads?type=quick-call"}><strong>{row.student_name}</strong></Link>
+                      <Link href={row.student_id ? `/ops/students/${row.student_id}` : `/ops/leads?type=${row.call_from === "SCHOLARSHIP CALL" ? "scholarship-call" : "quick-call"}`}><strong>{row.student_name}</strong></Link>
                       <br />{row.student_email}{row.student_phone ? <><br />{row.student_phone}</> : null}
+                    </td>
+                    <td data-label="From">
+                      <span style={{ display: "inline-block", padding: "2px 10px", borderRadius: 999, fontWeight: 600, whiteSpace: "nowrap", ...(FROM_CHIP[row.call_from] ?? FROM_CHIP["QUICK CALL"]) }}>
+                        {FROM_LABEL[row.call_from] ?? row.call_from}
+                      </span>
                     </td>
                     <td data-label="Type">{row.audience === "standard" ? "Logged in" : row.audience === "premium" ? "Premium" : "Not logged in"}</td>
                     <td data-label="Mentor">{mentor ?? "None"}</td>

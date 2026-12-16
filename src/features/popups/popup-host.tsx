@@ -25,11 +25,10 @@ export function PopupHost() {
     let latest = 0;
     const onOpen = async (event: Event) => {
       const key = (event as CustomEvent<string>).detail;
-      const quickCall = isQuickCall(key);
-      if (!quickCall && !Object.hasOwn(CONTENT, key)) return;
+      if (!isQuickCall(key) && !Object.hasOwn(CONTENT, key)) return;
       const ticket = ++latest;
-      const next = quickCall
-        ? { kind: "quick-call" as const, setup: await fetchQuickCallSetup() }
+      const next = isQuickCall(key)
+        ? { kind: "quick-call" as const, setup: await fetchQuickCallSetup(key) }
         : { kind: "form" as const, content: await contentFor(key as PopupKey) };
       // Two quick clicks on different buttons: the last one wins.
       if (ticket === latest) setRequest((current) => ({ ...next, count: (current?.count ?? 0) + 1 }));
@@ -40,8 +39,8 @@ export function PopupHost() {
 
   if (!request) return null;
   if (request.kind === "quick-call") {
-    // A visitor who logs in or out between opens starts on the right screen.
-    return <QuickCallPopup key={`quick-call-${request.setup.audience}`} setup={request.setup} openCount={request.count} />;
+    // A visitor who logs in or out between opens, or opens the other call popup, starts on the right screen.
+    return <QuickCallPopup key={`${request.setup.popup}-${request.setup.audience}`} setup={request.setup} openCount={request.count} />;
   }
   return <PgsPopup key={request.content.key} content={request.content} openCount={request.count} />;
 }

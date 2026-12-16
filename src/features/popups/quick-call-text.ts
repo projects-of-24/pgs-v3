@@ -12,10 +12,25 @@
 import { checkWords, type Audience, type PopupWords, type TextGroup, type TextPart } from "./popup-text";
 
 export const QUICK_CALL = "quick-call";
-export type QuickCallKey = typeof QUICK_CALL;
+/** "Book Your Free Scholarship Call" (/scholarship): the same popup and Zoho consultation (approved preview, 16 Dec 2026). */
+export const SCHOLARSHIP_CALL = "scholarship-call";
+/** The call popups: Quick Call and Scholarship Call. Each has its own words row; both book the same Zoho consultation. */
+export const CALL_POPUPS = [QUICK_CALL, SCHOLARSHIP_CALL] as const;
+export type QuickCallKey = (typeof CALL_POPUPS)[number];
 
+/** Any call popup (Quick Call or Scholarship Call). */
 export function isQuickCall(value: unknown): value is QuickCallKey {
-  return value === QUICK_CALL;
+  return (CALL_POPUPS as readonly unknown[]).includes(value);
+}
+
+export const CALL_POPUP_NAMES: Record<QuickCallKey, string> = { "quick-call": "Quick call", "scholarship-call": "Scholarship call" };
+
+/** call_leads.lead_source, call_bookings.call_from and the Zoho CRM Lead_Source. */
+export const CALL_LEAD_SOURCES = { "quick-call": "QUICK CALL", "scholarship-call": "SCHOLARSHIP CALL" } as const satisfies Record<QuickCallKey, string>;
+export type CallLeadSource = (typeof CALL_LEAD_SOURCES)[QuickCallKey];
+
+export function callPopupOf(source: unknown): QuickCallKey {
+  return source === CALL_LEAD_SOURCES[SCHOLARSHIP_CALL] ? SCHOLARSHIP_CALL : QUICK_CALL;
 }
 
 /** The screens, in the order a visitor meets them; each is one tab in the editor and one screen in the preview. */
@@ -105,9 +120,17 @@ const BY_AUDIENCE: Record<Audience, Record<string, string>> = {
   premium: { tag: "#purplepremium", tagline: "You already have Premium support.", note: "we’ve got\nyour\nback" }
 };
 
-export function quickCallDefaults(audience: Audience): PopupWords {
+/** Scholarship Call's own left side (the same as its migration rows); Premium keeps the Premium left side. */
+const SCHOLARSHIP: Record<string, string> = {
+  tag: "scholarship call",
+  tagline: "Clear your scholarship doubts in one call with the PGS team.",
+  note: "find your\nscholarship\npath"
+};
+
+export function quickCallDefaults(audience: Audience, popup: QuickCallKey = QUICK_CALL): PopupWords {
   const parts = quickCallParts(audience);
-  const all = { ...SHARED, ...BY_AUDIENCE[audience] };
+  const own = popup === SCHOLARSHIP_CALL && audience !== "premium" ? SCHOLARSHIP : {};
+  const all = { ...SHARED, ...own, ...BY_AUDIENCE[audience] };
   return {
     text: Object.fromEntries(parts.flatMap((part) => part.fields).map(({ name }) => [name, all[name] ?? ""])),
     shown: Object.fromEntries(parts.filter((part) => !part.fixed).map((part) => [part.name, true]))
@@ -122,8 +145,8 @@ export function checkQuickCallText(audience: Audience, input: { text?: unknown; 
  * The words the popup shows: hidden parts are empty, a shown part with a problem uses the first words.
  * Anything not sent keeps the first words.
  */
-export function quickCallWords(audience: Audience, saved: unknown): Record<string, string> {
-  const defaults = quickCallDefaults(audience);
+export function quickCallWords(audience: Audience, saved: unknown, popup: QuickCallKey = QUICK_CALL): Record<string, string> {
+  const defaults = quickCallDefaults(audience, popup);
   const input = saved && typeof saved === "object" ? (saved as Partial<PopupWords>) : {};
   const { text, shown, errors } = checkQuickCallText(audience, {
     text: { ...defaults.text, ...(input.text && typeof input.text === "object" ? input.text : {}) },

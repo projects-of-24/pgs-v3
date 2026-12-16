@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { POPUP_KEYS, POPUPS } from "./popup-list";
 import type { PopupKey } from "./popup-open";
-import { QUICK_CALL, type QuickCallKey } from "./quick-call-text";
+import { CALL_POPUP_NAMES, CALL_POPUPS, type QuickCallKey } from "./quick-call-text";
 import { AUDIENCE_KEYS, AUDIENCES, type Audience } from "./popup-text";
 
 function hrefOf(popup: PopupKey | QuickCallKey, audience: Audience): string {
@@ -17,7 +17,9 @@ export function PopupNav({ current, audience = "anonymous" }: { current?: PopupK
           {POPUPS[key].name}
         </Link>
       ))}
-      <Link href={hrefOf(QUICK_CALL, audience)} aria-current={current === QUICK_CALL ? "page" : undefined}>Quick call</Link>
+      {CALL_POPUPS.map((key) => (
+        <Link key={key} href={hrefOf(key, audience)} aria-current={key === current ? "page" : undefined}>{CALL_POPUP_NAMES[key]}</Link>
+      ))}
     </nav>
   );
 }

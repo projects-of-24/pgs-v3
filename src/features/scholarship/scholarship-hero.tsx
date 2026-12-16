@@ -3,8 +3,9 @@
  * Desktop: headline `17041:18728` · purple side `17041:19030`.
  * Mobile: headline `323:3413` · card `325:3467`.
  * Owned CSS only. Bands >1366 · ≤600; iPad deferred.
- * Book CTA is visual only — popup deferred to **popup pass**.
+ * Book CTA opens the Scholarship Call popup (the Quick Call popup with its own words; 16 Dec 2026).
  */
+import { PopupButton } from "@/features/popups/popup-button";
 import { SCHOLARSHIP_HERO } from "./content";
 import "./scholarship-hero.css";
 
@@ -32,9 +33,9 @@ export function ScholarshipHero() {
             {c.subtitleMobile}
           </p>
           <div className="scholarship-hero__cta-block">
-            <button type="button" className="scholarship-hero__cta">
+            <PopupButton popup="scholarship-call" className="scholarship-hero__cta">
               {c.ctaLabel}
-            </button>
+            </PopupButton>
             <p className="scholarship-hero__cta-hint">{c.ctaHint}</p>
           </div>
         </div>

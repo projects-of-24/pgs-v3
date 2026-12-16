@@ -12,6 +12,7 @@ import { callTimeLabel, parseBookingWebhook, type ParsedBooking } from "@/lib/qu
 import { consumeRateLimit, logServerError } from "@/lib/server-security";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { validateQuickCall, type QuickCallStatus } from "@/features/quick-call/quick-call-fields";
+import { CALL_LEAD_SOURCES, CALL_POPUP_NAMES, callPopupOf, isQuickCall, QUICK_CALL, type CallLeadSource } from "@/features/popups/quick-call-text";
 
 /**
  * Quick Call (approved design, 15 Dec 2026).
@@ -24,9 +25,10 @@ import { validateQuickCall, type QuickCallStatus } from "@/features/quick-call/q
  *    the workflow not set up) PGS asks the Zoho Bookings API for that person's booking itself, at most every 6s.
  * 4. Booking Calls → "Sync from Zoho": brings every booking of the last 30 / next 90 days up to date. It sends no
  *    email (they would be late) and makes a CRM lead only for a booking that came through a PGS request.
+ * Scholarship Call (16 Dec 2026): the same flow from "Book Your Free Scholarship Call", sent with
+ * popup: "scholarship-call". Its request is saved with lead_source SCHOLARSHIP CALL, its booking with
+ * call_from SCHOLARSHIP CALL, and its CRM lead has Lead_Source SCHOLARSHIP CALL. Same Zoho consultation.
  */
-
-const LEAD_SOURCE = "QUICK CALL";
 const NOT_AVAILABLE = "Booking a call is not available right now. Please try again later.";
 
 /** The booking page's own field names, filled in from the link (Zoho Bookings → booking form). */
@@ -40,7 +42,7 @@ type CallLead = {
   audience: "anonymous" | "standard";
   student_id: string | null;
   source_page: string | null;
-  lead_source: string;
+  lead_source: CallLeadSource;
   zoho_lead_id: string | null;
   sync_status: "PENDING" | "SUCCESS" | "FAILED";
   sync_attempts: number;
@@ -60,7 +62,13 @@ type CallBooking = {
   student_name: string;
   student_email: string;
   zoho_lead_id: string | null;
+  call_from: CallLeadSource;
 };
+
+/** "quick call" or "scholarship call", for emails. */
+function callWord(source: CallLeadSource | null | undefined): string {
+  return CALL_POPUP_NAMES[callPopupOf(source)].toLowerCase();
+}
 
 /** The Super Admin's quick call page in Zoho Bookings (server env). Only Zoho Bookings pages are used. */
 export function quickCallPageUrl(): URL | null {
@@ -96,13 +104,14 @@ export function bookingUrlFor(lead: Pick<CallLead, "id" | "name" | "email" | "ph
 
 // ── 1. The request ────────────────────────────────────────────────────────
 
-/** A Standard student's open request of the last day is used again, so pressing the button twice is one lead. */
-async function openStudentLead(studentId: string): Promise<CallLead | null> {
+/** A Standard student's open request of the last day (from the same button) is used again, so pressing it twice is one lead. */
+async function openStudentLead(studentId: string, leadSource: CallLeadSource): Promise<CallLead | null> {
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
   const { data, error } = await createSupabaseAdminClient()
     .from("call_leads")
     .select("*")
     .eq("student_id", studentId)
+    .eq("lead_source", leadSource)
     .eq("booked", false)
     .gte("created_at", since)
     .order("created_at", { ascending: false })
@@ -135,6 +144,7 @@ export async function startQuickCall(request: Request) {
     return NextResponse.json({ message: NOT_AVAILABLE }, { status: 503 });
   }
 
+  const leadSource = CALL_LEAD_SOURCES[isQuickCall(body.popup) ? body.popup : QUICK_CALL];
   const sourcePage = sourcePageOf(body.sourcePage);
   let row: Omit<CallLead, "id" | "zoho_lead_id" | "sync_status" | "sync_attempts" | "booked" | "lead_source">;
   if (visitor.audience === "standard" && visitor.userId) {
@@ -162,11 +172,11 @@ export async function startQuickCall(request: Request) {
 
   let lead: CallLead;
   try {
-    const open = row.student_id ? await openStudentLead(row.student_id) : null;
+    const open = row.student_id ? await openStudentLead(row.student_id, leadSource) : null;
     if (open) {
       lead = open;
     } else {
-      const { data, error } = await createSupabaseAdminClient().from("call_leads").insert({ ...row, lead_source: LEAD_SOURCE }).select("*").single();
+      const { data, error } = await createSupabaseAdminClient().from("call_leads").insert({ ...row, lead_source: leadSource }).select("*").single();
       if (error || !data) throw error ?? new Error("Insert returned no row.");
       lead = data as CallLead;
     }
@@ -483,7 +493,8 @@ async function saveBooking(booking: ParsedBooking, raw: Record<string, unknown>,
       lead_id: lead?.id ?? null,
       student_id: studentId,
       mentor_id: await mentorOf(studentId),
-      source_page: lead?.source_page ?? null
+      source_page: lead?.source_page ?? null,
+      call_from: lead?.lead_source ?? CALL_LEAD_SOURCES[QUICK_CALL]
     })
     .select("*")
     .single();
@@ -534,10 +545,10 @@ async function syncCrmLead(booking: CallBooking, lead: CallLead | null): Promise
     name: lead?.name ?? booking.student_name,
     email: lead?.email ?? booking.student_email,
     phone: lead?.phone,
-    leadSource: LEAD_SOURCE,
+    leadSource: booking.call_from,
     company: process.env.ZOHO_LEAD_COMPANY?.trim() || ZOHO_COMPANY,
     sourcePage: lead?.source_page ?? "Zoho Bookings",
-    form: "Quick Call"
+    form: CALL_POPUP_NAMES[callPopupOf(booking.call_from)].replace(/\bcall\b/, "Call")
   });
   if (!result.ok) logServerError("quick_call_zoho_failed", new Error(result.error), { booking: booking.id });
   if (lead && !anotherCall) {
@@ -566,8 +577,9 @@ async function processNewBooking(booking: CallBooking, lead: CallLead | null, ho
   try {
     const when = callTimeLabel(booking.start_time, booking.timezone ?? undefined);
     const zohoLeadId = await syncCrmLead(booking, lead);
+    const word = callWord(booking.call_from);
     const team = mail(
-      "New quick call",
+      `New ${word}`,
       [
         ["Name", lead?.name ?? booking.student_name],
         ["Email", lead?.email ?? booking.student_email],
@@ -579,17 +591,17 @@ async function processNewBooking(booking: CallBooking, lead: CallLead | null, ho
         ["Zoho CRM", zohoLeadId ? `Lead ${zohoLeadId}` : "Lead not created: see the server log"]
       ],
       booking.host_start_url ? { label: "Start the call", url: booking.host_start_url } : booking.meeting_url ? { label: "Join the call", url: booking.meeting_url } : null,
-      "Every quick call is also listed at /ops/booking-calls."
+      `Every ${word} is also listed at /ops/booking-calls.`
     );
     const student = mail(
-      "Your quick call with PGS is booked",
+      `Your ${word} with PGS is booked`,
       [["When", when], ["Length", "15 minutes"]],
       booking.meeting_url ? { label: "Join the call", url: booking.meeting_url } : null,
       "Zoho Bookings also sent you a confirmation with a calendar invite. To change the time, use the link in that email."
     );
     const results = await Promise.all([
-      sendResendEmail({ from: sender(), to: hosts, subject: `New quick call: ${lead?.name ?? booking.student_name}, ${when}`, ...team }),
-      sendResendEmail({ from: sender(), to: [booking.student_email], subject: `Your PGS quick call: ${when}`, ...student })
+      sendResendEmail({ from: sender(), to: hosts, subject: `New ${word}: ${lead?.name ?? booking.student_name}, ${when}`, ...team }),
+      sendResendEmail({ from: sender(), to: [booking.student_email], subject: `Your PGS ${word}: ${when}`, ...student })
     ]);
     for (const result of results) if (!result.ok) logServerError("quick_call_email_failed", new Error(result.error), { booking: booking.id });
     await createSupabaseAdminClient()
@@ -604,16 +616,18 @@ async function processNewBooking(booking: CallBooking, lead: CallLead | null, ho
 async function sendChangeEmails(booking: CallBooking, change: "moved" | "cancelled"): Promise<void> {
   try {
     const when = callTimeLabel(booking.start_time, booking.timezone ?? undefined);
-    const title = change === "cancelled" ? "Quick call cancelled" : "Quick call moved";
+    const word = callWord(booking.call_from);
+    const name = word.charAt(0).toUpperCase() + word.slice(1);
+    const title = change === "cancelled" ? `${name} cancelled` : `${name} moved`;
     const rows: Array<[string, string]> = [["Name", booking.student_name], ["Email", booking.student_email], [change === "cancelled" ? "Was" : "New time", when]];
     const results = await Promise.all([
       sendResendEmail({ from: sender(), to: await superAdminEmails(), subject: `${title}: ${booking.student_name}`, ...mail(title, rows, null, "See /ops/booking-calls.") }),
       sendResendEmail({
         from: sender(),
         to: [booking.student_email],
-        subject: change === "cancelled" ? "Your PGS quick call is cancelled" : `Your PGS quick call moved: ${when}`,
+        subject: change === "cancelled" ? `Your PGS ${word} is cancelled` : `Your PGS ${word} moved: ${when}`,
         ...mail(title, [[change === "cancelled" ? "Was" : "New time", when]], change === "moved" && booking.meeting_url ? { label: "Join the call", url: booking.meeting_url } : null,
-          change === "cancelled" ? "You can book a new time from any “Set Up a Quick Call” button." : "The join link is the same.")
+          change === "cancelled" ? booking.call_from === CALL_LEAD_SOURCES["scholarship-call"] ? "You can book a new time from “Book Your Free Scholarship Call” on the Scholarship page." : "You can book a new time from any “Set Up a Quick Call” button." : "The join link is the same.")
       })
     ]);
     for (const result of results) if (!result.ok) logServerError("quick_call_email_failed", new Error(result.error), { booking: booking.id });

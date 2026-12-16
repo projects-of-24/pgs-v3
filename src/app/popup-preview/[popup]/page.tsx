@@ -21,8 +21,8 @@ export default async function PopupPreviewPage({ params, searchParams }: {
   const context = await getStaffContext();
   if (!context?.roles.includes("super_admin")) notFound();
   if (isQuickCall(popup)) {
-    const { text, shown } = await loadQuickCallTextForAdmin(audience);
-    return <QuickCallPreviewFrame audience={audience} initial={{ text, shown }} />;
+    const { text, shown } = await loadQuickCallTextForAdmin(audience, popup);
+    return <QuickCallPreviewFrame popup={popup} audience={audience} initial={{ text, shown }} />;
   }
   if (!hasPopupText(popup)) notFound();
   const { text, shown } = await loadPopupTextForAdmin(popup, audience);

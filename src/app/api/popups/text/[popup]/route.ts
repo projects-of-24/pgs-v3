@@ -20,7 +20,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ pop
   if (!quickCall && !hasPopupText(popup)) return jsonError("Popup not found.", 404);
   try {
     const visitor = await resolvePopupVisitor();
-    const words = quickCall ? await loadQuickCallText(visitor.audience) : await loadPopupText(popup, visitor.audience);
+    const words = quickCall ? await loadQuickCallText(visitor.audience, popup) : await loadPopupText(popup, visitor.audience);
     const account = quickCall && visitor.audience === "standard" ? visitor.account : undefined;
     return NextResponse.json(
       { ok: true, audience: visitor.audience, ...words, ask: visitor.ask, ...(account ? { account } : {}) },
