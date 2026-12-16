@@ -178,7 +178,7 @@ export default async function BookingCallsPage({ searchParams }: { searchParams:
                     </td>
                     <td data-label="Type">{row.audience === "standard" ? "Logged in" : row.audience === "premium" ? "Premium" : "Not logged in"}</td>
                     <td data-label="Mentor">{mentor ?? "None"}</td>
-                    <td data-label="From page">{row.source_page ? <code>{row.source_page}</code> : "Unknown"}</td>
+                    <td data-label="From page" style={{ overflowWrap: "anywhere" }}>{row.source_page ?? "Unknown"}</td>
                     <td data-label="Status">{STATUS[row.status] ?? row.status}</td>
                     <td data-label="Join">
                       {joinUrl && canJoin(row, now.getTime()) ? (

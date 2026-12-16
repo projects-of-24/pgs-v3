@@ -5,7 +5,7 @@ export const PREMIUM_AMC_HERO = {
   lead: "Boost Your Chances of Selection 3X with Smart, Informed University Picks",
   subtitle: "For Medical, STEM, and More—We’ve Got You Covered",
   ctaLabel: "Set Up a Quick Call",
-  ctaHint: "Clear All Your Doubts in 30 Minutes—Get Your Admission Workflow Sorted.",
+  ctaHint: "Clear All Your Doubts in 15 Minutes—Get Your Admission Workflow Sorted.",
   panelBrandLine1: "Step into",
   panelBrandLine2: "#purplepremium",
   panelTag: "For #AMC",

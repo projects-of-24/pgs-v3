@@ -6,7 +6,7 @@ export const EXPLORE_COUNTRIES_HERO = {
   subtitle: "For Medical, STEM, and More—We’ve Got You Covered",
   ctaLabel: "Set Up a Quick Call",
   ctaHint:
-    "Clear All Your Doubts in 30 Minutes—Get Your Admission Workflow Sorted."
+    "Clear All Your Doubts in 15 Minutes—Get Your Admission Workflow Sorted."
 } as const;
 
 /** E2 — primary country switcher. Desktop `17056:19694` · mobile card `466:7966` + chips `466:8007`. */

@@ -6,7 +6,7 @@ export const PREMIUM_HOME_HERO = {
   subtitle: "For Medical, STEM, and More—We’ve Got You Covered",
   ctaLabel: "Set Up a Quick Call",
   ctaHint:
-    "Clear All Your Doubts in 30 Minutes—Get Your Admission Workflow Sorted."
+    "Clear All Your Doubts in 15 Minutes—Get Your Admission Workflow Sorted."
 } as const;
 
 /** H2 — hero video card. Desktop `17052:8162` · mobile `366:4088`.
