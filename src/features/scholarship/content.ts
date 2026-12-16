@@ -8,7 +8,7 @@ export const SCHOLARSHIP_HERO = {
   /** Mobile footnote (Figma `323:3417`). */
   subtitleMobile: "*For Medical, STEM, and More, We offer guidance.",
   ctaLabel: "Book Your Free Scholarship Call",
-  ctaHint: "Clear All Your Doubts in 30 Minutes, Figure out your scholarship path.",
+  ctaHint: "Clear All Your Doubts in 15 Minutes, Figure out your scholarship path.",
   panelBrandLine1: "Step into",
   panelBrandLine2: "#purplepremium",
   panelTag: "For Scholarships",
