@@ -20,7 +20,8 @@ import { CALL_LEAD_SOURCES, CALL_POPUP_NAMES, callPopupOf, isQuickCall, QUICK_CA
  *    the Zoho Bookings link, with name, email, phone and pgs_ref (the row's id) filled in. Premium: refused.
  * 2. POST /api/webhooks/zoho-bookings: Zoho's workflow says a call was booked, moved or cancelled. The booking is
  *    saved in call_bookings (once per booking_id). Only then is the Zoho CRM lead made (Lead_Source QUICK CALL)
- *    and are the emails sent (Super Admin + student). No booking: no CRM lead and no email.
+ *    and is the Super Admin emailed. The student's emails (join link, moved, cancelled) come from Zoho Bookings.
+ *    No booking: no CRM lead and no email.
  * 3. GET /api/quick-call/status?ref=: the popup asks until the booking has arrived. With no webhook (localhost, or
  *    the workflow not set up) PGS asks the Zoho Bookings API for that person's booking itself, at most every 6s.
  * 4. Booking Calls → "Sync from Zoho": brings every booking of the last 30 / next 90 days up to date. It sends no
@@ -593,16 +594,9 @@ async function processNewBooking(booking: CallBooking, lead: CallLead | null, ho
       booking.host_start_url ? { label: "Start the call", url: booking.host_start_url } : booking.meeting_url ? { label: "Join the call", url: booking.meeting_url } : null,
       `Every ${word} is also listed at /ops/booking-calls.`
     );
-    const student = mail(
-      `Your ${word} with PGS is booked`,
-      [["When", when], ["Length", "15 minutes"]],
-      booking.meeting_url ? { label: "Join the call", url: booking.meeting_url } : null,
-      "Zoho Bookings also sent you a confirmation with a calendar invite. To change the time, use the link in that email."
-    );
-    const results = await Promise.all([
-      sendResendEmail({ from: sender(), to: hosts, subject: `New ${word}: ${lead?.name ?? booking.student_name}, ${when}`, ...team }),
-      sendResendEmail({ from: sender(), to: [booking.student_email], subject: `Your PGS ${word}: ${when}`, ...student })
-    ]);
+    // The student gets no email from PGS (owner, 16 Dec 2026): Zoho Bookings already sends the confirmation with
+    // the join link, and the moved and cancelled emails. Only the Super Admin is told here.
+    const results = [await sendResendEmail({ from: sender(), to: hosts, subject: `New ${word}: ${lead?.name ?? booking.student_name}, ${when}`, ...team })];
     for (const result of results) if (!result.ok) logServerError("quick_call_email_failed", new Error(result.error), { booking: booking.id });
     await createSupabaseAdminClient()
       .from("call_bookings")
@@ -620,16 +614,8 @@ async function sendChangeEmails(booking: CallBooking, change: "moved" | "cancell
     const name = word.charAt(0).toUpperCase() + word.slice(1);
     const title = change === "cancelled" ? `${name} cancelled` : `${name} moved`;
     const rows: Array<[string, string]> = [["Name", booking.student_name], ["Email", booking.student_email], [change === "cancelled" ? "Was" : "New time", when]];
-    const results = await Promise.all([
-      sendResendEmail({ from: sender(), to: await superAdminEmails(), subject: `${title}: ${booking.student_name}`, ...mail(title, rows, null, "See /ops/booking-calls.") }),
-      sendResendEmail({
-        from: sender(),
-        to: [booking.student_email],
-        subject: change === "cancelled" ? `Your PGS ${word} is cancelled` : `Your PGS ${word} moved: ${when}`,
-        ...mail(title, [[change === "cancelled" ? "Was" : "New time", when]], change === "moved" && booking.meeting_url ? { label: "Join the call", url: booking.meeting_url } : null,
-          change === "cancelled" ? booking.call_from === CALL_LEAD_SOURCES["scholarship-call"] ? "You can book a new time from “Book Your Free Scholarship Call” on the Scholarship page." : "You can book a new time from any “Set Up a Quick Call” button." : "The join link is the same.")
-      })
-    ]);
+    // Zoho Bookings tells the student itself; only the Super Admin is told here.
+    const results = [await sendResendEmail({ from: sender(), to: await superAdminEmails(), subject: `${title}: ${booking.student_name}`, ...mail(title, rows, null, "See /ops/booking-calls.") })];
     for (const result of results) if (!result.ok) logServerError("quick_call_email_failed", new Error(result.error), { booking: booking.id });
   } catch (error) {
     logServerError("quick_call_change_email_failed", error, { booking: booking.id });
