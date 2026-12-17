@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { loadPopupTextForAdmin, loadQuickCallTextForAdmin } from "@/lib/popup-text-server";
-import { getStaffContext } from "@/lib/staff-auth";
+import { staffWithOpsMenu } from "@/lib/ops-menus-server";
 import { PopupPreviewFrame } from "@/features/popups/popup-preview-frame";
 import { hasPopupText, isAudience } from "@/features/popups/popup-text";
 import { isQuickCall } from "@/features/popups/quick-call-text";
@@ -18,8 +18,7 @@ export default async function PopupPreviewPage({ params, searchParams }: {
   const { popup } = await params;
   const asked = (await searchParams).audience;
   const audience = isAudience(asked) ? asked : "anonymous";
-  const context = await getStaffContext();
-  if (!context?.roles.includes("super_admin")) notFound();
+  if (!(await staffWithOpsMenu("ops-popups"))) notFound();
   if (isQuickCall(popup)) {
     const { text, shown } = await loadQuickCallTextForAdmin(audience, popup);
     return <QuickCallPreviewFrame popup={popup} audience={audience} initial={{ text, shown }} />;

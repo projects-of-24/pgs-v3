@@ -32,7 +32,7 @@ export function PremiumNonmedicalIntro() {
           <p className="premium-nonmedical-intro__move">{c.move}</p>
           <p className="premium-nonmedical-intro__news">{c.goodNews}</p>
         </div>
-        <PopupButton popup="quick-call" className="premium-nonmedical-intro__cta">
+        <PopupButton popup="premium-journey-call" className="premium-nonmedical-intro__cta">
           {c.ctaLabel}
         </PopupButton>
         <PremiumNonmedicalNeeds />

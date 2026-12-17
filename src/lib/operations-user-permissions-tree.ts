@@ -25,11 +25,29 @@ export const UM2_OPS_NAV_LEAF_KEYS = [
 
 export type Um2OpsNavLeafKey = (typeof UM2_OPS_NAV_LEAF_KEYS)[number];
 
-/** Every leaf nav key persisted in staff_nav_grants (must match the migration check):
- * Ops + CMS, then LMS (Creator) and LMS (Admin). LMS keys are never role defaults. */
-export const UM2_NAV_LEAF_KEYS: readonly (Um2OpsNavLeafKey | LmsNavKey)[] = [...UM2_OPS_NAV_LEAF_KEYS, ...LMS_NAV_KEYS];
+/**
+ * Admin menus a Super Admin can give to anyone (owner, 16 Dec 2026): Leads, Popups, Booking Calls. Like LMS: the
+ * Super Admin always has them, nobody else until ticked, never a role default (migration 20261230110000).
+ */
+export const UM2_ADMIN_NAV_LEAF_KEYS = ["ops-leads", "ops-popups", "ops-booking-calls"] as const;
+export type Um2AdminNavLeafKey = (typeof UM2_ADMIN_NAV_LEAF_KEYS)[number];
 
-export type Um2NavLeafKey = Um2OpsNavLeafKey | LmsNavKey;
+/** The sidebar link of each admin menu. */
+export const UM2_ADMIN_NAV_HREFS: Record<Um2AdminNavLeafKey, string> = {
+  "ops-leads": "/ops/leads",
+  "ops-popups": "/ops/popups",
+  "ops-booking-calls": "/ops/booking-calls"
+};
+
+/** Every leaf nav key persisted in staff_nav_grants (must match the migration check):
+ * Ops + CMS, the admin menus, then LMS (Creator) and LMS (Admin). Admin and LMS keys are never role defaults. */
+export const UM2_NAV_LEAF_KEYS: readonly (Um2OpsNavLeafKey | Um2AdminNavLeafKey | LmsNavKey)[] = [
+  ...UM2_OPS_NAV_LEAF_KEYS,
+  ...UM2_ADMIN_NAV_LEAF_KEYS,
+  ...LMS_NAV_KEYS
+];
+
+export type Um2NavLeafKey = Um2OpsNavLeafKey | Um2AdminNavLeafKey | LmsNavKey;
 
 export function isUm2NavLeafKey(value: string): value is Um2NavLeafKey {
   return (UM2_NAV_LEAF_KEYS as readonly string[]).includes(value);
@@ -144,6 +162,17 @@ export const UM2_MODULE_TREE: Um2ModuleNode[] = [
       }
     ]
   },
+  {
+    id: "ops-admin-menus",
+    label: "Leads, popups and calls",
+    permissionKeys: [],
+    sharedNote: "Super Admin menus. Nobody else has these until ticked.",
+    children: [
+      { id: "ops-leads", label: "Leads", permissionKeys: [], navKey: "ops-leads" },
+      { id: "ops-popups", label: "Popups", permissionKeys: [], navKey: "ops-popups" },
+      { id: "ops-booking-calls", label: "Booking Calls", permissionKeys: [], navKey: "ops-booking-calls" }
+    ]
+  },
   ...LMS_TREE
 ];
 
@@ -167,7 +196,7 @@ export function collectLeafNodes(nodes: Um2ModuleNode[] = UM2_MODULE_TREE): Um2M
  * SA may still check/uncheck any box before Save Menus.
  */
 export function defaultNavKeysForRole(role: StaffDirectoryRole): Set<Um2NavLeafKey> {
-  // LMS menus are never defaults (owner decision): a Super Admin ticks them per person.
+  // LMS and the admin menus (Leads, Popups, Booking Calls) are never defaults: a Super Admin ticks them per person.
   if (role === "admin" || role === "super_admin") {
     return new Set<Um2NavLeafKey>(UM2_OPS_NAV_LEAF_KEYS);
   }

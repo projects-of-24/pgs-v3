@@ -74,6 +74,34 @@ describe("scholarship call", () => {
   });
 });
 
+describe("premium journey call", () => {
+  it("is a call popup with its own lead source", () => {
+    expect(isQuickCall("premium-journey-call")).toBe(true);
+    expect(CALL_LEAD_SOURCES["premium-journey-call"]).toBe("PREMIUM JOURNEY QUICK CALL");
+    expect(callPopupOf("PREMIUM JOURNEY QUICK CALL")).toBe("premium-journey-call");
+  });
+
+  it("has its own left side, valid for every audience; Premium keeps the Premium words", () => {
+    for (const audience of AUDIENCE_KEYS) expect(checkQuickCallText(audience, quickCallDefaults(audience, "premium-journey-call")).errors).toEqual({});
+    expect(quickCallWords("anonymous", null, "premium-journey-call").tag).toBe("premium journey call");
+    expect(quickCallWords("premium", null, "premium-journey-call").tag).toBe("#purplepremium");
+  });
+});
+
+describe("schedule now call", () => {
+  it("is a call popup with its own lead source", () => {
+    expect(isQuickCall("schedule-now-call")).toBe(true);
+    expect(CALL_LEAD_SOURCES["schedule-now-call"]).toBe("SCHEDULE NOW CALL");
+    expect(callPopupOf("SCHEDULE NOW CALL")).toBe("schedule-now-call");
+  });
+
+  it("has its own left side, valid for every audience; Premium keeps the Premium words", () => {
+    for (const audience of AUDIENCE_KEYS) expect(checkQuickCallText(audience, quickCallDefaults(audience, "schedule-now-call")).errors).toEqual({});
+    expect(quickCallWords("anonymous", null, "schedule-now-call").tag).toBe("meet + greet");
+    expect(quickCallWords("premium", null, "schedule-now-call").tag).toBe("#purplepremium");
+  });
+});
+
 describe("Zoho Bookings webhook", () => {
   const bookingInfo = {
     booking_id: "LE-00010",

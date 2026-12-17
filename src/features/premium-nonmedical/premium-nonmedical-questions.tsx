@@ -2,7 +2,7 @@
  * #premiumNonMedical questions + meet — N14.
  * Desktop `17055:11221` · phone `430:4214`.
  * Page-owned. Do not import shared premium-questions.
- * Figma copy kept as drawn. Schedule Now opens the Quick Call popup.
+ * Figma copy kept as drawn. Schedule Now opens the Schedule Now Call popup (lead source SCHEDULE NOW CALL).
  *
  * FIGMA ACCESSIBILITY ADAPTATION
  * ORIGINAL: lead green #009c70 · slot 12.8 · phone body 14–15
@@ -63,7 +63,7 @@ export function PremiumNonmedicalQuestions() {
             </p>
             <h3 className="premium-nonmedical-questions__card-title">{c.cardTitle}</h3>
             <p className="premium-nonmedical-questions__slot">{c.slot}</p>
-            <PopupButton popup="quick-call" className="premium-nonmedical-questions__cta">
+            <PopupButton popup="schedule-now-call" className="premium-nonmedical-questions__cta">
               {c.cta}
             </PopupButton>
           </div>

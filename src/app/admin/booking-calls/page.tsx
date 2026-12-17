@@ -2,8 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdminPageHeader } from "@/components/admin-page-header";
 import { logServerError } from "@/lib/server-security";
-import { getStaffContext } from "@/lib/staff-auth";
+import { staffWithOpsMenu } from "@/lib/ops-menus-server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { callPopupOf } from "@/features/popups/quick-call-text";
+import { BookingCallsSearch } from "./search-box";
 import { SyncButton } from "./sync-button";
 
 export const dynamic = "force-dynamic";
@@ -18,19 +20,22 @@ const TABS = { upcoming: "Upcoming", today: "Today", past: "Past", cancelled: "C
 type Tab = keyof typeof TABS;
 
 /** Which button the call was booked from (call_bookings.call_from, 16 Dec 2026). */
-const FROM = { all: "All", quick: "Quick call", scholarship: "Scholarship call" } as const;
+const FROM = { all: "All", quick: "Quick call", journey: "Premium journey", schedule: "Schedule now", scholarship: "Scholarship call" } as const;
 type From = keyof typeof FROM;
-const CALL_FROM: Record<Exclude<From, "all">, string> = { quick: "QUICK CALL", scholarship: "SCHOLARSHIP CALL" };
-const FROM_LABEL: Record<string, string> = { "QUICK CALL": "Quick call", "SCHOLARSHIP CALL": "Scholarship call" };
+const CALL_FROM: Record<Exclude<From, "all">, string> = { quick: "QUICK CALL", journey: "PREMIUM JOURNEY QUICK CALL", schedule: "SCHEDULE NOW CALL", scholarship: "SCHOLARSHIP CALL" };
+const FROM_LABEL: Record<string, string> = { "QUICK CALL": "Quick call", "PREMIUM JOURNEY QUICK CALL": "Premium journey", "SCHEDULE NOW CALL": "Schedule now", "SCHOLARSHIP CALL": "Scholarship call" };
 const FROM_CHIP: Record<string, { background: string; color: string }> = {
   "QUICK CALL": { background: "#e3eefb", color: "#123f73" },
+  "PREMIUM JOURNEY QUICK CALL": { background: "#fdf0d5", color: "#7a4a00" },
+  "SCHEDULE NOW CALL": { background: "#e0f5ec", color: "#0b5a3c" },
   "SCHOLARSHIP CALL": { background: "#ece0fb", color: "#4b1d8c" }
 };
 
-function hrefOf(tab: Tab, from: From): string {
+function hrefOf(tab: Tab, from: From, q = ""): string {
   const params = new URLSearchParams();
   if (tab !== "upcoming") params.set("tab", tab);
   if (from !== "all") params.set("from", from);
+  if (q) params.set("q", q);
   const query = params.toString();
   return query ? `/ops/booking-calls?${query}` : "/ops/booking-calls";
 }
@@ -72,13 +77,22 @@ function todayInIndia(now: Date): { from: string; to: string } {
   return { from: from.toISOString(), to: new Date(from.getTime() + 24 * 60 * 60_000).toISOString() };
 }
 
-async function loadCalls(tab: Tab, from: From, now: Date): Promise<Row[]> {
+/**
+ * The student search (name, email or phone), at most 80 characters. Characters that mean something in a PostgREST
+ * filter (, ( ) * % \ and quotes) are dropped, so the words can only ever be matched, never change the filter.
+ */
+function searchOf(value: unknown): string {
+  return (typeof value === "string" ? value : "").replace(/[,()*%\\"':]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+}
+
+async function loadCalls(tab: Tab, from: From, q: string, now: Date): Promise<Row[]> {
   const admin = createSupabaseAdminClient();
   let query = admin
     .from("call_bookings")
     .select("id,booking_id,student_name,student_email,student_phone,start_time,end_time,duration_minutes,timezone,meeting_url,host_start_url,status,audience,lead_id,student_id,mentor_id,source_page,call_from")
     .limit(300);
   if (from !== "all") query = query.eq("call_from", CALL_FROM[from]);
+  if (q) query = query.or(`student_name.ilike.*${q}*,student_email.ilike.*${q}*,student_phone.ilike.*${q}*`);
   const iso = now.toISOString();
   if (tab === "cancelled") query = query.eq("status", "cancelled").order("start_time", { ascending: false });
   else if (tab === "today") {
@@ -108,10 +122,10 @@ function canJoin(row: Row, now: number): boolean {
   return now >= start - JOIN_BEFORE_MS && now <= end + JOIN_AFTER_MS;
 }
 
-export default async function BookingCallsPage({ searchParams }: { searchParams: Promise<{ tab?: string | string[]; from?: string | string[] }> }) {
-  const context = await getStaffContext();
-  if (!context?.roles.includes("super_admin")) notFound();
-  const { tab: asked, from: askedFrom } = await searchParams;
+export default async function BookingCallsPage({ searchParams }: { searchParams: Promise<{ tab?: string | string[]; from?: string | string[]; q?: string | string[] }> }) {
+  if (!(await staffWithOpsMenu("ops-booking-calls"))) notFound();
+  const { tab: asked, from: askedFrom, q: askedSearch } = await searchParams;
+  const q = searchOf(askedSearch);
   const tab: Tab = typeof asked === "string" && Object.hasOwn(TABS, asked) ? (asked as Tab) : "upcoming";
   const from: From = typeof askedFrom === "string" && Object.hasOwn(FROM, askedFrom) ? (askedFrom as From) : "all";
   const now = new Date();
@@ -119,7 +133,7 @@ export default async function BookingCallsPage({ searchParams }: { searchParams:
   let rows: Row[] = [];
   let failed = false;
   try {
-    rows = await loadCalls(tab, from, now);
+    rows = await loadCalls(tab, from, q, now);
   } catch (error) {
     logServerError("booking_calls_read_failed", error);
     failed = true;
@@ -131,27 +145,32 @@ export default async function BookingCallsPage({ searchParams }: { searchParams:
       <AdminPageHeader
         eyebrow="Super Admin · Booking Calls"
         title="Booking Calls"
-        description="Quick calls and scholarship calls booked through Zoho Bookings. Times are in India time (IST). Join shows from 15 minutes before a call; refresh the page to see it."
+        description="Quick calls, Premium journey calls, Schedule now calls and scholarship calls booked through Zoho Bookings. Times are in India time (IST). Join shows from 15 minutes before a call; refresh the page to see it."
         actions={<SyncButton />}
       />
       <nav className="ops-tabs" aria-label="Calls">
         {(Object.keys(TABS) as Tab[]).map((key) => (
-          <Link key={key} href={hrefOf(key, from)} aria-current={key === tab ? "page" : undefined}>
+          <Link key={key} href={hrefOf(key, from, q)} aria-current={key === tab ? "page" : undefined}>
             {TABS[key]}
           </Link>
         ))}
       </nav>
       <nav className="ops-tabs" aria-label="Booked from">
         {(Object.keys(FROM) as From[]).map((key) => (
-          <Link key={key} href={hrefOf(tab, key)} aria-current={key === from ? "page" : undefined}>
+          <Link key={key} href={hrefOf(tab, key, q)} aria-current={key === from ? "page" : undefined}>
             {FROM[key]}
           </Link>
         ))}
       </nav>
+      <BookingCallsSearch key={`${tab}-${from}`} initial={q} />
       {failed ? (
         <p className="ops-empty" role="alert">The calls could not be loaded. Refresh to try again.</p>
       ) : !rows.length ? (
-        <p className="ops-empty">No {TABS[tab].toLowerCase()} {from === "all" ? "" : `${FROM[from].toLowerCase()} `}calls. Calls appear here when someone books a slot from “Set Up a Quick Call” or “Book Your Free Scholarship Call”.</p>
+        q ? (
+          <p className="ops-empty">No {TABS[tab].toLowerCase()} calls match “{q}”.</p>
+        ) : (
+          <p className="ops-empty">No {TABS[tab].toLowerCase()} {from === "all" ? "" : `${FROM[from].toLowerCase()} `}calls. Calls appear here when someone books a slot from “Set Up a Quick Call”, “Schedule Now” or “Book Your Free Scholarship Call”.</p>
+        )
       ) : (
         <div className="ops-table-wrap">
           <table>
@@ -168,7 +187,7 @@ export default async function BookingCallsPage({ searchParams }: { searchParams:
                   <tr key={row.id}>
                     <td data-label="When" style={{ whiteSpace: "nowrap" }}>{when.format(new Date(row.start_time))}</td>
                     <td data-label="Student">
-                      <Link href={row.student_id ? `/ops/students/${row.student_id}` : `/ops/leads?type=${row.call_from === "SCHOLARSHIP CALL" ? "scholarship-call" : "quick-call"}`}><strong>{row.student_name}</strong></Link>
+                      <Link href={row.student_id ? `/ops/students/${row.student_id}` : `/ops/leads?type=${callPopupOf(row.call_from)}`}><strong>{row.student_name}</strong></Link>
                       <br />{row.student_email}{row.student_phone ? <><br />{row.student_phone}</> : null}
                     </td>
                     <td data-label="From">

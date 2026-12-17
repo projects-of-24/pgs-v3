@@ -279,6 +279,10 @@ export function OperationsUserPermissionsEditor({
                   <strong>LMS (Creator)</strong> and <strong>LMS (Admin)</strong> are off for everyone until ticked here.
                   For LMS the tick is also the access: without it the pages and their data stay closed.
                 </p>
+                <p>
+                  <strong>Leads</strong>, <strong>Popups</strong> and <strong>Booking Calls</strong> work the same way:
+                  only the Super Admin has them until they are ticked here for someone.
+                </p>
               </div>
 
               <div className="ops-um2-tree-panel ops-um2-tree-panel--solo">

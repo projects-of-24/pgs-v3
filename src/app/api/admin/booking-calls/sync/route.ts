@@ -2,16 +2,15 @@ import { NextResponse } from "next/server";
 import { jsonError } from "@/lib/http";
 import { syncBookingsFromZoho } from "@/lib/quick-call-server";
 import { logServerError } from "@/lib/server-security";
-import { getStaffContext } from "@/lib/staff-auth";
+import { staffWithOpsMenu } from "@/lib/ops-menus-server";
 
 export const dynamic = "force-dynamic";
 /** Each booking is read in full from Zoho, five at a time. */
 export const maxDuration = 60;
 
-/** POST /api/admin/booking-calls/sync (Super Admin) → { seen, created, updated, failed }. Sends no email. */
+/** POST /api/admin/booking-calls/sync (Super Admin, or Booking Calls ticked) → { seen, created, updated, failed }. Sends no email. */
 export async function POST() {
-  const context = await getStaffContext();
-  if (!context?.roles.includes("super_admin")) return jsonError("Not found.", 404);
+  if (!(await staffWithOpsMenu("ops-booking-calls"))) return jsonError("Not found.", 404);
   try {
     const result = await syncBookingsFromZoho();
     if (!result) return jsonError("Zoho Bookings is not connected on this server (ZOHO_BOOKINGS_REFRESH_TOKEN).", 503);

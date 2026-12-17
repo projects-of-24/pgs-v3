@@ -49,7 +49,7 @@ import { OperationsStaffSearch } from "@/components/operations-staff-search";
 import { canViewOperationsScoreboard } from "@/lib/operations-authorization";
 import { operationsRoboto } from "@/lib/operations-font";
 import { operationsRoleLabel } from "@/lib/operations-presentation";
-import { UM2_HREF_TO_NAV_KEY } from "@/lib/operations-user-permissions-tree";
+import { UM2_HREF_TO_NAV_KEY, type Um2AdminNavLeafKey } from "@/lib/operations-user-permissions-tree";
 import {
   LMS_ADMIN_MENUS,
   LMS_ADMIN_SUBGROUPS,
@@ -71,6 +71,8 @@ type LiveNavItem = {
   icon: NavIcon;
   scoreboard?: boolean;
   superAdminOnly?: boolean;
+  /** Leads, Popups, Booking Calls: the Super Admin always; anyone else when ticked in Edit Permissions. */
+  menuKey?: Um2AdminNavLeafKey;
   stub?: boolean;
   group: "primary" | "operations" | "admin";
   adminTone?: "panel" | "users" | "default";
@@ -138,8 +140,8 @@ const liveItems: LiveNavItem[] = [
     href: "/ops/leads",
     label: "Leads",
     permission: "leads.read",
+    menuKey: "ops-leads",
     icon: Inbox,
-    superAdminOnly: true,
     group: "admin",
     adminTone: "users"
   },
@@ -148,8 +150,8 @@ const liveItems: LiveNavItem[] = [
     href: "/ops/popups",
     label: "Popups",
     permission: "overview.read",
+    menuKey: "ops-popups",
     icon: AppWindow,
-    superAdminOnly: true,
     group: "admin",
     adminTone: "users"
   },
@@ -158,8 +160,8 @@ const liveItems: LiveNavItem[] = [
     href: "/ops/booking-calls",
     label: "Booking Calls",
     permission: "overview.read",
+    menuKey: "ops-booking-calls",
     icon: PhoneCall,
-    superAdminOnly: true,
     group: "admin",
     adminTone: "users"
   },
@@ -374,6 +376,7 @@ export function AdminShell({
   }
 
   function canOpenLive(item: LiveNavItem) {
+    if (item.menuKey) return !mentorPreview && (isSuperAdmin || navGrants.includes(item.menuKey));
     if (item.superAdminOnly && !isSuperAdmin) return false;
     if (!allowed.has(item.permission)) return false;
     if (!navGrantAllows(item.href)) return false;
@@ -545,7 +548,7 @@ export function AdminShell({
             .map((item) =>
               renderLiveLink(item, {
                 // Edit Profile may show locked if permission missing; SA-only items hide above
-                forceShowLocked: !item.superAdminOnly
+                forceShowLocked: !item.superAdminOnly && !item.menuKey
               })
             )}
         </div>

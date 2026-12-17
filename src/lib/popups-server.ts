@@ -1,6 +1,7 @@
 import "server-only";
 import { jsonError } from "@/lib/http";
 import { logServerError } from "@/lib/server-security";
+import { staffWithOpsMenu } from "@/lib/ops-menus-server";
 import { getStaffContext, StaffAuthorizationError } from "@/lib/staff-auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -20,7 +21,8 @@ export async function loadPopupLabels(key: OptionListKey): Promise<string[]> {
 export async function requirePopupManager(): Promise<void> {
   const context = await getStaffContext();
   if (!context) throw new StaffAuthorizationError(401, "Please sign in with an active staff account.");
-  if (!context.roles.includes("super_admin")) throw new StaffAuthorizationError(403, "Only a Super Admin can edit popups.");
+  // Super Admin, or Popups ticked in Edit Permissions (the database checks the same tick).
+  if (!(await staffWithOpsMenu("ops-popups"))) throw new StaffAuthorizationError(403, "You do not have the Popups menu.");
 }
 
 /** Admin list. Uses the signed-in session, so the database checks the Super Admin role as well. */

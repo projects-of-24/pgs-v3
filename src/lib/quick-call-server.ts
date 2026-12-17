@@ -29,6 +29,10 @@ import { CALL_LEAD_SOURCES, CALL_POPUP_NAMES, callPopupOf, isQuickCall, QUICK_CA
  * Scholarship Call (16 Dec 2026): the same flow from "Book Your Free Scholarship Call", sent with
  * popup: "scholarship-call". Its request is saved with lead_source SCHOLARSHIP CALL, its booking with
  * call_from SCHOLARSHIP CALL, and its CRM lead has Lead_Source SCHOLARSHIP CALL. Same Zoho consultation.
+ * Premium Journey Call (17 Dec 2026): the same again from "Start Your #purplePremium Journey" (/purplenonmedical),
+ * popup: "premium-journey-call", saved as PREMIUM JOURNEY QUICK CALL.
+ * Schedule Now Call (17 Dec 2026): the same again from "Schedule Now" in the Meet + Greet card,
+ * popup: "schedule-now-call", saved as SCHEDULE NOW CALL.
  */
 const NOT_AVAILABLE = "Booking a call is not available right now. Please try again later.";
 

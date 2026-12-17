@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { AdminPageHeader } from "@/components/admin-page-header";
 import { loadPopupTextForAdmin, loadQuickCallTextForAdmin } from "@/lib/popup-text-server";
 import { listPopupOptions } from "@/lib/popups-server";
-import { getStaffContext } from "@/lib/staff-auth";
+import { staffWithOpsMenu } from "@/lib/ops-menus-server";
 import { isPopupKey, POPUPS } from "@/features/popups/popup-list";
 import { PopupAudienceNav, PopupNav } from "@/features/popups/popup-nav";
 import { PopupOptionsCard } from "@/features/popups/popup-options-card";
@@ -15,10 +15,12 @@ import "@/features/popups/popup-admin.css";
 
 export const dynamic = "force-dynamic";
 
-/** Where each call popup opens from. Both book the same Zoho Bookings consultation. */
+/** Where each call popup opens from. All book the same Zoho Bookings consultation. */
 const CALL_POPUP_WHERE: Record<QuickCallKey, string> = {
-  "quick-call": "Opens from “Set Up a Quick Call” and “Schedule Now” on the Premium, USMLE, PLAB, AMC, non-medical and Explore Countries pages, and from “Book a free 15min clarity call” in the other popups.",
-  "scholarship-call": "Opens from “Book Your Free Scholarship Call” on the Scholarship page. The same screens and Zoho calendar as Quick call; its leads are saved as SCHOLARSHIP CALL."
+  "quick-call": "Opens from “Set Up a Quick Call” on the Premium, USMLE, PLAB, AMC, non-medical and Explore Countries pages, and from “Book a free 15min clarity call” in the other popups.",
+  "scholarship-call": "Opens from “Book Your Free Scholarship Call” on the Scholarship page. The same screens and Zoho calendar as Quick call; its leads are saved as SCHOLARSHIP CALL.",
+  "premium-journey-call": "Opens from “Start Your #purplePremium Journey” on the Non-Medical Premium page. The same screens and Zoho calendar as Quick call; its leads are saved as PREMIUM JOURNEY QUICK CALL.",
+  "schedule-now-call": "Opens from “Schedule Now” in the Meet + Greet card (“Got questions about #purplePremium?”) on the USMLE, PLAB, AMC and non-medical Premium pages. The same screens and Zoho calendar as Quick call; its leads are saved as SCHEDULE NOW CALL."
 };
 
 /** Who sees which call popup screens. */
@@ -36,8 +38,7 @@ export default async function PopupPage({ params, searchParams }: {
   params: Promise<{ popup: string }>;
   searchParams: Promise<{ audience?: string | string[] }>;
 }) {
-  const context = await getStaffContext();
-  if (!context?.roles.includes("super_admin")) notFound();
+  if (!(await staffWithOpsMenu("ops-popups"))) notFound();
   const { popup } = await params;
   const asked = (await searchParams).audience;
   const audience = isAudience(asked) ? asked : "anonymous";

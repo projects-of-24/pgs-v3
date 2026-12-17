@@ -71,7 +71,7 @@ export async function savePopupText(key: PopupKey, audience: Audience, input: Re
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.from(AUDIENCES[audience].table).update(row).eq("popup", key).select("popup");
   if (error) throw new Error(error.message);
-  if (!data?.length) throw new PopupHttpError(403, "Only a Super Admin can edit popups.");
+  if (!data?.length) throw new PopupHttpError(403, "You do not have the Popups menu.");
   return { ok: true as const, ...(await loadPopupTextForAdmin(key, audience)) };
 }
 
@@ -120,6 +120,6 @@ export async function saveQuickCallText(audience: Audience, input: Record<string
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.from(AUDIENCES[audience].table).update(row).eq("popup", popup).select("popup");
   if (error) throw new Error(error.message);
-  if (!data?.length) throw new PopupHttpError(403, "Only a Super Admin can edit popups.");
+  if (!data?.length) throw new PopupHttpError(403, "You do not have the Popups menu.");
   return { ok: true as const, ...(await loadQuickCallTextForAdmin(audience, popup)) };
 }
