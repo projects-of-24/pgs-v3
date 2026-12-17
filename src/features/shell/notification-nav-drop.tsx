@@ -2,17 +2,19 @@
 /**
  * H4 — notification panel (Figma 19070:15287 text UI).
  *
- * Logic (owner lock 2026-09-27):
- *   logged out            → bell only: no badge, click does nothing
- *   logged in, 0 rows     → bell only: no badge, no dropdown
- *   logged in, N rows     → badge = unread count, dropdown lists the REAL rows
- *   lab fake login        → Figma fixtures (lab QC only, `labFixtures`)
+ * Logic (NB-1, owner 2026-12-15/16 — supersedes decision 50 "inert when empty"):
+ *   the bell ALWAYS opens the dropdown (logged out · standard · paid).
+ *   0 rows (or logged out, or after Clear All) → empty card: "clean!" + 404 dino
+ *     (Figma 19696:52701 — Roboto 20 regular, owner-named; dino = /img/error-404/dino.svg).
+ *   N rows → badge = unread count, list of the REAL rows + Clear All (Figma 19072:16161).
+ *   lab fake login → Figma fixtures (lab QC only, `labFixtures`).
+ *   No /notifications page (retired 2026-12-15): a row without a destination is plain text.
  */
 import { useEffect, useId, useRef, useState } from "react";
 import { HEADER_NAV } from "@/features/shell/header-nav";
 import type { StudentHeaderNotification } from "@/lib/student-experience";
 
-type NotifRow = { id: string; title: string; time: string; href: string };
+type NotifRow = { id: string; title: string; time: string; href: string | null };
 
 /** "1 hour ago" style, matching the Figma fixture copy. */
 function relativeTime(iso: string, now = Date.now()): string {
@@ -37,7 +39,7 @@ function toRows(notifications: StudentHeaderNotification[]): NotifRow[] {
     id: n.id,
     title: n.title,
     time: relativeTime(n.created_at),
-    href: n.destination_path || HEADER_NAV.notifications.href
+    href: n.destination_path || null
   }));
 }
 
@@ -46,7 +48,7 @@ function fixtureRows(): NotifRow[] {
     id: `fx-${i}`,
     title: f.title,
     time: f.time,
-    href: HEADER_NAV.notifications.href
+    href: null
   }));
 }
 
@@ -81,7 +83,6 @@ export function NotificationNavDrop({
   );
   const wrapRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
-  const interactive = signedIn && rows.length > 0;
   const badgeCount = !signedIn ? 0 : labFixtures ? rows.length : Math.min(unreadCount, rows.length);
 
   useEffect(() => {
@@ -111,13 +112,10 @@ export function NotificationNavDrop({
         type="button"
         className="header-notification-wrapper"
         aria-label={HEADER_NAV.notifications.ariaLabel}
-        aria-haspopup={interactive ? "dialog" : undefined}
-        aria-expanded={interactive ? open : undefined}
-        aria-controls={interactive ? panelId : undefined}
-        aria-disabled={interactive ? undefined : true}
-        onClick={() => {
-          if (interactive) setOpen((value) => !value);
-        }}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((value) => !value)}
       >
         <img
           className="pgs-header-bell pgs-header-bell-desktop"
@@ -163,32 +161,52 @@ export function NotificationNavDrop({
           data-no-retina=""
           aria-hidden="true"
         />
-        <button
-          type="button"
-          className="pgs-header-notif-clear"
-          onClick={() => setRows([])}
-          disabled={rows.length === 0}
-        >
-          {HEADER_NAV.notifications.clearAllLabel}
-        </button>
-
         {rows.length === 0 ? (
-          <p className="pgs-header-notif-empty">No notifications</p>
+          /* NB-1 empty card — Figma 19696:52701 */
+          <div className="pgs-header-notif-clean">
+            <p className="pgs-header-notif-clean__label">
+              {HEADER_NAV.notifications.cleanLabel}
+            </p>
+            <img
+              src="/img/error-404/dino.svg"
+              alt=""
+              width={113}
+              height={115}
+              className="pgs-header-notif-clean__dino"
+              data-no-retina=""
+            />
+          </div>
         ) : (
-          <ul className="pgs-header-notif-list">
-            {rows.map((row) => (
-              <li key={row.id}>
-                <a
-                  href={row.href}
-                  className="pgs-header-notif-row"
-                  onClick={() => setOpen(false)}
-                >
-                  <span className="pgs-header-notif-row__title">{row.title}</span>
-                  <span className="pgs-header-notif-row__time">{row.time}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+          <>
+            <button
+              type="button"
+              className="pgs-header-notif-clear"
+              onClick={() => setRows([])}
+            >
+              {HEADER_NAV.notifications.clearAllLabel}
+            </button>
+            <ul className="pgs-header-notif-list">
+              {rows.map((row) => (
+                <li key={row.id}>
+                  {row.href ? (
+                    <a
+                      href={row.href}
+                      className="pgs-header-notif-row"
+                      onClick={() => setOpen(false)}
+                    >
+                      <span className="pgs-header-notif-row__title">{row.title}</span>
+                      <span className="pgs-header-notif-row__time">{row.time}</span>
+                    </a>
+                  ) : (
+                    <div className="pgs-header-notif-row is-static">
+                      <span className="pgs-header-notif-row__title">{row.title}</span>
+                      <span className="pgs-header-notif-row__time">{row.time}</span>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </div>
     </div>
