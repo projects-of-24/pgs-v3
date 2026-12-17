@@ -1289,7 +1289,8 @@ header.pgs-figma-header .pgs-header-notif-panel {
   margin: 0;
   padding: 13px 10px 16px;
   box-sizing: border-box;
-  background: var(--pgs-header-active);
+  /* Owner Figma 19696:52728 (2026-12-16): bell cards are white, not the #me yellow. */
+  background: #fff;
   border: 1px solid var(--pgs-header-pill-border);
   border-radius: 16px;
   box-shadow: 6px 6px 0 0 #000;
@@ -1343,14 +1344,38 @@ header.pgs-figma-header .pgs-header-notif-clear:focus-visible {
   outline-offset: 2px;
 }
 
-header.pgs-figma-header .pgs-header-notif-empty {
-  margin: 0;
-  padding: 8px 2px;
+/* NB-1 empty card — Figma 19696:52701 (283×251 card, same shell as the list panel).
+   Figma geometry inside the card (owner repositioned 2026-12-16): label left 77px ·
+   top 88px (beside the dino's head); dino 113×115, right 16px · top 118px · bottom 18px.
+   Panel padding (13 10 16) + 1px border are subtracted below.
+   In-flow column (height:auto), no absolute positioning.
+   Type: Roboto 20 regular — owner-named 2026-12-16 (above the 16 floor). */
+header.pgs-figma-header .pgs-header-notif-clean {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+header.pgs-figma-header .pgs-header-notif-clean__label {
+  align-self: flex-start;
+  margin: 74px 0 0 66px;
   font-family: var(--pgs-header-font);
-  font-size: 14px;
-  font-weight: 500;
-  color: rgba(0, 0, 0, 0.65);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: normal;
+  color: #000;
   text-align: right;
+}
+
+header.pgs-figma-header .pgs-header-notif-clean__dino {
+  display: block;
+  width: 113px;
+  max-width: 40%;
+  height: auto;
+  /* label bottom ≈111 → dino top 118 (Figma) */
+  margin: 7px 6px 2px 0;
+  pointer-events: none;
+  user-select: none;
 }
 
 header.pgs-figma-header .pgs-header-notif-list {
@@ -1386,6 +1411,11 @@ header.pgs-figma-header .pgs-header-notif-row:focus-visible {
 header.pgs-figma-header .pgs-header-notif-row:hover .pgs-header-notif-row__title,
 header.pgs-figma-header .pgs-header-notif-row:focus-visible .pgs-header-notif-row__title {
   text-decoration: none;
+}
+
+/* NB-1: row with no destination — text only, no hover chip */
+header.pgs-figma-header .pgs-header-notif-row.is-static:hover {
+  background: transparent;
 }
 
 header.pgs-figma-header .pgs-header-notif-row:focus-visible {

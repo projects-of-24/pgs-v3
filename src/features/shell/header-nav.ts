@@ -124,9 +124,12 @@ export const HEADER_NAV = {
   /** Preview lab fake avatar (owner-supplied) */
   labAvatarSrc: "/assets/img/figma-header/lab-avatar.jpg",
   notifications: {
+    /** /notifications page retired 2026-12-15 — kept only as a constant; rows never link here. */
     href: "/notifications",
     ariaLabel: "Notifications",
     clearAllLabel: "Clear All",
+    /** NB-1 empty card copy (Figma 19696:52701). */
+    cleanLabel: "clean!",
     /** Figma 19070:15287 fixtures — full notifications domain later */
     fixtures: [
       { title: "mentor commented in feed", time: "1 hour ago" },

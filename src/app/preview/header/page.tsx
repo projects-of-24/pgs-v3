@@ -2,6 +2,7 @@
  * Preview QC — public header lab.
  * Default: fake logged-in (lab avatar) so avatar → Logout is QC-able.
  * ?loggedOut=1 → yellow login button.
+ * ?notif=empty → (fake login) empty bell card "clean!" + dino (NB-1).
  */
 import type { Viewport } from "next";
 import { LegacyPage } from "@/components/legacy-page";
@@ -73,10 +74,12 @@ export default async function HeaderPreviewPage({
       : HEADER_NAV.labAvatarSrc;
 
   const labFakeAuth = !forceLoggedOut && !realLoggedIn;
+  const notifParam = Array.isArray(params.notif) ? params.notif[0] : params.notif;
+  const labNotifEmpty = notifParam === "empty";
   const unreadCount =
     state && state.kind !== "anonymous"
       ? state.unreadCount
-      : labFakeAuth
+      : labFakeAuth && !labNotifEmpty
         ? 4
         : 0;
 
@@ -89,6 +92,7 @@ export default async function HeaderPreviewPage({
         avatarUrl={avatarUrl}
         unreadCount={unreadCount}
         labFakeAuth={labFakeAuth}
+        labNotifEmpty={labNotifEmpty}
         signedIn={studentState !== "anonymous"}
         notifications={
           state && state.kind !== "anonymous" ? state.notifications : []

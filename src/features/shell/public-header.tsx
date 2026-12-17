@@ -32,6 +32,8 @@ export type PublicHeaderProps = {
   /** Real notification rows (signed in). Lab fake auth shows Figma fixtures instead. */
   notifications?: StudentHeaderNotification[];
   univMeet?: UnivMeetPublic | { href: string; chips: Array<{ day: string; monthLine: string }> };
+  /** NB-1 lab only: with labFakeAuth, show the empty bell card instead of the Figma fixtures. */
+  labNotifEmpty?: boolean;
 };
 
 function BrandMark() {
@@ -132,6 +134,7 @@ export function PublicHeader({
   signedIn,
   notifications = [],
   univMeet,
+  labNotifEmpty = false,
 }: PublicHeaderProps) {
   const isSignedIn = signedIn ?? (Boolean(avatarUrl) || labFakeAuth);
   return (
@@ -188,7 +191,7 @@ export function PublicHeader({
                 signedIn={isSignedIn}
                 unreadCount={unreadCount}
                 notifications={notifications}
-                labFixtures={labFakeAuth}
+                labFixtures={labFakeAuth && !labNotifEmpty}
               />
 
               <AuthNavControl
