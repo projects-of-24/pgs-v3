@@ -33,6 +33,8 @@ import { CALL_LEAD_SOURCES, CALL_POPUP_NAMES, callPopupOf, isQuickCall, QUICK_CA
  * popup: "premium-journey-call", saved as PREMIUM JOURNEY QUICK CALL.
  * Schedule Now Call (17 Dec 2026): the same again from "Schedule Now" in the Meet + Greet card,
  * popup: "schedule-now-call", saved as SCHEDULE NOW CALL.
+ * Feed Book Appointment (17 Dec 2026): the same again from "Book Your Appointment today" in the Feed's #helpHub card,
+ * popup: "feed-book-appointment", saved as FEED BOOK APPOINTMENT.
  */
 const NOT_AVAILABLE = "Booking a call is not available right now. Please try again later.";
 

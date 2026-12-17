@@ -18,11 +18,13 @@ export const SCHOLARSHIP_CALL = "scholarship-call";
 export const PREMIUM_JOURNEY_CALL = "premium-journey-call";
 /** "Schedule Now" in the Meet + Greet card (USMLE, PLAB, AMC, non-medical Premium pages): the same popup and Zoho consultation (owner, 17 Dec 2026). */
 export const SCHEDULE_NOW_CALL = "schedule-now-call";
+/** "Book Your Appointment today" in the #helpHub card on the student Feed: the same popup and Zoho consultation (owner, 17 Dec 2026). */
+export const FEED_BOOK_APPOINTMENT = "feed-book-appointment";
 /** The call popups. Each has its own words row and lead source; all book the same Zoho consultation. */
-export const CALL_POPUPS = [QUICK_CALL, SCHOLARSHIP_CALL, PREMIUM_JOURNEY_CALL, SCHEDULE_NOW_CALL] as const;
+export const CALL_POPUPS = [QUICK_CALL, SCHOLARSHIP_CALL, PREMIUM_JOURNEY_CALL, SCHEDULE_NOW_CALL, FEED_BOOK_APPOINTMENT] as const;
 export type QuickCallKey = (typeof CALL_POPUPS)[number];
 
-/** Any call popup (Quick Call, Scholarship Call, Premium Journey Call or Schedule Now Call). */
+/** Any call popup (Quick Call, Scholarship Call, Premium Journey Call, Schedule Now Call or Feed Book Appointment). */
 export function isQuickCall(value: unknown): value is QuickCallKey {
   return (CALL_POPUPS as readonly unknown[]).includes(value);
 }
@@ -31,7 +33,8 @@ export const CALL_POPUP_NAMES: Record<QuickCallKey, string> = {
   "quick-call": "Quick call",
   "scholarship-call": "Scholarship call",
   "premium-journey-call": "Premium journey call",
-  "schedule-now-call": "Schedule now call"
+  "schedule-now-call": "Schedule now call",
+  "feed-book-appointment": "Feed book appointment"
 };
 
 /** call_leads.lead_source, call_bookings.call_from and the Zoho CRM Lead_Source. */
@@ -39,7 +42,8 @@ export const CALL_LEAD_SOURCES = {
   "quick-call": "QUICK CALL",
   "scholarship-call": "SCHOLARSHIP CALL",
   "premium-journey-call": "PREMIUM JOURNEY QUICK CALL",
-  "schedule-now-call": "SCHEDULE NOW CALL"
+  "schedule-now-call": "SCHEDULE NOW CALL",
+  "feed-book-appointment": "FEED BOOK APPOINTMENT"
 } as const satisfies Record<QuickCallKey, string>;
 export type CallLeadSource = (typeof CALL_LEAD_SOURCES)[QuickCallKey];
 
@@ -151,10 +155,16 @@ const SCHEDULE_NOW: Record<string, string> = {
   tagline: "Book a 15-minute call with a PGS expert. Pick a slot that suits you.",
   note: "meet an\nexpert"
 };
+/** Feed Book Appointment's own left side (the #helpHub card's words; the same as its migration rows). */
+const FEED_APPOINTMENT: Record<string, string> = {
+  tag: "#pgs #helpHub",
+  tagline: "The #pgs #helpHub is here to give you straight answers. Book a 15-minute call.",
+  note: "book your\nappointment"
+};
 
 export function quickCallDefaults(audience: Audience, popup: QuickCallKey = QUICK_CALL): PopupWords {
   const parts = quickCallParts(audience);
-  const own = audience === "premium" ? {} : popup === SCHOLARSHIP_CALL ? SCHOLARSHIP : popup === PREMIUM_JOURNEY_CALL ? PREMIUM_JOURNEY : popup === SCHEDULE_NOW_CALL ? SCHEDULE_NOW : {};
+  const own = audience === "premium" ? {} : popup === SCHOLARSHIP_CALL ? SCHOLARSHIP : popup === PREMIUM_JOURNEY_CALL ? PREMIUM_JOURNEY : popup === SCHEDULE_NOW_CALL ? SCHEDULE_NOW : popup === FEED_BOOK_APPOINTMENT ? FEED_APPOINTMENT : {};
   const all = { ...SHARED, ...own, ...BY_AUDIENCE[audience] };
   return {
     text: Object.fromEntries(parts.flatMap((part) => part.fields).map(({ name }) => [name, all[name] ?? ""])),

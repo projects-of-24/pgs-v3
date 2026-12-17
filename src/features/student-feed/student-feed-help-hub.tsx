@@ -3,8 +3,10 @@
  * Desktop Figma content `18375:11127` inside stroked frame `18375:10686` (~478×509).
  * Mobile: same structure; sizes = 70% of desktop (real values, no transform scale).
  *
- * Book appointment → popup / Zoho DEFERRED (button only, no destination).
+ * Book Your Appointment today → the Feed Book Appointment call popup (owner, 17 Dec 2026): the Quick Call screens
+ * and Zoho consultation, its leads saved as FEED BOOK APPOINTMENT (src/features/quick-call).
  */
+import { PopupButton } from "@/features/popups/popup-button";
 import "./student-feed-help-hub.css";
 
 export type StudentFeedHelpHubProps = {
@@ -34,10 +36,9 @@ export function StudentFeedHelpHub({ premiumActive = false }: StudentFeedHelpHub
               The #pgs #helpHub is here to give you straight answers.
             </mark>
           </p>
-          {/* Destination deferred — popup / Zoho (owner). */}
-          <button type="button" className="student-feed-help-hub__book">
+          <PopupButton popup="feed-book-appointment" className="student-feed-help-hub__book">
             Book Your Appointment today
-          </button>
+          </PopupButton>
         </div>
       </div>
     </section>

@@ -2,7 +2,7 @@
 export type PopupKey = "join-team" | "loan-check" | "apply-pgs" | "scholarship" | "medical-finance" | "financial-blueprint" | "partnership" | "rotation-enquiry" | "rotation-documents";
 
 /** Every popup a button can open: the form popups, and the call popups (their own screens, src/features/quick-call). */
-export type OpenablePopup = PopupKey | "quick-call" | "scholarship-call" | "premium-journey-call" | "schedule-now-call";
+export type OpenablePopup = PopupKey | "quick-call" | "scholarship-call" | "premium-journey-call" | "schedule-now-call" | "feed-book-appointment";
 
 export const POPUP_OPEN_EVENT = "pgs:popup-open";
 

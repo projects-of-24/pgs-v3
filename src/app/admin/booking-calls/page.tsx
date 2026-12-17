@@ -20,14 +20,15 @@ const TABS = { upcoming: "Upcoming", today: "Today", past: "Past", cancelled: "C
 type Tab = keyof typeof TABS;
 
 /** Which button the call was booked from (call_bookings.call_from, 16 Dec 2026). */
-const FROM = { all: "All", quick: "Quick call", journey: "Premium journey", schedule: "Schedule now", scholarship: "Scholarship call" } as const;
+const FROM = { all: "All", quick: "Quick call", journey: "Premium journey", schedule: "Schedule now", feed: "Feed appointment", scholarship: "Scholarship call" } as const;
 type From = keyof typeof FROM;
-const CALL_FROM: Record<Exclude<From, "all">, string> = { quick: "QUICK CALL", journey: "PREMIUM JOURNEY QUICK CALL", schedule: "SCHEDULE NOW CALL", scholarship: "SCHOLARSHIP CALL" };
-const FROM_LABEL: Record<string, string> = { "QUICK CALL": "Quick call", "PREMIUM JOURNEY QUICK CALL": "Premium journey", "SCHEDULE NOW CALL": "Schedule now", "SCHOLARSHIP CALL": "Scholarship call" };
+const CALL_FROM: Record<Exclude<From, "all">, string> = { quick: "QUICK CALL", journey: "PREMIUM JOURNEY QUICK CALL", schedule: "SCHEDULE NOW CALL", feed: "FEED BOOK APPOINTMENT", scholarship: "SCHOLARSHIP CALL" };
+const FROM_LABEL: Record<string, string> = { "QUICK CALL": "Quick call", "PREMIUM JOURNEY QUICK CALL": "Premium journey", "SCHEDULE NOW CALL": "Schedule now", "FEED BOOK APPOINTMENT": "Feed appointment", "SCHOLARSHIP CALL": "Scholarship call" };
 const FROM_CHIP: Record<string, { background: string; color: string }> = {
   "QUICK CALL": { background: "#e3eefb", color: "#123f73" },
   "PREMIUM JOURNEY QUICK CALL": { background: "#fdf0d5", color: "#7a4a00" },
   "SCHEDULE NOW CALL": { background: "#e0f5ec", color: "#0b5a3c" },
+  "FEED BOOK APPOINTMENT": { background: "#fde4ec", color: "#8a1840" },
   "SCHOLARSHIP CALL": { background: "#ece0fb", color: "#4b1d8c" }
 };
 
@@ -145,7 +146,7 @@ export default async function BookingCallsPage({ searchParams }: { searchParams:
       <AdminPageHeader
         eyebrow="Super Admin · Booking Calls"
         title="Booking Calls"
-        description="Quick calls, Premium journey calls, Schedule now calls and scholarship calls booked through Zoho Bookings. Times are in India time (IST). Join shows from 15 minutes before a call; refresh the page to see it."
+        description="Quick calls, Premium journey calls, Schedule now calls, Feed appointments and scholarship calls booked through Zoho Bookings. Times are in India time (IST). Join shows from 15 minutes before a call; refresh the page to see it."
         actions={<SyncButton />}
       />
       <nav className="ops-tabs" aria-label="Calls">
@@ -169,7 +170,7 @@ export default async function BookingCallsPage({ searchParams }: { searchParams:
         q ? (
           <p className="ops-empty">No {TABS[tab].toLowerCase()} calls match “{q}”.</p>
         ) : (
-          <p className="ops-empty">No {TABS[tab].toLowerCase()} {from === "all" ? "" : `${FROM[from].toLowerCase()} `}calls. Calls appear here when someone books a slot from “Set Up a Quick Call”, “Schedule Now” or “Book Your Free Scholarship Call”.</p>
+          <p className="ops-empty">No {TABS[tab].toLowerCase()} {from === "all" ? "" : `${FROM[from].toLowerCase()} `}calls. Calls appear here when someone books a slot from “Set Up a Quick Call”, “Schedule Now”, “Book Your Appointment today” (Feed) or “Book Your Free Scholarship Call”.</p>
         )
       ) : (
         <div className="ops-table-wrap">

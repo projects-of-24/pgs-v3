@@ -20,6 +20,7 @@ const CALL_POPUP_WHERE: Record<QuickCallKey, string> = {
   "quick-call": "Opens from “Set Up a Quick Call” on the Premium, USMLE, PLAB, AMC, non-medical and Explore Countries pages, and from “Book a free 15min clarity call” in the other popups.",
   "scholarship-call": "Opens from “Book Your Free Scholarship Call” on the Scholarship page. The same screens and Zoho calendar as Quick call; its leads are saved as SCHOLARSHIP CALL.",
   "premium-journey-call": "Opens from “Start Your #purplePremium Journey” on the Non-Medical Premium page. The same screens and Zoho calendar as Quick call; its leads are saved as PREMIUM JOURNEY QUICK CALL.",
+  "feed-book-appointment": "Opens from “Book Your Appointment today” in the #helpHub card on the student Feed (not shown to Premium students). The same screens and Zoho calendar as Quick call; its leads are saved as FEED BOOK APPOINTMENT.",
   "schedule-now-call": "Opens from “Schedule Now” in the Meet + Greet card (“Got questions about #purplePremium?”) on the USMLE, PLAB, AMC and non-medical Premium pages. The same screens and Zoho calendar as Quick call; its leads are saved as SCHEDULE NOW CALL."
 };
 

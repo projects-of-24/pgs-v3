@@ -88,6 +88,20 @@ describe("premium journey call", () => {
   });
 });
 
+describe("feed book appointment", () => {
+  it("is a call popup with its own lead source", () => {
+    expect(isQuickCall("feed-book-appointment")).toBe(true);
+    expect(CALL_LEAD_SOURCES["feed-book-appointment"]).toBe("FEED BOOK APPOINTMENT");
+    expect(callPopupOf("FEED BOOK APPOINTMENT")).toBe("feed-book-appointment");
+  });
+
+  it("has its own left side, valid for every audience; Premium keeps the Premium words", () => {
+    for (const audience of AUDIENCE_KEYS) expect(checkQuickCallText(audience, quickCallDefaults(audience, "feed-book-appointment")).errors).toEqual({});
+    expect(quickCallWords("anonymous", null, "feed-book-appointment").tag).toBe("#pgs #helpHub");
+    expect(quickCallWords("premium", null, "feed-book-appointment").tag).toBe("#purplepremium");
+  });
+});
+
 describe("schedule now call", () => {
   it("is a call popup with its own lead source", () => {
     expect(isQuickCall("schedule-now-call")).toBe(true);

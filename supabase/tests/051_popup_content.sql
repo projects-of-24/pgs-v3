@@ -22,9 +22,9 @@ select ok(
       or has_table_privilege('authenticated', format('public.%I', tablename), 'delete'))),
   'nobody adds or removes rows'
 );
-select is((select count(*)::int from public.popup_content_not_loggedin), 13, 'one row per popup, all four call popups included (not logged in)');
-select is((select count(*)::int from public.popup_content_loggedin), 13, 'one row per popup, all four call popups included (Standard)');
-select is((select count(*)::int from public.popup_content_premium), 13, 'one row per popup, all four call popups included (Premium)');
+select is((select count(*)::int from public.popup_content_not_loggedin), 14, 'one row per popup, all five call popups included (not logged in)');
+select is((select count(*)::int from public.popup_content_loggedin), 14, 'one row per popup, all five call popups included (Standard)');
+select is((select count(*)::int from public.popup_content_premium), 14, 'one row per popup, all five call popups included (Premium)');
 select is(
   (select show_switch_question from public.popup_content_not_loggedin where popup = 'join-team'),
   false, 'a part a popup does not have stays hidden'
