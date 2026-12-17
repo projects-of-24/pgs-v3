@@ -1124,6 +1124,10 @@ main[data-legacy-page] {
 .developer-profile-layout .pgs-profile-row > label { color:#000; font-size:24px; font-weight:500; line-height:1.05; }
 .developer-profile-layout .pgs-profile-row input,.developer-profile-layout .pgs-profile-row select,.developer-profile-layout .pgs-profile-row textarea { min-height:36px; padding:7px; border:1px solid rgba(0,0,0,.2); border-radius:0; background:#fff; font-size:13px; }
 .developer-profile-layout .btn-purple { margin-top:16px; border-radius:5px; background:#2489ff; }
+/* My profile → Change password (pop-up with an emailed code, src/features/login/change-password-dialog.tsx) */
+.developer-profile-layout .pgs-profile-change-password { width:544px; max-width:100%; margin:24px auto 0; padding-top:20px; border-top:1px solid rgba(0,0,0,.2); }
+.developer-profile-layout .pgs-profile-change-password button { min-height:44px; padding:0 22px; border:1px solid #7a2ee0; border-radius:5px; background:#fff; color:#7a2ee0; font-size:16px; font-weight:700; cursor:pointer; }
+.developer-profile-layout .pgs-profile-change-password button:hover,.developer-profile-layout .pgs-profile-change-password button:focus-visible { background:#f6f0ff; }
 .developer-saved-layout { margin-top:54px; }
 .developer-saved-layout > h1 { margin:0 0 35px; color:#000; font-size:64px; font-weight:400; line-height:1; }
 .developer-saved-section { margin-bottom:58px; }

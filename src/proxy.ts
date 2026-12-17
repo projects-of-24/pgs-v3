@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { authCookieDomain, resolveStaffHost, staffHostRootPath } from "@/lib/staff-hosts";
+import { authCookieOptions, SESSION_ONLY_COOKIE } from "@/lib/login-session";
 
 const legacyControllers: Record<string, string> = {
   about: "/about", change_password: "/change_password", contact: "/contact",
@@ -139,6 +140,7 @@ export async function proxy(request: NextRequest) {
     request: { headers: requestHeaders }
   });
   const cookieDomain = authCookieDomain(request.nextUrl.hostname);
+  const sessionOnly = request.cookies.has(SESSION_ONLY_COOKIE);
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   let authenticated = false;
@@ -151,10 +153,11 @@ export async function proxy(request: NextRequest) {
           request: { headers: requestHeaders }
         });
         values.forEach(({ name, value, options }) => {
+          const kept = authCookieOptions(name, value, options, sessionOnly);
           response.cookies.set(
             name,
             value,
-            cookieDomain ? { ...options, domain: cookieDomain } : options
+            cookieDomain ? { ...kept, domain: cookieDomain } : kept
           );
         });
         Object.entries(headers).forEach(([name, value]) => response.headers.set(name, value));

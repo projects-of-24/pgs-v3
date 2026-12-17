@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import { StudioLogin } from "@/components/studio-login";
+import { StaffLoginPage } from "@/features/login/staff-login-page";
 import { getAuthenticatedUser, safeNext } from "@/lib/auth";
 import { getStaffContext } from "@/lib/staff-auth";
 
@@ -38,5 +38,6 @@ export default async function StudioLoginPage({
       ? "Sign in with an active staff Studio account."
       : "";
 
-  return <StudioLogin redirectPath={redirectPath} initialMessage={initialMessage} />;
+  // Admin sign in (approved canvas, 17 Dec 2026): password, then the emailed code.
+  return <StaffLoginPage surface="studio" role="admin" redirect={redirectPath} notice={initialMessage || undefined} forgotHref="/studio/forgot-password" />;
 }

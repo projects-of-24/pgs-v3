@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import { StudioLogin } from "@/components/studio-login";
+import { StaffLoginPage } from "@/features/login/staff-login-page";
 import { getAuthenticatedUser } from "@/lib/auth";
 import { getStaffContext } from "@/lib/staff-auth";
 
@@ -34,16 +34,6 @@ export default async function WorkspaceLoginPage({
       ? "Sign in with an active staff Workspace account."
       : "";
 
-  return (
-    <StudioLogin
-      redirectPath="/workspace"
-      initialMessage={initialMessage}
-      surface="workspace"
-      formTitle="Sign in to PGS Workspace"
-      formLead="Use your staff account. Access is granted in User Management."
-      brandTitle="Mentor-Student Workspace"
-      brandLead="Manage students, assignments, progress and content in one place."
-      footerLabel="PGS Workspace"
-    />
-  );
+  // Mentor sign in (approved canvas, 17 Dec 2026): password, then the emailed code.
+  return <StaffLoginPage surface="workspace" role="mentor" notice={initialMessage || undefined} forgotHref="/workspace/forgot-password" />;
 }

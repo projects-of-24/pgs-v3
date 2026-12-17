@@ -954,10 +954,10 @@ html.operations-session body {
 
 .operations-root[data-operations-product="true"] .ops-profile-form.ops-card {
   box-sizing: border-box;
-  width: 50%;
+  width: min(100%, 880px);
   max-width: 100%;
   margin: 0;
-  padding: 28px 32px 24px;
+  padding: 36px 40px 32px;
   border: 1px solid var(--operations-header-border);
   border-radius: 12px;
   background: var(--operations-card);
@@ -982,14 +982,14 @@ html.operations-session body {
 .operations-root[data-operations-product="true"] .ops-profile-avatar-wrap {
   position: relative;
   flex-shrink: 0;
-  width: 104px;
-  height: 104px;
+  width: 120px;
+  height: 120px;
 }
 
 .operations-root[data-operations-product="true"] .ops-profile-avatar-frame {
   box-sizing: border-box;
-  width: 104px;
-  height: 104px;
+  width: 120px;
+  height: 120px;
   padding: 0;
   border: 0;
   border-radius: 999px;
@@ -1410,6 +1410,27 @@ html.operations-session body {
 
 .operations-root[data-operations-product="true"] .ops-profile-save:focus-visible {
   outline: 2px solid var(--operations-brand);
+  outline-offset: 2px;
+}
+
+/* My profile → Change password (opens src/features/login/change-password-dialog.tsx) */
+.operations-root[data-operations-product="true"] .ops-profile-change-password {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--operations-brand);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--operations-brand);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.operations-root[data-operations-product="true"] .ops-profile-change-password:hover,
+.operations-root[data-operations-product="true"] .ops-profile-change-password:focus-visible {
+  background: #f6f0ff;
   outline-offset: 2px;
 }
 

@@ -31,6 +31,7 @@ export default async function AdminProfilePage() {
         avatarUrl={avatarUrl}
         roleLabel={operationsRoleLabel(context.roles)}
         status={context.status}
+        surface="studio"
       />
     </div>
   );

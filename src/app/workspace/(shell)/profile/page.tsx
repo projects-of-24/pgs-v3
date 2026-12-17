@@ -41,6 +41,7 @@ export default async function WorkspaceProfilePage() {
           avatarUrl={avatarUrl}
           roleLabel={operationsRoleLabel(context.roles)}
           status={context.status}
+          surface="workspace"
         />
       </div>
     </div>

@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import Script from "next/script";
 import type { ReactNode } from "react";
 import { StudentSidebarStateProvider } from "@/components/student-sidebar-state-provider";
+import { StudentLoginHost } from "@/features/login/student-login-popup";
 import { PopupHost } from "@/features/popups/popup-host";
 import "./globals.css";
 
@@ -16,6 +17,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   /** Preview labs + Workspace shell: no Hostinger main.js / anime driver. */
   const isPreviewLab = pathname.startsWith("/preview");
   const isWorkspaceSurface = pathname === "/workspace" || pathname.startsWith("/workspace/");
+  /** Staff sign-in pages have their own form; no student popup there. */
+  const isStaffSignIn = pathname.startsWith("/studio/");
   /**
    * OWN-LINK: routes on the owned split (1:1 copy of Hostinger style.css +
    * responsive.css, decisions 27/32). Every route not listed stays on Hostinger.
@@ -124,6 +127,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         >
         <StudentSidebarStateProvider>{children}</StudentSidebarStateProvider>
         {!isWorkspaceSurface ? <PopupHost /> : null}
+        {!isWorkspaceSurface && !isStaffSignIn ? <StudentLoginHost /> : null}
         {!skipLegacyChromeScripts ? (
           <>
             <Script src="/assets/js/jquery.js" strategy="beforeInteractive" />

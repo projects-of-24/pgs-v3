@@ -90,7 +90,7 @@ export function OperationsActorMenu({
             My Profile
           </Link>
           <Link
-            href="/studio/change-password"
+            href="/studio/profile?changePassword=1"
             role="menuitem"
             className="ops-chrome-account-menu-item"
             onClick={() => setOpen(false)}

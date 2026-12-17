@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { Bell, ChevronDown, LogOut, UserRound } from "lucide-react";
+import { Bell, ChevronDown, KeyRound, LogOut, UserRound } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { OperationsStaffSearch } from "@/components/operations-staff-search";
 import { signOutAndNavigate } from "@/lib/logout-navigation";
@@ -110,7 +110,16 @@ export function WorkspaceHeader({
                   onClick={() => setOpen(false)}
                 >
                   <UserRound aria-hidden="true" />
-                  My Profile
+                  Edit Profile
+                </Link>
+                <Link
+                  href="/workspace/profile?changePassword=1"
+                  role="menuitem"
+                  className={styles.menuItem}
+                  onClick={() => setOpen(false)}
+                >
+                  <KeyRound aria-hidden="true" />
+                  Change Password
                 </Link>
                 <div className={styles.menuSep} role="separator" />
                 <button

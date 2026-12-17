@@ -1,4 +1,4 @@
-import { StaffForgotPassword } from "@/components/staff-forgot-password";
+import { StaffLoginPage } from "@/features/login/staff-login-page";
 
 export const dynamic = "force-dynamic";
 
@@ -7,7 +7,7 @@ export const metadata = {
   description: "Reset your PGS Studio staff password."
 };
 
-/** Staff Studio forgot password — not student `/forgot_password`. */
+/** Staff Studio forgot password: email → emailed code → new password → signed in. Not student `/forgot_password`. */
 export default function StudioForgotPasswordPage() {
-  return <StaffForgotPassword surface="studio" />;
+  return <StaffLoginPage surface="studio" role="admin" mode="forgot" signInHref="/studio/login" />;
 }

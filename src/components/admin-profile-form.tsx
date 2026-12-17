@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Camera } from "lucide-react";
 import { OpsProfileWebcamCapture } from "@/components/ops-profile-webcam-capture";
+import { ChangePasswordButton } from "@/features/login/change-password-dialog";
 
 function statusLabel(status: string): string {
   if (status === "active") return "Active";
@@ -17,13 +18,16 @@ export function AdminProfileForm({
   email,
   avatarUrl = null,
   roleLabel,
-  status
+  status,
+  surface = "studio"
 }: {
   displayName: string;
   email: string;
   avatarUrl?: string | null;
   roleLabel: string;
   status: string;
+  /** Change password: the emailed code comes from this door (studio = Admin, workspace = Mentor). */
+  surface?: "studio" | "workspace";
 }) {
   const router = useRouter();
   const pickerId = useId();
@@ -229,6 +233,11 @@ export function AdminProfileForm({
         <p role="status" className="ops-profile-status">
           {message}
         </p>
+        <ChangePasswordButton
+          surface={surface}
+          role={surface === "workspace" ? "mentor" : "admin"}
+          className="ops-profile-change-password"
+        />
         <button type="submit" className="ops-profile-save" disabled={busy}>
           {busy ? "Saving…" : "Save Changes"}
         </button>

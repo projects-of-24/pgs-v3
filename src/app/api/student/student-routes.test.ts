@@ -30,110 +30,14 @@ const jsonRequest = (url: string, body: object) => new Request(url, { method: "P
 describe("auth and normal student route contracts", () => {
   beforeEach(() => { vi.clearAllMocks(); getUser.mockResolvedValue({ data: { user: { id: "student-a", email: "a@example.test" } } }); });
 
-  it("logs in and preserves a safe redirect", async () => {
-    signInWithPassword.mockResolvedValue({ data: { user: { id: "student-a", email: "a@example.test" } }, error: null });
-    const response = await login(jsonRequest("http://localhost/api/auth/login", { email: "A@example.test", password: "correct", redirect: "/saved" }));
-    expect(response.status).toBe(200); expect(await response.json()).toMatchObject({ redirect: "/saved" });
-    expect(signInWithPassword).toHaveBeenCalledWith({ email: "a@example.test", password: "correct" });
-  });
-
-  it("returns a generic wrong-password response", async () => {
-    signInWithPassword.mockResolvedValue({ data: { user: null }, error: { message: "Invalid login credentials" } });
-    const response = await login(jsonRequest("http://localhost/api/auth/login", { email: "a@example.test", password: "wrong" }));
-    expect(response.status).toBe(401); expect((await response.json()).message).toBe("Invalid email or password.");
-  });
-
-  it("rejects student accounts on Studio login", async () => {
-    signInWithPassword.mockResolvedValue({ data: { user: { id: "student-a", email: "a@example.test" } }, error: null });
-    const response = await login(jsonRequest("http://localhost/api/auth/login", { email: "a@example.test", password: "correct", surface: "studio", redirect: "/ops" }));
-    expect(response.status).toBe(403);
-    expect((await response.json()).message).toMatch(/Students are not allowed/i);
-    expect(signOut).toHaveBeenCalled();
-  });
-
-  it("rejects student accounts on Workspace login", async () => {
-    signInWithPassword.mockResolvedValue({ data: { user: { id: "student-a", email: "a@example.test" } }, error: null });
-    const response = await login(
-      jsonRequest("http://localhost/api/auth/login", {
-        email: "a@example.test",
-        password: "correct",
-        surface: "workspace",
-        redirect: "/ops"
-      })
-    );
-    expect(response.status).toBe(403);
-    expect((await response.json()).message).toMatch(/Students are not allowed/i);
-    expect(signOut).toHaveBeenCalled();
-  });
-
-  it("rejects staff accounts on student login", async () => {
-    const { getStaffContextForUser } = await import("@/lib/staff-auth");
-    vi.mocked(getStaffContextForUser).mockResolvedValueOnce({
-      user: { id: "sa-1", email: "sa@example.test" },
-      displayName: "SA",
-      status: "active",
-      roles: ["super_admin"],
-      permissions: new Set(["staff.read"])
-    } as never);
-    signInWithPassword.mockResolvedValue({ data: { user: { id: "sa-1", email: "sa@example.test" } }, error: null });
-    const response = await login(jsonRequest("http://localhost/api/auth/login", { email: "sa@example.test", password: "correct", surface: "student", redirect: "/student/dashboard" }));
-    expect(response.status).toBe(403);
-    expect((await response.json()).message).toMatch(/can't sign in here/i);
-    expect(signOut).toHaveBeenCalled();
-  });
-
-  it("student login strips Ops redirects", async () => {
-    signInWithPassword.mockResolvedValue({ data: { user: { id: "student-a", email: "a@example.test" } }, error: null });
-    const { getStaffContextForUser } = await import("@/lib/staff-auth");
-    vi.mocked(getStaffContextForUser).mockResolvedValueOnce(null);
-    const response = await login(jsonRequest("http://localhost/api/auth/login", { email: "a@example.test", password: "correct", surface: "student", redirect: "/ops/students" }));
-    expect(response.status).toBe(200);
-    expect(await response.json()).toMatchObject({ redirect: "/student/dashboard" });
-  });
-
-  it("sends staff Studio login to /ops", async () => {
-    const { getStaffContextForUser } = await import("@/lib/staff-auth");
-    vi.mocked(getStaffContextForUser).mockResolvedValueOnce({
-      user: { id: "sa-1", email: "sa@example.test" },
-      displayName: "SA",
-      status: "active",
-      roles: ["super_admin"],
-      permissions: new Set(["staff.read"])
-    } as never);
-    signInWithPassword.mockResolvedValue({ data: { user: { id: "sa-1", email: "sa@example.test" } }, error: null });
-    const response = await login(jsonRequest("http://localhost/api/auth/login", { email: "sa@example.test", password: "correct", surface: "studio", redirect: "/ops" }));
-    expect(response.status).toBe(200);
-    expect(await response.json()).toMatchObject({ ok: true, redirect: "/ops" });
-  });
-
-  it("sends staff Workspace login to /workspace (never /ops)", async () => {
-    const { getStaffContextForUser } = await import("@/lib/staff-auth");
-    vi.mocked(getStaffContextForUser).mockResolvedValueOnce({
-      user: { id: "sa-1", email: "sa@example.test" },
-      displayName: "SA",
-      status: "active",
-      roles: ["super_admin"],
-      permissions: new Set(["staff.read"])
-    } as never);
-    signInWithPassword.mockResolvedValue({ data: { user: { id: "sa-1", email: "sa@example.test" } }, error: null });
-    const response = await login(
-      jsonRequest("http://localhost/api/auth/login", {
-        email: "sa@example.test",
-        password: "correct",
-        surface: "workspace",
-        redirect: "/ops"
-      })
-    );
-    expect(response.status).toBe(200);
-    expect(await response.json()).toMatchObject({ ok: true, redirect: "/workspace" });
-  });
-
-  it("uses Supabase signup with an email-verification callback", async () => {
-    signUp.mockResolvedValue({ data: { session: null }, error: null });
-    const response = await register(jsonRequest("http://localhost/api/auth/register", { email: "new@example.test", password: "strongpass", confirm_password: "strongpass" }));
-    expect(response.status).toBe(200);
-    expect(signUp.mock.calls[0][0].options.data).toEqual({ pgs_context: "student" });
-    expect(signUp.mock.calls[0][0].options.emailRedirectTo).toContain("/auth/callback?next=%2Fsingup");
+  it("retires password-only log in and sign up (sign-in codes: src/lib/login-code-server.ts)", async () => {
+    const loginResponse = await login();
+    expect(loginResponse.status).toBe(410);
+    expect((await loginResponse.json()).message).toMatch(/code to your email/i);
+    const registerResponse = await register();
+    expect(registerResponse.status).toBe(410);
+    expect(signInWithPassword).not.toHaveBeenCalled();
+    expect(signUp).not.toHaveBeenCalled();
   });
 
   it("uses Supabase recovery and logout without legacy tokens", async () => {

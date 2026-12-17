@@ -33,7 +33,7 @@
 }
 
 .page :global(.ops-profile-form.ops-card) {
-  width: min(100%, 40rem) !important;
+  width: min(100%, 880px) !important;
   max-width: 100% !important;
   padding: 32px 36px 28px !important;
   gap: 28px !important;
@@ -82,7 +82,8 @@
 }
 
 .page :global(.ops-profile-field input),
-.page :global(.ops-profile-actions button[type="submit"]) {
+.page :global(.ops-profile-actions button[type="submit"]),
+.page :global(.ops-profile-change-password) {
   min-height: 48px !important;
   font-size: 1.125rem !important;
 }
