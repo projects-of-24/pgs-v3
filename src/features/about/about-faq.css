@@ -185,6 +185,13 @@
   border-bottom: 0;
 }
 
+/* SEO-3: closed rows now carry real answers — padding can't shrink in a 0fr row, so a line peeked through.
+   Closed = no padding + hidden (also matches aria-hidden for screen readers). */
+.about-faq__answer-wrap:not(.is-open) .about-faq__answer {
+  padding-block: 0;
+  visibility: hidden;
+}
+
 .about-faq__answer {
   margin: 0;
   padding: 0 0 19.2px;

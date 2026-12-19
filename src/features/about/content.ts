@@ -1,4 +1,5 @@
 /** About Us fixtures — A1+. Desktop `17057:13203` · mobile `508:8361`. */
+import { type SiteFaqId, siteFaq } from "@/lib/site-faq";
 
 export const ABOUT_HERO = {
   /** Mobile opening column (Figma `508:8370`). Desktop intro lands in A2. */
@@ -456,11 +457,23 @@ export const ABOUT_OUTRO = {
 type AboutFaqItem = { question: string; answer: string };
 type AboutFaqTab = { id: string; label: string; items: AboutFaqItem[] };
 
+/** Figma rows are numbered ("1. …") per tab. */
+function numberedFaq(ids: readonly SiteFaqId[]): AboutFaqItem[] {
+  return siteFaq(ids).map((item, i) => ({ question: `${i + 1}. ${item.question}`, answer: item.answer }));
+}
+
 /**
- * A13 — FAQ. Desk `17057:14559` · mob `517:6340`.
- * Programme Details = Figma desk rows. Learning / Refund empty (no invent).
- * Q2 answer empty (closed in Figma). Desk Q2 kept; mob scholarship paste ignored.
+ * A13 — FAQ. Desk `17057:14559` · mob `517:6340`. Tab labels = Figma.
+ * SEO-3 (2026-12-03): rows = owner-approved site FAQ (src/lib/site-faq.ts). The Figma placeholder rows
+ * ("Who is this program for?" medical copy + empty Q2) were replaced. Refund tab stays empty until the
+ * owner's refund policy exists (no invent).
  */
+export const ABOUT_FAQ_TAB_IDS = {
+  "programme-details": ["what-is-pgs", "short-long-term", "countries", "funding", "contact"],
+  learning: ["webinars", "document-portal", "study-with-ai"],
+  refund: []
+} as const satisfies Record<string, readonly SiteFaqId[]>;
+
 export const ABOUT_FAQ: {
   heading: string;
   plusIconSrc: string;
@@ -475,31 +488,8 @@ export const ABOUT_FAQ: {
   defaultTabId: "programme-details",
   defaultOpenIndex: 0,
   tabs: [
-    {
-      id: "programme-details",
-      label: "Programme Details",
-      items: [
-        {
-          question: "1. Who is this program for?",
-          answer:
-            "This program is aimed at medical professionals and students, who wish to get a global exposure and also can use as a valuable addition to your CV."
-        },
-        {
-          question:
-            "2. What kind of certification will I get after completion of this course?",
-          answer: ""
-        }
-      ]
-    },
-    {
-      id: "learning",
-      label: "Programme Learning Experience",
-      items: []
-    },
-    {
-      id: "refund",
-      label: "Refund Policy/Financials",
-      items: []
-    }
+    { id: "programme-details", label: "Programme Details", items: numberedFaq(ABOUT_FAQ_TAB_IDS["programme-details"]) },
+    { id: "learning", label: "Programme Learning Experience", items: numberedFaq(ABOUT_FAQ_TAB_IDS.learning) },
+    { id: "refund", label: "Refund Policy/Financials", items: numberedFaq(ABOUT_FAQ_TAB_IDS.refund) }
   ]
 };

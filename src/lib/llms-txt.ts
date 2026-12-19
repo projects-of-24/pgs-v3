@@ -11,6 +11,7 @@ import {
   SITE_NAME,
   SITEMAP_ROUTES
 } from "@/lib/public-site";
+import { SITE_FAQ } from "@/lib/site-faq";
 
 const SECTIONS: Array<{ heading: string; routes: readonly string[] }> = [
   { heading: "About", routes: ["/", "/about"] },
@@ -61,6 +62,9 @@ export function buildLlmsTxt(): string {
     "",
     ...SECTIONS.flatMap((section) => [`## ${section.heading}`, "", ...section.routes.map(line), ""]),
     ...(missing.length ? ["## Other pages", "", ...missing.map(line), ""] : []),
+    "## FAQ",
+    "",
+    ...SITE_FAQ.flatMap((item) => [`### ${item.question}`, "", item.answer, ""]),
     "## Contact",
     "",
     ...ORGANIZATION.emails.map((email) => `- Email: ${email}`),
