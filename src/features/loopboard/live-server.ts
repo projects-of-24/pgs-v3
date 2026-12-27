@@ -21,6 +21,7 @@ import { logServerError } from "@/lib/server-security";
 import {
   CARD_ACCENTS,
   COLUMN_KEYS,
+  COLUMN_TITLES,
   type Board,
   type Card,
   type CardAccent,
@@ -45,6 +46,7 @@ type DocRow = {
   superseded_at: string | null; archived_at: string | null; purged_at: string | null;
 };
 type CommentRow = { id: string; task_id: string; author_id: string; body: string; created_at: string };
+type MoveRow = { event_id: string; task_id: string; from_key: string; to_key: string; reason: string; mover: string; moved_at: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const isUuid = (value: unknown): value is string => typeof value === "string" && UUID.test(value);
@@ -82,11 +84,15 @@ function docStatus(qc: string): DocStatus {
 }
 
 export async function loadLiveBoard(client: SupabaseClient, studentId: string): Promise<Board> {
-  const [columnsRes, tasksRes, commentsRes] = await Promise.all([
+  const [columnsRes, tasksRes, commentsRes, movesRes] = await Promise.all([
     client.from("student_board_columns").select("id,key,title,sort_order,student_can_drop").eq("student_id", studentId).order("sort_order"),
     client.from("student_tasks").select("id,column_id,title,details,sort_order,accent,document_requirement_id,created_at,updated_at").eq("student_id", studentId).order("sort_order"),
-    client.from("workspace_comments").select("id,task_id,author_id,body,created_at").eq("student_id", studentId).not("task_id", "is", null).order("created_at")
+    client.from("workspace_comments").select("id,task_id,author_id,body,created_at").eq("student_id", studentId).not("task_id", "is", null).order("created_at"),
+    // LB-4b: card moves come from audit_events through a scoped reader (no actor ids).
+    client.rpc("loopboard_task_moves", { target_student: studentId })
   ]);
+  if (movesRes.error) logServerError("loopboard.moves.load", movesRes.error);
+  const moveRows = (movesRes.data ?? []) as MoveRow[];
   const columnRows = (columnsRes.data ?? []) as ColumnRow[];
   const taskRows = (tasksRes.data ?? []) as TaskRow[];
   const commentRows = (commentsRes.data ?? []) as CommentRow[];
@@ -144,6 +150,20 @@ export async function loadLiveBoard(client: SupabaseClient, studentId: string): 
           text: d.status === "approved" ? `Approved v${d.version}` : `Changes requested on v${d.version}`, status: d.status, versionId: d.id
         });
       }
+    }
+    for (const m of moveRows.filter((row) => row.task_id === task.id)) {
+      if (!isColumnKey(m.from_key) || !isColumnKey(m.to_key)) continue;
+      const route = `moved ${COLUMN_TITLES[m.from_key]} → ${COLUMN_TITLES[m.to_key]}`;
+      const why = m.reason === "submitted" ? "Submitted for review · " : m.reason === "approved" ? "Approved · " : "";
+      const role = m.mover === "student" ? "student" : m.mover === "mentor" ? "mentor" : "system";
+      timeline.push({
+        id: `${m.event_id}:move`,
+        at: m.moved_at,
+        kind: "move",
+        actorName: role === "student" ? "Student" : role === "mentor" ? "Mentor" : "Loopboard",
+        actorRole: role,
+        text: `${why}${route}`
+      });
     }
     for (const c of commentRows.filter((row) => row.task_id === task.id)) {
       const fromStudent = c.author_id === studentId;

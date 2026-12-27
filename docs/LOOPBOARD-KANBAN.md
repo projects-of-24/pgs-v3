@@ -64,7 +64,9 @@ LB-LAB  /preview/loopboard: in-memory lab, student/mentor toggle        BUILT, o
 LB-0    this doc                                                         DONE
 LB-3    migration 20261227120000_lb3_loopboard_rules.sql + pgTAP 028    LOCAL PASS, not applied to preview/live
 LB-4    /preview/loopboard-live on real tables: student + staff APIs      LOCAL PASS (browser flow), not on preview/live
-LB-4b   card thread UI (comments + versions + moves)
+LB-4b   card moves in the thread: audit_events trigger + loopboard_task_moves  LOCAL PASS (pgTAP 029 11/11, browser flow)
+         migration 20261227130000_lb4b_loopboard_move_log.sql; card-panel look still waits on owner Figma
+WS-LOOP v1 /workspace/loopboard shows the assigned student's board            LOCAL PASS
 LB-5    realtime + mentor notification
 UYD-TABS #defaultDocs / #docsFromLoopboard (locked page, own gate)
 LB-6    Workspace global Loopboard (WS-LOOP)
