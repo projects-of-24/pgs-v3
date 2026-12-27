@@ -114,7 +114,11 @@ export const OWNED_SPLIT_ROUTES: ReadonlySet<string> = new Set([
   "/countriesnz",
   "/countriesothers",
   /* CV Ready H-R pass 2 (2026-10-11) — preview only; live joins at HR-cvready-3 */
-  "/preview/cvreadyprogram"
+  "/preview/cvreadyprogram",
+  /* LB-LAB (2026-12-26, owner "make live … with a preview"): Loopboard lab — owned CSS only, no Hostinger */
+  "/preview/loopboard",
+  /* LB-4 (2026-12-27): Loopboard on the real database — same owned CSS as the lab */
+  "/preview/loopboard-live"
 ]);
 
 /**
@@ -198,7 +202,11 @@ export const ZOOM_FREE_ROUTES: ReadonlySet<string> = new Set<string>([
   "/unitieup",
   "/student/dashboard",
   "/feed_track_progress",
-  "/upload_your_doc"
+  "/upload_your_doc",
+  /* LB-LAB (2026-12-26): Loopboard lab is built zoom-free from day one */
+  "/preview/loopboard",
+  /* LB-4 (2026-12-27): live Loopboard, zoom-free like the lab */
+  "/preview/loopboard-live",
 ]);
 
 export type DocumentProfile = {

@@ -1,0 +1,713 @@
+"use client";
+
+/**
+ * LB-LAB client — Loopboard board + card drawer + #docsFromLoopboard mirror.
+ * Same rules file as the server (rules.ts): the UI uses it to grey out blocked
+ * columns and move optimistically; the server re-checks every action.
+ */
+import {
+  closestCorners,
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  useDroppable,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragStartEvent
+} from "@dnd-kit/core";
+import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  canMove,
+  CARD_ACCENTS,
+  cardDocState,
+  cardsIn,
+  COLUMN_TITLES,
+  latestDoc,
+  moveCard,
+  type Actor,
+  type Board,
+  type Card,
+  type CardAccent,
+  type CardDocState,
+  type Column,
+  type ColumnKey,
+  type DocStatus,
+  type DocVersion,
+  type Role
+} from "./rules";
+import "./loopboard-lab.css";
+
+const LAB_API = "/api/preview/loopboard";
+/** Which API the board talks to: the in-memory lab, or the real student / staff Loopboard route (LB-4). */
+const ApiContext = createContext(LAB_API);
+const ACTORS: Record<Role, Actor> = {
+  student: { role: "student", name: "Student (lab)" },
+  mentor: { role: "mentor", name: "Mentor (lab)" }
+};
+
+const STATE_LABEL: Record<CardDocState, string> = {
+  none: "",
+  needed: "Doc needed",
+  in_review: "In review",
+  changes_requested: "Changes requested",
+  approved: "Approved"
+};
+
+const DOC_STATUS_LABEL: Record<DocStatus, string> = {
+  in_review: "In review",
+  approved: "Approved",
+  rejected: "Changes requested"
+};
+
+const fileUrl = (api: string, doc: DocVersion) => `${api}?file=${encodeURIComponent(doc.id)}`;
+
+function formatDate(iso: string): string {
+  return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+}
+
+function formatTime(iso: string): string {
+  return new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+function prefersReducedMotion(): boolean {
+  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/* ───────────────────────── Thumbnail ───────────────────────── */
+
+function DocThumb({ doc, size }: { doc: DocVersion; size: "card" | "drawer" }) {
+  const url = fileUrl(useContext(ApiContext), doc);
+  if (doc.mime.startsWith("image/")) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img className={`lb-thumb lb-thumb--${size}`} src={url} alt={`Preview of ${doc.fileName}`} />;
+  }
+  if (doc.mime.startsWith("video/")) {
+    return (
+      <video
+        className={`lb-thumb lb-thumb--${size}`}
+        src={`${url}#t=0.1`}
+        muted
+        playsInline
+        preload="metadata"
+        controls={size === "drawer"}
+        aria-label={`Video ${doc.fileName}`}
+      />
+    );
+  }
+  if (doc.mime === "application/pdf") {
+    return (
+      <div className={`lb-thumb lb-thumb--${size} lb-thumb--pdf`}>
+        <iframe src={`${url}#toolbar=0&navpanes=0&page=1`} title={`PDF preview of ${doc.fileName}`} tabIndex={-1} />
+      </div>
+    );
+  }
+  return (
+    <div className={`lb-thumb lb-thumb--${size} lb-thumb--file`} role="img" aria-label={`Word document ${doc.fileName}`}>
+      <span className="lb-thumb__ext">DOC</span>
+      <span className="lb-thumb__name">{doc.fileName}</span>
+    </div>
+  );
+}
+
+/* ───────────────────────── Card ───────────────────────── */
+
+function StatePill({ state }: { state: CardDocState }) {
+  if (state === "none") return null;
+  return <span className={`lb-pill lb-pill--${state}`}>{STATE_LABEL[state]}</span>;
+}
+
+function CardFace({ card, onOpen, arrived }: { card: Card; onOpen?: () => void; arrived?: boolean }) {
+  const doc = latestDoc(card);
+  const state = cardDocState(card);
+  const comments = card.timeline.filter((t) => t.kind === "comment" || t.kind === "review").length;
+  return (
+    <article className={`lb-card lb-card--${card.accent}${arrived ? " is-arrived" : ""}`}>
+      {card.important ? <span className="lb-card__badge">Important</span> : null}
+      {doc ? <DocThumb doc={doc} size="card" /> : null}
+      <h3 className="lb-card__title">{card.title}</h3>
+      {card.body ? <p className="lb-card__body">{card.body}</p> : null}
+      <div className="lb-card__foot">
+        <StatePill state={state} />
+        {card.docs.length ? <span className="lb-card__meta">📎 v{card.docs.length}</span> : null}
+        {comments ? <span className="lb-card__meta">💬 {comments}</span> : null}
+        {onOpen ? (
+          <button
+            type="button"
+            className="lb-card__open"
+            onClick={onOpen}
+            onPointerDown={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.stopPropagation()}
+          >
+            Open<span className="lb-sr"> card {card.title}</span>
+          </button>
+        ) : null}
+      </div>
+    </article>
+  );
+}
+
+function SortableCard({ card, onOpen, arrived }: { card: Card; onOpen: () => void; arrived: boolean }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: card.id });
+  return (
+    <li
+      ref={setNodeRef}
+      className={`lb-slot${isDragging ? " is-dragging" : ""}`}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+      {...attributes}
+      {...listeners}
+      aria-roledescription="draggable card"
+      aria-label={`${card.title}. Press space to pick up, arrows to move, space to drop.`}
+    >
+      <CardFace card={card} onOpen={onOpen} arrived={arrived} />
+    </li>
+  );
+}
+
+/* ───────────────────────── Column ───────────────────────── */
+
+function AddCardForm({ onAdd, onClose }: { onAdd: (input: { title: string; body: string; accent: CardAccent; important: boolean; needsDoc: boolean }) => Promise<boolean>; onClose: () => void }) {
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [accent, setAccent] = useState<CardAccent>("none");
+  const [important, setImportant] = useState(false);
+  const [needsDoc, setNeedsDoc] = useState(true);
+  const id = useId();
+  return (
+    <form
+      className="lb-add"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (await onAdd({ title, body, accent, important, needsDoc })) onClose();
+      }}
+    >
+      <label htmlFor={`${id}-t`}>Title</label>
+      <input id={`${id}-t`} value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={255} autoFocus />
+      <label htmlFor={`${id}-b`}>Details</label>
+      <textarea id={`${id}-b`} value={body} onChange={(e) => setBody(e.target.value)} rows={3} maxLength={6000} />
+      <label htmlFor={`${id}-a`}>Colour</label>
+      <select id={`${id}-a`} value={accent} onChange={(e) => setAccent(e.target.value as CardAccent)}>
+        {CARD_ACCENTS.map((a) => (
+          <option key={a} value={a}>{a === "none" ? "white" : a}</option>
+        ))}
+      </select>
+      <label className="lb-check"><input type="checkbox" checked={needsDoc} onChange={(e) => setNeedsDoc(e.target.checked)} /> Needs a document</label>
+      <label className="lb-check"><input type="checkbox" checked={important} onChange={(e) => setImportant(e.target.checked)} /> Important</label>
+      <div className="lb-add__row">
+        <button type="submit" className="lb-btn lb-btn--primary">Add card</button>
+        <button type="button" className="lb-btn" onClick={onClose}>Cancel</button>
+      </div>
+    </form>
+  );
+}
+
+function BoardColumn({
+  column,
+  cards,
+  role,
+  blocked,
+  arrived,
+  onOpen,
+  onRule,
+  onAdd
+}: {
+  column: Column;
+  cards: Card[];
+  role: Role;
+  blocked: boolean;
+  arrived: Set<string>;
+  onOpen: (id: string) => void;
+  onRule: (key: ColumnKey, value: boolean) => void;
+  onAdd: (input: { title: string; body: string; accent: CardAccent; important: boolean; needsDoc: boolean }) => Promise<boolean>;
+}) {
+  const { setNodeRef, isOver } = useDroppable({ id: `col:${column.key}` });
+  const [adding, setAdding] = useState(false);
+  const headingId = `lb-col-${column.key}`;
+  return (
+    <section
+      ref={setNodeRef}
+      className={`lb-col${blocked ? " is-blocked" : ""}${isOver && !blocked ? " is-over" : ""}`}
+      aria-labelledby={headingId}
+    >
+      <header className="lb-col__head">
+        <h2 id={headingId} className="lb-col__title">
+          {column.title} <span className="lb-col__count">{cards.length}</span>
+        </h2>
+        {role === "mentor" ? (
+          <button
+            type="button"
+            className={`lb-rule${column.studentCanDrop ? " is-on" : ""}`}
+            aria-pressed={column.studentCanDrop}
+            onClick={() => onRule(column.key, !column.studentCanDrop)}
+          >
+            Student can move: {column.studentCanDrop ? "On" : "Off"}
+          </button>
+        ) : !column.studentCanDrop ? (
+          <span className="lb-rule lb-rule--locked">🔒 Mentor only</span>
+        ) : null}
+      </header>
+      {blocked ? <p className="lb-col__blocked" aria-hidden="true">🚫 Mentor only</p> : null}
+      <SortableContext items={cards.map((c) => c.id)} strategy={verticalListSortingStrategy}>
+        <ul className="lb-col__list">
+          {cards.map((card) => (
+            <SortableCard key={card.id} card={card} arrived={arrived.has(card.id)} onOpen={() => onOpen(card.id)} />
+          ))}
+        </ul>
+      </SortableContext>
+      {role === "mentor" && column.key === "journey_map" ? (
+        adding ? (
+          <AddCardForm onAdd={onAdd} onClose={() => setAdding(false)} />
+        ) : (
+          <button type="button" className="lb-btn lb-btn--ghost" onClick={() => setAdding(true)}>+ Add card</button>
+        )
+      ) : null}
+    </section>
+  );
+}
+
+/* ───────────────────────── Drawer ───────────────────────── */
+
+const TIMELINE_ICON: Record<string, string> = { created: "✦", move: "→", upload: "📎", review: "✓", comment: "💬" };
+
+function CardDrawer({
+  card,
+  role,
+  onClose,
+  onUpload,
+  onReview,
+  onComment
+}: {
+  card: Card;
+  role: Role;
+  onClose: () => void;
+  onUpload: (file: File) => Promise<boolean>;
+  onReview: (decision: "approve" | "reject", note: string) => Promise<boolean>;
+  onComment: (body: string) => Promise<boolean>;
+}) {
+  const api = useContext(ApiContext);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [note, setNote] = useState("");
+  const [comment, setComment] = useState("");
+  const [busy, setBusy] = useState(false);
+  const state = cardDocState(card);
+  const titleId = `lb-drawer-${card.id}`;
+
+  useEffect(() => {
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const canUpload = role === "student" && card.needsDoc && (state === "needed" || state === "changes_requested");
+  const canReview = role === "mentor" && state === "in_review";
+
+  return (
+    <div className="lb-scrim" onClick={onClose}>
+      <aside className="lb-drawer" role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={(e) => e.stopPropagation()}>
+        <header className="lb-drawer__head">
+          <div>
+            <p className="lb-drawer__col">{COLUMN_TITLES[card.columnKey]}</p>
+            <h2 id={titleId} className="lb-drawer__title">{card.title}</h2>
+          </div>
+          <button ref={closeRef} type="button" className="lb-btn" onClick={onClose}>Close</button>
+        </header>
+
+        <div className="lb-drawer__body">
+          <StatePill state={state} />
+          {card.body ? <p className="lb-drawer__text">{card.body}</p> : null}
+
+          {card.needsDoc ? (
+            <section className="lb-drawer__section" aria-label="Documents">
+              <h3>Documents</h3>
+              {card.docs.length === 0 ? <p className="lb-muted">Nothing uploaded yet.</p> : null}
+              <ol className="lb-versions" reversed>
+                {[...card.docs].reverse().map((doc) => (
+                  <li key={doc.id} className="lb-version">
+                    <DocThumb doc={doc} size="drawer" />
+                    <div className="lb-version__info">
+                      <p><strong>v{doc.version}</strong> · {doc.fileName}</p>
+                      <p className="lb-muted">{formatTime(doc.uploadedAt)} · {(doc.size / 1024).toFixed(0)} KB</p>
+                      <span className={`lb-pill lb-pill--${doc.status === "rejected" ? "changes_requested" : doc.status}`}>{DOC_STATUS_LABEL[doc.status]}</span>
+                      <a className="lb-link" href={fileUrl(api, doc)} target="_blank" rel="noreferrer">View file</a>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+
+              {canUpload ? (
+                <form
+                  className="lb-upload"
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    const file = fileRef.current?.files?.[0];
+                    if (!file) return;
+                    setBusy(true);
+                    const ok = await onUpload(file);
+                    setBusy(false);
+                    if (ok && fileRef.current) fileRef.current.value = "";
+                  }}
+                >
+                  <label htmlFor={`${titleId}-file`}>
+                    {state === "changes_requested" ? `Upload v${card.docs.length + 1}` : "Upload your document"}
+                  </label>
+                  <p className="lb-muted">Under 5MB · PDF, JPG, PNG, Word · video (lab only)</p>
+                  <input id={`${titleId}-file`} ref={fileRef} type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.mp4,.webm,.mov" required />
+                  <button type="submit" className="lb-btn lb-btn--primary" disabled={busy}>{busy ? "Uploading…" : "Upload & submit"}</button>
+                </form>
+              ) : null}
+              {role === "student" && state === "in_review" ? <p className="lb-muted">Waiting for your mentor to review.</p> : null}
+
+              {canReview ? (
+                <form
+                  className="lb-review"
+                  onSubmit={(e) => e.preventDefault()}
+                >
+                  <label htmlFor={`${titleId}-note`}>Review note (needed to request changes)</label>
+                  <textarea id={`${titleId}-note`} rows={3} value={note} onChange={(e) => setNote(e.target.value)} maxLength={2000} />
+                  <div className="lb-add__row">
+                    <button
+                      type="button"
+                      className="lb-btn lb-btn--approve"
+                      disabled={busy}
+                      onClick={async () => {
+                        setBusy(true);
+                        if (await onReview("approve", note)) setNote("");
+                        setBusy(false);
+                      }}
+                    >
+                      Approve
+                    </button>
+                    <button
+                      type="button"
+                      className="lb-btn lb-btn--reject"
+                      disabled={busy}
+                      onClick={async () => {
+                        setBusy(true);
+                        if (await onReview("reject", note)) setNote("");
+                        setBusy(false);
+                      }}
+                    >
+                      Request changes
+                    </button>
+                  </div>
+                </form>
+              ) : null}
+            </section>
+          ) : null}
+
+          <section className="lb-drawer__section" aria-label="Thread">
+            <h3>Thread</h3>
+            <ol className="lb-thread">
+              {card.timeline.map((t) => (
+                <li key={t.id} className={`lb-thread__item lb-thread__item--${t.kind}${t.status === "rejected" ? " is-rejected" : ""}${t.status === "approved" ? " is-approved" : ""}`}>
+                  <span className="lb-thread__icon" aria-hidden="true">{TIMELINE_ICON[t.kind]}</span>
+                  <div>
+                    <p className="lb-thread__who">
+                      <strong>{t.actorName}</strong> <span className="lb-muted">{formatTime(t.at)}</span>
+                    </p>
+                    <p className="lb-thread__text">{t.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <form
+              className="lb-comment"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (await onComment(comment)) setComment("");
+              }}
+            >
+              <label htmlFor={`${titleId}-c`} className="lb-sr">Write a reply</label>
+              <textarea id={`${titleId}-c`} rows={2} value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Write a reply…" maxLength={4000} required />
+              <button type="submit" className="lb-btn lb-btn--primary">Reply</button>
+            </form>
+          </section>
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+/* ───────────────────────── Docs tab ───────────────────────── */
+
+function DocsFromLoopboard({ board, role, onOpen }: { board: Board; role: Role; onOpen: (id: string) => void }) {
+  const api = useContext(ApiContext);
+  const rows = board.cards.filter((c) => c.needsDoc);
+  return (
+    <section className="lb-docs" aria-labelledby="lb-docs-title">
+      <h2 id="lb-docs-title" className="lb-docs__title">#docsFromLoopboard</h2>
+      <p className="lb-muted">Lab mirror of the new Upload Your Docs tab. Same records as the cards.</p>
+      <table className="lb-table">
+        <thead>
+          <tr>
+            <th scope="col">Resource drop</th>
+            <th scope="col">Uploaded on</th>
+            <th scope="col">QC status</th>
+            <th scope="col">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((card) => {
+            const doc = latestDoc(card);
+            const state = cardDocState(card);
+            return (
+              <tr key={card.id}>
+                <td>
+                  {card.title}
+                  <span className="lb-from">From Loopboard</span>
+                </td>
+                <td>{doc ? formatDate(doc.uploadedAt) : <span className="lb-dash">—</span>}</td>
+                <td>{doc ? <StatePill state={state} /> : <span className="lb-dash">—</span>}</td>
+                <td>
+                  {doc ? (
+                    <a className="lb-btn" href={fileUrl(api, doc)} target="_blank" rel="noreferrer">view</a>
+                  ) : null}{" "}
+                  <button type="button" className="lb-btn lb-btn--primary" onClick={() => onOpen(card.id)}>
+                    {role === "student" && (state === "needed" || state === "changes_requested") ? "upload" : "open card"}
+                  </button>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+/* ───────────────────────── Lab ───────────────────────── */
+
+export function LoopboardLab({
+  initialRole,
+  initialTab,
+  mode = "lab",
+  api = LAB_API,
+  heading
+}: {
+  initialRole: Role;
+  initialTab: "board" | "docs";
+  /** "live" = real database: role is fixed by the login, no reset. */
+  mode?: "lab" | "live";
+  api?: string;
+  /** Big title (e.g. the student's name in Workspace). Defaults to "Loopboard". */
+  heading?: string;
+}) {
+  const live = mode === "live";
+  const [board, setBoardState] = useState<Board | null>(null);
+  const [role, setRole] = useState<Role>(initialRole);
+  const [tab, setTab] = useState<"board" | "docs">(initialTab);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [toast, setToast] = useState("");
+  const [arrived, setArrived] = useState<Set<string>>(new Set());
+  const boardRef = useRef<Board | null>(null);
+  const actor = ACTORS[role];
+
+  const setBoard = useCallback((next: Board) => {
+    boardRef.current = next;
+    setBoardState(next);
+  }, []);
+
+  useEffect(() => {
+    fetch(api, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((data: { ok: boolean; board?: Board; message?: string }) => {
+        if (data.board) setBoard(data.board);
+        else setToast(data.message ?? "Lab is not available here.");
+      })
+      .catch(() => setToast("Could not load the lab."));
+  }, [api, setBoard]);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!live) url.searchParams.set("face", role);
+    url.searchParams.set("tab", tab);
+    window.history.replaceState(null, "", url);
+  }, [live, role, tab]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = window.setTimeout(() => setToast(""), 4000);
+    return () => window.clearTimeout(t);
+  }, [toast]);
+
+  /** Highlight cards the workflow moved by itself (upload → Draft Phase, approve → Completed). */
+  const markAutoMoves = useCallback((before: Board | null, after: Board) => {
+    if (!before) return;
+    const moved = after.cards.filter((c) => before.cards.find((b) => b.id === c.id)?.columnKey !== c.columnKey).map((c) => c.id);
+    if (!moved.length) return;
+    setArrived(new Set(moved));
+    window.setTimeout(() => setArrived(new Set()), 1800);
+  }, []);
+
+  const post = useCallback(
+    async (payload: Record<string, unknown> | FormData, opts: { autoMoves?: boolean } = {}): Promise<boolean> => {
+      const before = boardRef.current;
+      const res = await fetch(api, {
+        method: "POST",
+        ...(payload instanceof FormData ? { body: payload } : { body: JSON.stringify(payload), headers: { "content-type": "application/json" } })
+      });
+      const data = (await res.json()) as { ok: boolean; board?: Board; message?: string; note?: string | null };
+      if (data.board) {
+        if (opts.autoMoves) markAutoMoves(before, data.board);
+        setBoard(data.board);
+      }
+      if (!data.ok) setToast(data.message ?? "Not allowed.");
+      else if (data.note === "moved") setToast("Card moved by the workflow.");
+      return data.ok;
+    },
+    [api, markAutoMoves, setBoard]
+  );
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
+
+  const columnOf = useCallback(
+    (id: string): ColumnKey | null => {
+      if (!board) return null;
+      if (id.startsWith("col:")) return id.slice(4) as ColumnKey;
+      return board.cards.find((c) => c.id === id)?.columnKey ?? null;
+    },
+    [board]
+  );
+
+  const onDragStart = (e: DragStartEvent) => setActiveId(String(e.active.id));
+
+  const onDragEnd = (e: DragEndEvent) => {
+    setActiveId(null);
+    if (!board || !e.over) return;
+    const cardId = String(e.active.id);
+    const overId = String(e.over.id);
+    const to = columnOf(overId);
+    const card = board.cards.find((c) => c.id === cardId);
+    if (!to || !card) return;
+    const list = cardsIn(board, to);
+    const index = overId.startsWith("col:") ? list.filter((c) => c.id !== cardId).length : Math.max(0, list.findIndex((c) => c.id === overId));
+    if (card.columnKey === to && list.findIndex((c) => c.id === cardId) === index) return;
+    const local = moveCard(board, actor, cardId, to, index);
+    if (!local.ok) {
+      setToast(local.reason);
+      return;
+    }
+    setBoard(local.board);
+    void post({ action: "move", as: role, cardId, to, index });
+  };
+
+  const activeCard = board && activeId ? board.cards.find((c) => c.id === activeId) ?? null : null;
+  const openCard = board && openId ? board.cards.find((c) => c.id === openId) ?? null : null;
+  const dropAnimation = useMemo(() => (prefersReducedMotion() ? null : undefined), []);
+
+  if (!board) {
+    return (
+      <main className="lb-lab">
+        <p className="lb-muted" role="status">{toast || "Loading Loopboard lab…"}</p>
+      </main>
+    );
+  }
+
+  return (
+    <ApiContext.Provider value={api}>
+    <main className="lb-lab" data-face={role}>
+      <header className="lb-top">
+        <div>
+          <p className="lb-top__eyebrow">
+            {heading
+              ? "Loopboard"
+              : live
+                ? `Live · real database · signed in as ${role === "student" ? "the student" : "the mentor"}`
+                : "Preview lab · no database · resets when the dev server restarts"}
+          </p>
+          <h1 className="lb-top__title">{heading ?? "Loopboard"}</h1>
+        </div>
+        {live ? null : (
+        <div className="lb-top__controls">
+          <div className="lb-seg" role="group" aria-label="View as">
+            {(["student", "mentor"] as const).map((r) => (
+              <button key={r} type="button" aria-pressed={role === r} className={role === r ? "is-on" : ""} onClick={() => setRole(r)}>
+                {r === "student" ? "Student" : "Mentor"}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="lb-btn"
+            onClick={async () => {
+              setOpenId(null);
+              await post({ action: "reset" });
+              setToast("Lab reset.");
+            }}
+          >
+            Reset lab
+          </button>
+        </div>
+        )}
+      </header>
+
+      <nav className="lb-tabs" aria-label="Lab tabs">
+        <button type="button" aria-pressed={tab === "board"} className={tab === "board" ? "is-on" : ""} onClick={() => setTab("board")}>#loopboard</button>
+        <button type="button" aria-pressed={tab === "docs"} className={tab === "docs" ? "is-on" : ""} onClick={() => setTab("docs")}>#docsFromLoopboard</button>
+      </nav>
+
+      {tab === "board" ? (
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCorners}
+          onDragStart={onDragStart}
+          onDragEnd={onDragEnd}
+          onDragCancel={() => setActiveId(null)}
+        >
+          <div className="lb-stage">
+            <div className="lb-columns">
+              {board.columns.map((column) => (
+                <BoardColumn
+                  key={column.key}
+                  column={column}
+                  cards={cardsIn(board, column.key)}
+                  role={role}
+                  blocked={Boolean(activeId && !canMove(board, actor, activeId, column.key).ok)}
+                  arrived={arrived}
+                  onOpen={setOpenId}
+                  onRule={(key, value) => void post({ action: "rule", as: role, column: key, studentCanDrop: value })}
+                  onAdd={(input) => post({ action: "add", as: role, ...input })}
+                />
+              ))}
+            </div>
+          </div>
+          <DragOverlay dropAnimation={dropAnimation}>
+            {activeCard ? <div className="lb-overlay"><CardFace card={activeCard} /></div> : null}
+          </DragOverlay>
+        </DndContext>
+      ) : (
+        <DocsFromLoopboard board={board} role={role} onOpen={setOpenId} />
+      )}
+
+      {openCard ? (
+        <CardDrawer
+          key={openCard.id}
+          card={openCard}
+          role={role}
+          onClose={() => setOpenId(null)}
+          onUpload={(file) => {
+            const form = new FormData();
+            form.set("as", role);
+            form.set("cardId", openCard.id);
+            form.set("file", file);
+            return post(form, { autoMoves: true });
+          }}
+          onReview={(decision, note) => post({ action: "review", as: role, cardId: openCard.id, decision, note }, { autoMoves: true })}
+          onComment={(body) => post({ action: "comment", as: role, cardId: openCard.id, body })}
+        />
+      ) : null}
+
+      <div className="lb-toast" role="status" aria-live="polite">{toast}</div>
+    </main>
+    </ApiContext.Provider>
+  );
+}

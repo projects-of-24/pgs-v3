@@ -1,0 +1,79 @@
+# Loopboard (Kanban): living map
+
+Status 2026-12-27: **LB-LAB** preview built (awaiting owner QC) · **LB-3** migration + **LB-4** live wiring tested on local Supabase only (not applied to any shared project).
+
+LB-4 APIs: `/api/premium/loopboard` (signed-in student; staff View-as-Student is read-only) · `/api/staff/students/[studentId]/loopboard` (assigned mentor / manage_all). Card files are streamed same-origin, clean scans only. Local seed: `scripts/seed-loopboard-local.mjs` (refuses non-localhost).
+Owner decisions: 2026-12-26 chat (also in Claude memory `loopboard-decisions-2026-12`).
+
+## What it is
+
+A tiny, student-friendly Jira board: one board per Premium student, run by the mentor; the student can move cards only where the mentor allows.
+No sprints: "This week / this month" is a due-date view (`student_tasks.due_at`), not a sprints table.
+
+## One truth (no second systems)
+
+| Thing | Table |
+|---|---|
+| Columns | `student_board_columns` (+ `student_can_drop`) |
+| Cards | `student_tasks` (+ `document_requirement_id`, `accent`) |
+| Card document slot | `student_document_requirements` with `requirement_kind = 'task'` |
+| Card files / versions | `student_documents` (Phase 4D upload → finalize → scan → review) |
+| Card thread | `workspace_comments.task_id` |
+| History | `audit_events` (existing workspace audit trigger) |
+
+## Columns (existing defaults, `private.ensure_default_board_columns`)
+
+| Column | Student can drop | Auto move |
+|---|---|---|
+| Journey Map | yes | — |
+| In Progress | yes | — |
+| Draft Phase | yes | student upload lands here |
+| Completed | **mentor only** | mentor approval lands here |
+
+The mentor can switch any column on/off (`student_can_drop`), and it takes effect immediately. A student needs **both** the source and the target column switched on.
+
+## Document flow
+
+```text
+mentor marks card "needs a document"  → task slot created (name = card title)
+student uploads (Phase 4D)            → card moves to Draft Phase; next upload blocked while waiting
+mentor rejects (note required)        → card STAYS in Draft Phase; note posted to the card thread
+student replies + uploads v2          → same slot, version 2
+mentor approves                       → card moves to Completed
+```
+
+- Only mentor-marked cards take documents. Two cards with the same name get separate slots.
+- Renaming a card renames its slot. Deleting a card deletes the slot only if it holds no documents.
+- Upload Your Docs: the existing `#defaultDocs` view stays `required` only. The new `#docsFromLoopboard` tab = `requirement_kind = 'task'` (UYD-TABS gate, locked page).
+
+## Server functions (LB-3)
+
+| Function | Who | Notes |
+|---|---|---|
+| `public.loopboard_move_task(task, column, index?)` | student (own board, column rules) · assigned mentor / manage_all staff | same `loopboard_not_found` for missing vs forbidden; `loopboard_column_locked` for rule blocks |
+| `public.loopboard_set_task_document(task, bool)` | staff only | unmark refused once documents exist (`loopboard_document_exists`) |
+| trigger on `document_upload_sessions` | — | `loopboard_waiting_for_review` |
+| trigger on `student_documents` | — | auto moves + rejection note → thread; `loopboard_reject_needs_note` |
+
+Students still have no direct write on `student_tasks` (RLS unchanged).
+
+## Gates
+
+```text
+LB-LAB  /preview/loopboard: in-memory lab, student/mentor toggle        BUILT, owner QC pending
+LB-0    this doc                                                         DONE
+LB-3    migration 20261227120000_lb3_loopboard_rules.sql + pgTAP 028    LOCAL PASS, not applied to preview/live
+LB-4    /preview/loopboard-live on real tables: student + staff APIs      LOCAL PASS (browser flow), not on preview/live
+LB-4b   card thread UI (comments + versions + moves)
+LB-5    realtime + mentor notification
+UYD-TABS #defaultDocs / #docsFromLoopboard (locked page, own gate)
+LB-6    Workspace global Loopboard (WS-LOOP)
+MOTION  polish after visual lock
+```
+
+## Open owner decisions
+
+1. `in_draft` document status: does it reopen upload like `rejected` (it does today), or block like `pending`?
+2. Video on cards: the database allows PDF/JPG/PNG/DOC/DOCX up to 50 MB; video needs a new rule + size.
+3. Student's own moves currently also send the student a "board updated" notification (existing trigger). Keep or silence for self-moves?
+4. Figma for card drawer, thread, status pills, blocked-column look (lab uses temporary UI).
