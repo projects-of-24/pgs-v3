@@ -1,0 +1,846 @@
+/**
+ * LB-LAB — Loopboard lab styles (owned, no Hostinger).
+ * Board = owner Figma Track Progress Premium board 17041:13192 (black stage, #f1f1f1 columns, accent tickets).
+ * Type = ours: Roboto ≥ var(--pgs-type-floor, 16px) · Bebas ≥ 30. height:auto everywhere.
+ * Drawer / thread / pills / blocked column = TEMPORARY until owner Figma.
+ * Bands: >1366 · 801–1366 · 601–800 · ≤600 (columns scroll sideways below desk).
+ */
+
+.lb-lab {
+  --lb-floor: var(--pgs-type-floor, 16px);
+  --lb-purple: #6b3fa0;
+  --lb-col: #f1f1f1;
+  --lb-pink: #c340a1;
+  --lb-violet: #b57cff;
+  --lb-mint: #93e396;
+  --lb-green: #009c70;
+  box-sizing: border-box;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 40px clamp(16px, 4vw, 40px) 80px;
+  color: #111;
+  font: 400 var(--lb-floor) / 1.45 Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.lb-lab *,
+.lb-lab *::before,
+.lb-lab *::after {
+  box-sizing: border-box;
+}
+
+.lb-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.lb-muted {
+  margin: 0;
+  color: #555;
+  font-size: var(--lb-floor);
+}
+
+/* ── top bar ── */
+.lb-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.lb-top__eyebrow {
+  margin: 0;
+  color: #555;
+}
+
+.lb-top__title {
+  margin: 0;
+  font: 400 clamp(40px, 6vw, 64px) / 1 "Bebas Neue", Impact, "Arial Narrow", sans-serif;
+}
+
+.lb-top__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.lb-seg {
+  display: inline-flex;
+  border: 2px solid #000;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.lb-seg button {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  background: #fff;
+  color: #000;
+  font: 600 var(--lb-floor) / 1 Roboto, "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+}
+
+.lb-seg button.is-on {
+  background: #000;
+  color: #fff;
+}
+
+.lb-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 32px 0 24px;
+}
+
+.lb-tabs button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #6b3fa0;
+  background: #fff;
+  color: #000;
+  font: 500 var(--lb-floor) / 1 Roboto, "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+}
+
+.lb-tabs button.is-on {
+  background: #c9a8f5;
+}
+
+/* ── buttons ── */
+.lb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #000;
+  border-radius: 6px;
+  background: #fff;
+  color: #000;
+  font: 500 var(--lb-floor) / 1 Roboto, "Helvetica Neue", Arial, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.lb-btn:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.lb-btn--primary,
+.lb-btn--primary:hover,
+.lb-btn--primary:focus-visible {
+  border-color: var(--lb-purple);
+  background: var(--lb-purple);
+  color: #fff;
+}
+
+.lb-btn--approve {
+  border-color: #00704f;
+  background: #00704f;
+  color: #fff;
+}
+
+.lb-btn--reject {
+  border-color: #b3261e;
+  background: #fff;
+  color: #b3261e;
+}
+
+.lb-btn--ghost {
+  width: 100%;
+  border-style: dashed;
+  background: transparent;
+}
+
+.lb-lab :focus-visible {
+  outline: 3px solid #1a73e8;
+  outline-offset: 2px;
+}
+
+/* ── board ── */
+.lb-stage {
+  padding: 16px;
+  border-radius: 12.8px;
+  background: #000;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* desk >1366: 4 columns share the width · ≤1366: fixed columns, swipe sideways with snap */
+.lb-columns {
+  display: grid;
+  grid-template-columns: repeat(4, min(300px, 78vw));
+  gap: 12px;
+  align-items: start;
+  width: max-content;
+}
+
+.lb-stage {
+  scroll-snap-type: x proximity;
+}
+
+.lb-col {
+  scroll-snap-align: start;
+}
+
+@media (min-width: 1367px) {
+  .lb-columns {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: auto;
+  }
+}
+
+.lb-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: auto;
+  min-height: 160px;
+  padding: 12px 8px;
+  border: 3px solid transparent;
+  border-radius: 12.8px;
+  background: var(--lb-col);
+  transition: background-color 180ms ease, border-color 180ms ease, opacity 180ms ease;
+}
+
+.lb-col.is-over {
+  border-color: var(--lb-violet);
+  background: #f6efff;
+}
+
+.lb-col.is-blocked {
+  border-color: #b3261e;
+  background: #e4e4e4;
+  opacity: 0.6;
+}
+
+.lb-col__head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 6px;
+}
+
+.lb-col__title {
+  margin: 0;
+  font: 400 30px / 1 "Bebas Neue", Impact, "Arial Narrow", sans-serif;
+  letter-spacing: 0.5px;
+}
+
+.lb-col__count {
+  color: #666;
+}
+
+.lb-col__blocked {
+  margin: 0;
+  padding: 8px;
+  border-radius: 6px;
+  background: #fde7e6;
+  color: #8c1d18;
+  font-weight: 600;
+  text-align: center;
+}
+
+.lb-rule {
+  align-self: flex-start;
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid #777;
+  border-radius: 999px;
+  background: #fff;
+  color: #333;
+  font: 500 var(--lb-floor) / 1.2 Roboto, "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+}
+
+.lb-rule.is-on {
+  border-color: #00704f;
+  background: #e3f6ee;
+  color: #00513a;
+}
+
+.lb-rule--locked {
+  cursor: default;
+}
+
+.lb-col__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lb-slot {
+  touch-action: none;
+  border-radius: 9px;
+  cursor: grab;
+}
+
+.lb-slot.is-dragging {
+  opacity: 0.35;
+}
+
+.lb-overlay {
+  cursor: grabbing;
+  transform: rotate(2deg) scale(1.03);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  border-radius: 9px;
+}
+
+/* ── card (Figma ticket / task look, type lifted to 16) ── */
+.lb-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: auto;
+  padding: 14px;
+  border-radius: 9px;
+  background: #fff;
+  color: #172b4d;
+  box-shadow: 0 2.4px 0 #b2b8c4;
+}
+
+.lb-card--pink,
+.lb-card--purple,
+.lb-card--green {
+  color: #fff;
+  box-shadow:
+    0 3.2px 3.2px rgba(0, 0, 0, 0.12),
+    0 12.8px 12.8px rgba(0, 0, 0, 0.08);
+}
+
+.lb-card--pink {
+  background: var(--lb-pink);
+}
+
+.lb-card--purple {
+  /* Figma #B57CFF with white text fails AA; darkened for contrast (FIGMA ACCESSIBILITY ADAPTATION) */
+  background: #8a4fe0;
+}
+
+.lb-card--mint {
+  background: var(--lb-mint);
+  color: #10301a;
+}
+
+.lb-card--green {
+  /* Figma #009C70 + white = 3.6:1; darkened to #00704f (AA) */
+  background: #00704f;
+}
+
+.lb-card__badge {
+  align-self: flex-end;
+  padding: 4px 10px;
+  border-radius: 12.8px;
+  background: #000;
+  color: #fff;
+  font-size: var(--lb-floor);
+  font-weight: 500;
+}
+
+.lb-card__title {
+  margin: 0;
+  font: 700 18px / 1.3 Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.lb-card__body {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: var(--lb-floor);
+}
+
+.lb-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.lb-card__meta {
+  font-size: var(--lb-floor);
+}
+
+.lb-card__open {
+  margin-left: auto;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: 500 var(--lb-floor) / 1 Roboto, "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+}
+
+/* auto-move arrival (upload → Draft Phase, approve → Completed) */
+.lb-card.is-arrived {
+  animation: lb-arrive 1.6s ease-out;
+}
+
+@keyframes lb-arrive {
+  0% {
+    transform: translateY(-12px) scale(0.96);
+    box-shadow: 0 0 0 0 rgba(107, 63, 160, 0.7);
+  }
+  30% {
+    transform: translateY(0) scale(1.02);
+    box-shadow: 0 0 0 8px rgba(107, 63, 160, 0.35);
+  }
+  100% {
+    transform: none;
+    box-shadow: 0 0 0 0 rgba(107, 63, 160, 0);
+  }
+}
+
+/* ── thumbnails ── */
+.lb-thumb {
+  display: block;
+  width: 100%;
+  border-radius: 6px;
+  background: #e9e9e9;
+  object-fit: cover;
+}
+
+.lb-thumb--card {
+  height: 110px;
+  pointer-events: none;
+}
+
+.lb-thumb--drawer {
+  width: 140px;
+  height: 100px;
+  flex: none;
+}
+
+.lb-thumb--pdf {
+  overflow: hidden;
+  background: #fff;
+}
+
+.lb-thumb--pdf iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  pointer-events: none;
+}
+
+.lb-thumb--file {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px;
+  background: #e8f0fe;
+  color: #174ea6;
+}
+
+.lb-thumb__ext {
+  font: 400 30px / 1 "Bebas Neue", Impact, "Arial Narrow", sans-serif;
+}
+
+.lb-thumb__name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--lb-floor);
+}
+
+/* ── pills (temporary) ── */
+.lb-pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 4px;
+  font-size: var(--lb-floor);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.lb-pill--needed {
+  background: #fff;
+  color: #000;
+  border: 1px solid #000;
+}
+
+.lb-pill--in_review {
+  background: #f5c84c;
+  color: #000;
+}
+
+.lb-pill--changes_requested {
+  background: #b3261e;
+  color: #fff;
+}
+
+.lb-pill--approved {
+  background: #00704f;
+  color: #fff;
+}
+
+/* ── add card form ── */
+.lb-add {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.lb-add label,
+.lb-upload label,
+.lb-review label {
+  font-weight: 600;
+}
+
+.lb-add input:not([type="checkbox"]),
+.lb-add textarea,
+.lb-add select,
+.lb-review textarea,
+.lb-comment textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid #767676;
+  border-radius: 6px;
+  font: 400 var(--lb-floor) / 1.4 Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.lb-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 400 !important;
+}
+
+.lb-check input {
+  width: 20px;
+  height: 20px;
+}
+
+.lb-add__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+/* ── drawer (temporary) ── */
+.lb-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.lb-drawer {
+  display: flex;
+  flex-direction: column;
+  width: min(560px, 100%);
+  height: 100%;
+  background: #fff;
+  overflow-y: auto;
+  animation: lb-slide-in 220ms ease-out;
+}
+
+@keyframes lb-slide-in {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.lb-drawer__head {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 24px 12px;
+  border-bottom: 1px solid #ddd;
+  background: #fff;
+}
+
+.lb-drawer__col {
+  margin: 0;
+  color: var(--lb-purple);
+  font-weight: 600;
+}
+
+.lb-drawer__title {
+  margin: 0;
+  font: 400 36px / 1.05 "Bebas Neue", Impact, "Arial Narrow", sans-serif;
+}
+
+.lb-drawer__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px 24px 40px;
+}
+
+.lb-drawer__text {
+  margin: 0;
+}
+
+.lb-drawer__section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding-top: 16px;
+  border-top: 1px solid #eee;
+}
+
+.lb-drawer__section h3 {
+  margin: 0;
+  font: 400 30px / 1 "Bebas Neue", Impact, "Arial Narrow", sans-serif;
+}
+
+.lb-versions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lb-version {
+  display: flex;
+  gap: 12px;
+}
+
+.lb-version__info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.lb-version__info p {
+  margin: 0;
+}
+
+.lb-link {
+  color: var(--lb-purple);
+  font-weight: 600;
+}
+
+.lb-upload,
+.lb-review,
+.lb-comment {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  border-radius: 9px;
+  background: #f6f3fb;
+}
+
+.lb-upload input[type="file"] {
+  font-size: var(--lb-floor);
+}
+
+/* ── thread ── */
+.lb-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lb-thread__item {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border-left: 4px solid #ddd;
+  border-radius: 4px;
+  background: #fafafa;
+}
+
+.lb-thread__item--comment {
+  border-left-color: var(--lb-violet);
+}
+
+.lb-thread__item.is-rejected {
+  border-left-color: #b3261e;
+  background: #fdf1f0;
+}
+
+.lb-thread__item.is-approved {
+  border-left-color: #00704f;
+  background: #eef8f3;
+}
+
+.lb-thread__icon {
+  flex: none;
+  width: 24px;
+  text-align: center;
+}
+
+.lb-thread__who,
+.lb-thread__text {
+  margin: 0;
+}
+
+/* ── docs tab (mirror of UYD screenshot table) ── */
+.lb-docs {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lb-docs__title {
+  margin: 0;
+  font: 400 36px / 1 "Bebas Neue", Impact, "Arial Narrow", sans-serif;
+}
+
+.lb-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.lb-table th {
+  padding: 12px 8px;
+  border-bottom: 1px solid #000;
+  text-align: left;
+  font: 400 30px / 1 "Bebas Neue", Impact, "Arial Narrow", sans-serif;
+}
+
+.lb-table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid #000;
+  vertical-align: middle;
+}
+
+.lb-from {
+  display: block;
+  color: var(--lb-purple);
+  font-size: var(--lb-floor);
+  font-weight: 600;
+}
+
+.lb-dash {
+  color: #b3261e;
+}
+
+/* ── toast ── */
+.lb-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 60;
+  max-width: min(520px, calc(100% - 32px));
+  transform: translateX(-50%);
+  border-radius: 8px;
+  background: #111;
+  color: #fff;
+  text-align: center;
+}
+
+.lb-toast:not(:empty) {
+  padding: 12px 18px;
+}
+
+/* ── phone ≤600: table stacks ── */
+@media (max-width: 600px) {
+  .lb-table thead {
+    display: none;
+  }
+
+  .lb-table tr {
+    display: grid;
+    gap: 6px;
+    padding: 12px 0;
+    border-bottom: 1px solid #000;
+  }
+
+  .lb-table td {
+    padding: 0;
+    border: 0;
+  }
+}
+
+/* WCAG 2.3.3 — no motion for people who ask for none */
+@media (prefers-reduced-motion: reduce) {
+  .lb-lab *,
+  .lb-lab *::before,
+  .lb-lab *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .lb-overlay {
+    transform: none;
+  }
+}
+
+/* WS-LOOP v1 (2026-12-27): board inside the Workspace shell — student picker + empty state */
+.lb-ws {
+  padding: 24px 0 48px;
+}
+
+.lb-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.lb-picker a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #6b3fa0;
+  border-radius: 999px;
+  background: #fff;
+  color: #000;
+  font: 500 var(--pgs-type-floor, 16px) / 1 Roboto, "Helvetica Neue", Arial, sans-serif;
+  text-decoration: none;
+}
+
+.lb-picker a[aria-current="page"] {
+  background: #6b3fa0;
+  color: #fff;
+}
+
+.lb-picker a:focus-visible {
+  outline: 3px solid #6b3fa0;
+  outline-offset: 2px;
+}
+
+.lb-ws__empty {
+  max-width: 640px;
+  margin: 48px auto;
+  padding: 0 24px;
+  font: 400 var(--pgs-type-floor, 16px) / 1.5 Roboto, "Helvetica Neue", Arial, sans-serif;
+}
