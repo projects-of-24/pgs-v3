@@ -1,6 +1,8 @@
 /**
- * LB-4 LOCAL ONLY seed: one Premium student + one real Mentor (assigned), and a
- * fresh Loopboard for that student. Refuses any non-localhost Supabase URL.
+ * LB-4 lab seed: one Premium student + one real Mentor (assigned), and a
+ * fresh Loopboard for that student. Runs on local Supabase, or on ONE hosted project:
+ * the separate Loopboard preview, only when its ref is named in PGS_LOOPBOARD_PREVIEW_REF
+ * and LOOPBOARD_SEED_CONFIRM=I_UNDERSTAND_LAB_ONLY. Every other URL is refused.
  *
  * Usage (local Supabase running):
  *   eval "$(supabase status -o env | sed 's/^/export LOCAL_/')"
@@ -31,7 +33,15 @@ const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const password = process.env.PGS_PREVIEW_FIXTURE_PASSWORD;
 if (!url || !serviceKey || !password || password.length < 16) throw new Error("Need local URL, service key and a 16+ char PGS_PREVIEW_FIXTURE_PASSWORD.");
-if (!/^(localhost|127\.0\.0\.1)$/.test(new URL(url).hostname)) throw new Error("LOCAL ONLY: refusing a non-localhost Supabase URL.");
+const host = new URL(url).hostname;
+const isLocal = /^(localhost|127\.0\.0\.1)$/.test(host);
+const previewRef = process.env.PGS_LOOPBOARD_PREVIEW_REF ?? "";
+const isNamedPreview =
+  /^[a-z0-9]{20}$/.test(previewRef) &&
+  host === `${previewRef}.supabase.co` &&
+  previewRef !== (process.env.PGS_PREVIEW_PROJECT_REF ?? "") &&
+  process.env.LOOPBOARD_SEED_CONFIRM === "I_UNDERSTAND_LAB_ONLY";
+if (!isLocal && !isNamedPreview) throw new Error("Refusing: only local Supabase or the named Loopboard preview project.");
 
 const STUDENT = { id: "e1000000-0000-4000-8000-000000000001", email: "loopboard-lab-student@pgs.lab", name: "Loopboard Lab Student", context: "student" };
 const MENTOR = { id: "e2000000-0000-4000-8000-000000000002", email: "loopboard-lab-mentor@pgs.lab", name: "Loopboard Lab Mentor", context: "staff" };

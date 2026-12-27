@@ -63,14 +63,28 @@ function dbMessage(error: { message?: string } | null, fallback: string): string
   return key ? DB_MESSAGES[key] : fallback;
 }
 
-/** LOCAL ONLY: no virus scanner runs on a laptop, so local uploads are marked clean (never on a hosted project). */
-export function isLocalDevDatabase(): boolean {
-  if (process.env.NODE_ENV !== "development") return false;
+/**
+ * No virus scanner runs on a laptop or on the separate Loopboard preview database, so there a new
+ * card file is marked clean (Phase 4D lab stand-in). Allowed only on:
+ *  - local dev against a localhost Supabase, or
+ *  - a non-production Vercel deploy whose Supabase is exactly the project named in
+ *    PGS_LOOPBOARD_PREVIEW_REF (set only as a branch-scoped Preview env var).
+ * Never on production, never on any other project.
+ */
+export function canSimulateScan(): boolean {
+  let host = "";
   try {
-    return /^(localhost|127\.0\.0\.1)$/.test(new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").hostname);
+    host = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").hostname;
   } catch {
     return false;
   }
+  if (process.env.NODE_ENV === "development" && /^(localhost|127\.0\.0\.1)$/.test(host)) return true;
+  const ref = process.env.PGS_LOOPBOARD_PREVIEW_REF ?? "";
+  return (
+    process.env.VERCEL_ENV === "preview" &&
+    /^[a-z0-9]{20}$/.test(ref) &&
+    host === `${ref}.supabase.co`
+  );
 }
 
 function docStatus(qc: string): DocStatus {
@@ -314,11 +328,10 @@ export async function runLiveAction(
 /**
  * After a direct upload (browser → Storage via /api/premium/documents/upload-session + finalize,
  * the same Phase 4D path as Upload Your Docs), the board asks for a fresh copy.
- * LOCAL ONLY: no virus scanner runs on a laptop, so here the new card document is marked clean.
- * On any hosted project this only reloads the board.
+ * Lab stand-in (see canSimulateScan): marks the new card document clean; anywhere else this only reloads the board.
  */
 async function afterUpload(client: SupabaseClient, studentId: string, cardId: unknown, documentId: unknown): Promise<LiveResult> {
-  if (isLocalDevDatabase() && isUuid(documentId)) {
+  if (canSimulateScan() && isUuid(documentId)) {
     const slot = await taskSlot(client, studentId, cardId);
     const { data } = slot
       ? await client.from("student_documents").select("id").eq("id", documentId).eq("student_id", studentId).eq("requirement_id", slot).eq("scan_status", "pending").maybeSingle()

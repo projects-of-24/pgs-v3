@@ -26,3 +26,4 @@ public/previews/
 
 # ZOOM QC output (scripts/zoom-qc.mjs) — kept out of test-results/, which Playwright wipes
 .zoom-qc/
+.vercel

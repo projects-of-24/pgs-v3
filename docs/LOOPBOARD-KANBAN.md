@@ -79,6 +79,11 @@ LB-UP   direct upload (2026-12-27)                                         LOCAL
          card file → /api/premium/documents/upload-session → signed Storage upload → finalize (same Phase 4D
          path as Upload Your Docs); file bytes never touch our routes, so Vercel's 4.5 MB body cap doesn't apply.
          The Loopboard route no longer accepts files. Local dev only: the after-upload call marks the file clean.
+LB-PREV separate preview database (2026-12-27, owner GO)                    APPLIED
+         Supabase project "pgs-v3-preview" (ap-southeast-2): all 65 repo migrations, lab student + mentor seeded.
+         Vercel pgs-v3-eternity: 5 Preview env vars scoped to branch feat/loopboard only (Supabase URL/keys +
+         PGS_LOOPBOARD_PREVIEW_REF). Production and other previews unchanged. "oas av app" paused to free the slot.
+         canSimulateScan(): lab stand-in marks card files clean only on local dev or that named preview project.
 MOTION  polish after visual lock
 ```
 
