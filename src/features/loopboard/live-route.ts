@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
+import { recordPrivilegedReadAuditEvent } from "@/lib/audit";
 import { jsonError, readJsonObject } from "@/lib/http";
 import { WorkspaceAccessError } from "@/lib/premium-workspace";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { liveFile, loadLiveBoard, runLiveAction, type LiveResult, type LiveRole } from "./live-server";
+import { liveFileLink, loadLiveBoard, runLiveAction, type LiveResult, type LiveRole } from "./live-server";
 
 /** Who is acting, resolved on the server from the session (never from the request body). */
 export type LiveActor = { role: LiveRole; studentId: string; userId: string; canWrite: boolean };
@@ -32,15 +33,19 @@ export async function liveGet(request: Request, resolve: () => Promise<LiveActor
     }
     const file = params.get("file");
     if (file !== null) {
-      const found = await liveFile(client, actor.studentId, file);
+      // Redirect to a 5-minute signed Storage link: large files never pass through Vercel.
+      const found = await liveFileLink(client, actor.studentId, file);
       if (!found) return jsonError("File not available.", 404);
-      return new NextResponse(found.body, {
-        headers: {
-          ...NO_STORE,
-          "Content-Type": found.mime,
-          "Content-Disposition": `inline; filename*=UTF-8''${encodeURIComponent(found.name)}`,
-          "X-Content-Type-Options": "nosniff"
-        }
+      await recordPrivilegedReadAuditEvent(request, {
+        eventType: "document.accessed",
+        sourceSubsystem: "documents",
+        targetType: "student_document",
+        targetId: found.documentId,
+        metadata: { route: "loopboard", delivery: "redirect" }
+      });
+      return NextResponse.redirect(found.url, {
+        status: 302,
+        headers: { ...NO_STORE, "Referrer-Policy": "no-referrer" }
       });
     }
     return NextResponse.json({ ok: true, board: await loadLiveBoard(client, actor.studentId), role: actor.role }, { headers: NO_STORE });

@@ -9,7 +9,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   isAcceptedDocumentMime,
-  STUDENT_DOCUMENT_BUCKET
+  STUDENT_DOCUMENT_BUCKET,
+  STUDENT_DOCUMENT_SIGNED_URL_SECONDS
 } from "@/lib/document-access";
 import { cleanWorkspaceText } from "@/lib/premium-workspace";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -345,25 +346,30 @@ async function afterUpload(client: SupabaseClient, studentId: string, cardId: un
 }
 
 /**
- * A card file, streamed through our own route (same origin, so the site CSP allows
- * the PDF frame and no signed storage link reaches the browser). Only for a document
- * the caller can read through RLS AND the scanner marked clean.
+ * A card file as a short-lived signed Storage link (same rule and lifetime as Upload Your Docs).
+ * The bytes go from Storage straight to the browser, so Vercel's 4.5 MB response limit never applies.
+ * Only for a document the caller can read through RLS AND the scanner marked clean.
  */
-export async function liveFile(
+export async function liveFileLink(
   client: SupabaseClient,
   studentId: string,
   documentId: string | null
-): Promise<{ body: Blob; mime: string; name: string } | null> {
+): Promise<{ url: string; documentId: string } | null> {
   if (!isUuid(documentId)) return null;
   const { data } = await client
     .from("student_documents")
-    .select("storage_path,scan_status,purged_at,mime_type,original_filename")
+    .select("storage_path,scan_status,purged_at,mime_type")
     .eq("id", documentId)
     .eq("student_id", studentId)
     .maybeSingle();
-  const row = data as { storage_path: string; scan_status: string; purged_at: string | null; mime_type: string; original_filename: string } | null;
+  const row = data as { storage_path: string; scan_status: string; purged_at: string | null; mime_type: string } | null;
   if (!row || row.scan_status !== "clean" || row.purged_at || !isAcceptedDocumentMime(row.mime_type)) return null;
-  const file = await createSupabaseAdminClient().storage.from(STUDENT_DOCUMENT_BUCKET).download(row.storage_path);
-  if (file.error || !file.data) return null;
-  return { body: file.data, mime: row.mime_type, name: row.original_filename };
+  const signed = await createSupabaseAdminClient()
+    .storage.from(STUDENT_DOCUMENT_BUCKET)
+    .createSignedUrl(row.storage_path, STUDENT_DOCUMENT_SIGNED_URL_SECONDS);
+  if (signed.error || !signed.data?.signedUrl) {
+    if (signed.error) logServerError("loopboard_signed_url_failed", signed.error, {});
+    return null;
+  }
+  return { url: signed.data.signedUrl, documentId };
 }

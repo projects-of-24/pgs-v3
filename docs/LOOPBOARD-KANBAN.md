@@ -84,6 +84,11 @@ LB-PREV separate preview database (2026-12-27, owner GO)                    APPL
          Vercel pgs-v3-eternity: 5 Preview env vars scoped to branch feat/loopboard only (Supabase URL/keys +
          PGS_LOOPBOARD_PREVIEW_REF). Production and other previews unchanged. "oas av app" paused to free the slot.
          canSimulateScan(): lab stand-in marks card files clean only on local dev or that named preview project.
+LB-VIEW signed-link file view (2026-12-27, owner "fix the large file view with signed link")  LOCAL PASS
+         GET ?file=<id> → RLS read + scan_status clean → 302 to a 5-minute signed Storage link (same rule and
+         lifetime as Upload Your Docs), logged as document.accessed. Bytes go Storage → browser, so Vercel's
+         4.5 MB response cap no longer applies to viewing. CSP frame-src now also allows our own Supabase origin
+         (needed for the in-drawer PDF preview). Local: 6 MB PDF opened in full; unknown id → 404.
 MOTION  polish after visual lock
 ```
 

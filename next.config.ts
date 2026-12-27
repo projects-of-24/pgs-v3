@@ -49,7 +49,7 @@ const nextConfig: NextConfig = {
       "img-src 'self' data: blob: https:",
       "media-src 'self' blob: https:",
       `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.api.sanity.io https://*.apicdn.sanity.io https://*.sanity.io https://sanity-cdn.com https://*.sanity-cdn.com https://core.sanity-cdn.com wss://*.api.sanity.io wss://*.sanity.io${supabaseOrigin?` ${supabaseOrigin} ${supabaseOrigin.replace(/^http/,"ws")}`:""}${devConnectSrc}`,
-      "frame-src 'self' https://www.google.com https://maps.google.com https://*.sanity.io",
+      `frame-src 'self' https://www.google.com https://maps.google.com https://*.sanity.io${supabaseOrigin ? ` ${supabaseOrigin}` : ""}`,
       "worker-src 'self' blob:",
       ...(process.env.NODE_ENV === "production" ? ["upgrade-insecure-requests"] : [])
     ].join("; ");
