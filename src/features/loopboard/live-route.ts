@@ -24,7 +24,14 @@ export async function liveGet(request: Request, resolve: () => Promise<LiveActor
   try {
     const actor = await resolve();
     const client = await createSupabaseServerClient();
-    const file = new URL(request.url).searchParams.get("file");
+    const params = new URL(request.url).searchParams;
+    if (params.has("version")) {
+      // LB-5 smart refresh: one small fingerprint query; the board reloads only when it changes.
+      const { data, error } = await client.rpc("loopboard_board_version", { target_student: actor.studentId });
+      if (error || typeof data !== "string") return jsonError("Loopboard is unavailable.", 404);
+      return NextResponse.json({ ok: true, version: data }, { headers: NO_STORE });
+    }
+    const file = params.get("file");
     if (file !== null) {
       const found = await liveFile(client, actor.studentId, file);
       if (!found) return jsonError("File not available.", 404);

@@ -67,7 +67,10 @@ LB-4    /preview/loopboard-live on real tables: student + staff APIs      LOCAL 
 LB-4b   card moves in the thread: audit_events trigger + loopboard_task_moves  LOCAL PASS (pgTAP 029 11/11, browser flow)
          migration 20261227130000_lb4b_loopboard_move_log.sql; card-panel look still waits on owner Figma
 WS-LOOP v1 /workspace/loopboard shows the assigned student's board            LOCAL PASS
-LB-5    realtime + mentor notification
+LB-5    smart refresh (owner pick over Supabase Realtime) + notifications   LOCAL PASS (pgTAP 030 13/13, 2-browser flow)
+         migration 20261227140000_lb5_loopboard_notify_refresh.sql: re-order no longer spams the student,
+         student drag → assigned mentor Ops notification, loopboard_board_version() fingerprint polled every 8s
+         while the tab is visible (paused mid-drag). Workspace bell stays a locked "coming soon" stub.
 UYD-TABS #defaultDocs / #docsFromLoopboard (locked page, own gate)
 LB-6    Workspace global Loopboard (WS-LOOP)
 MOTION  polish after visual lock

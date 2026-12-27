@@ -41,6 +41,9 @@ import {
 } from "./rules";
 import "./loopboard-lab.css";
 
+/** LB-5: how often an open, visible board checks for changes made by the other person. */
+const REFRESH_MS = 8000;
+
 const LAB_API = "/api/preview/loopboard";
 /** Which API the board talks to: the in-memory lab, or the real student / staff Loopboard route (LB-4). */
 const ApiContext = createContext(LAB_API);
@@ -544,6 +547,57 @@ export function LoopboardLab({
     setArrived(new Set(moved));
     window.setTimeout(() => setArrived(new Set()), 1800);
   }, []);
+
+  /**
+   * LB-5 smart refresh (live only): while the tab is visible, ask the server every few seconds
+   * whether the board changed (one small fingerprint) and reload only then. Paused mid-drag.
+   */
+  const draggingRef = useRef(false);
+  useEffect(() => {
+    draggingRef.current = activeId !== null;
+  }, [activeId]);
+  useEffect(() => {
+    if (!live) return;
+    let last: string | null = null;
+    let stopped = false;
+    let inFlight = false;
+    const tick = async () => {
+      if (stopped || inFlight || draggingRef.current || document.visibilityState !== "visible") return;
+      inFlight = true;
+      try {
+        const res = await fetch(`${api}${api.includes("?") ? "&" : "?"}version=1`, { cache: "no-store" });
+        const data = (await res.json()) as { ok: boolean; version?: string };
+        if (!data.ok || !data.version) return;
+        if (last !== null && data.version !== last && !draggingRef.current) {
+          const before = boardRef.current;
+          const next = (await (await fetch(api, { cache: "no-store" })).json()) as { ok: boolean; board?: Board };
+          if (next.board && !stopped && !draggingRef.current) {
+            markAutoMoves(before, next.board);
+            setBoard(next.board);
+          }
+        }
+        last = data.version;
+      } catch {
+        // offline or signed out: try again on the next tick
+      } finally {
+        inFlight = false;
+      }
+    };
+    void tick();
+    const timer = window.setInterval(() => void tick(), REFRESH_MS);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void tick();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
+    return () => {
+      stopped = true;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
+    };
+  }, [api, live, markAutoMoves, setBoard]);
+
 
   const post = useCallback(
     async (payload: Record<string, unknown> | FormData, opts: { autoMoves?: boolean } = {}): Promise<boolean> => {
