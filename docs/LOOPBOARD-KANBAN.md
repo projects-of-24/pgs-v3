@@ -75,6 +75,10 @@ UYD-TABS #defaultDocs / #docsFromLoopboard (locked page, own gate)
 LB-6    Workspace overview table (owner pick 2026-12-27)                 LOCAL PASS (browser flow, 4 widths)
          /workspace/loopboard = one row per assigned student: cards per column, documents to review,
          last activity; review-first sort; row → that student's board (← All students). Look = temporary until Figma.
+LB-UP   direct upload (2026-12-27)                                         LOCAL PASS (6 MB file, browser flow)
+         card file → /api/premium/documents/upload-session → signed Storage upload → finalize (same Phase 4D
+         path as Upload Your Docs); file bytes never touch our routes, so Vercel's 4.5 MB body cap doesn't apply.
+         The Loopboard route no longer accepts files. Local dev only: the after-upload call marks the file clean.
 MOTION  polish after visual lock
 ```
 

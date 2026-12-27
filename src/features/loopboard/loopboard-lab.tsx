@@ -40,6 +40,7 @@ import {
   type Role
 } from "./rules";
 import "./loopboard-lab.css";
+import { createStudentDocumentStorageClient, uploadStudentDocument } from "@/features/upload-your-docs/upload-document";
 
 /** LB-5: how often an open, visible board checks for changes made by the other person. */
 const REFRESH_MS = 8000;
@@ -748,12 +749,26 @@ export function LoopboardLab({
           card={openCard}
           role={role}
           onClose={() => setOpenId(null)}
-          onUpload={(file) => {
-            const form = new FormData();
-            form.set("as", role);
-            form.set("cardId", openCard.id);
-            form.set("file", file);
-            return post(form, { autoMoves: true });
+          onUpload={async (file) => {
+            if (!live) {
+              const form = new FormData();
+              form.set("as", role);
+              form.set("cardId", openCard.id);
+              form.set("file", file);
+              return post(form, { autoMoves: true });
+            }
+            // Live: straight to Storage (same Phase 4D path as Upload Your Docs), never through our route.
+            const storageClient = createStudentDocumentStorageClient();
+            if (!storageClient || !openCard.slotId) {
+              setToast("Uploads are unavailable right now.");
+              return false;
+            }
+            const result = await uploadStudentDocument({ requirementId: openCard.slotId, file, storageClient, onStatus: setToast });
+            if (!result.ok) {
+              setToast(result.message);
+              return false;
+            }
+            return post({ action: "uploaded", cardId: openCard.id, documentId: result.documentId }, { autoMoves: true });
           }}
           onReview={(decision, note) => post({ action: "review", as: role, cardId: openCard.id, decision, note }, { autoMoves: true })}
           onComment={(body) => post({ action: "comment", as: role, cardId: openCard.id, body })}

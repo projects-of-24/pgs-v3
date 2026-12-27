@@ -62,6 +62,8 @@ export type Card = {
   accent: CardAccent;
   important: boolean;
   needsDoc: boolean;
+  /** Live only: the card's document slot (student_document_requirements id) for direct upload. */
+  slotId?: string;
   docs: DocVersion[];
   timeline: TimelineEntry[];
   updatedAt: string;

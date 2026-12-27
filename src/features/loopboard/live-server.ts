@@ -6,13 +6,9 @@
  * goes through the LB-3 database rules (move RPC, task document slot, document
  * flow triggers); nothing here trusts the browser for student id, role or column.
  */
-import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
-  documentFilenameMatchesMime,
   isAcceptedDocumentMime,
-  MAX_STUDENT_DOCUMENT_BYTES,
-  safeDisplayFilename,
   STUDENT_DOCUMENT_BUCKET
 } from "@/lib/document-access";
 import { cleanWorkspaceText } from "@/lib/premium-workspace";
@@ -179,6 +175,7 @@ export async function loadLiveBoard(client: SupabaseClient, studentId: string): 
       accent: ((CARD_ACCENTS as readonly string[]).includes(task.accent) ? task.accent : "none") as CardAccent,
       important: false,
       needsDoc: Boolean(task.document_requirement_id),
+      slotId: task.document_requirement_id ?? undefined,
       docs,
       timeline,
       updatedAt: task.updated_at
@@ -223,6 +220,11 @@ export async function runLiveAction(
     const { error } = await client.rpc("loopboard_move_task", { target_task: input.cardId, target_column: target, target_index: index });
     if (error) return refused(client, studentId, 403, dbMessage(error, "That move isn't allowed."));
     return done(client, studentId);
+  }
+
+  if (action === "uploaded") {
+    if (role !== "student") return refused(client, studentId, 403, "Only the student uploads documents.");
+    return afterUpload(client, studentId, input.cardId, input.documentId);
   }
 
   if (action === "comment") {
@@ -309,49 +311,22 @@ export async function runLiveAction(
 }
 
 /** Student upload: Phase 4D session → bytes → finalize. LB-3 triggers move the card. */
-export async function runLiveUpload(
-  client: SupabaseClient,
-  ctx: { studentId: string },
-  form: FormData
-): Promise<LiveResult> {
-  const { studentId } = ctx;
-  const slot = await taskSlot(client, studentId, form.get("cardId"));
-  if (!slot) return refused(client, studentId, 404, "This card doesn't take documents.");
-  const file = form.get("file");
-  if (!(file instanceof File)) return refused(client, studentId, 400, "Choose a file first.");
-  const filename = safeDisplayFilename(file.name);
-  const mime = file.type;
-  if (!filename || !isAcceptedDocumentMime(mime) || !documentFilenameMatchesMime(filename, mime) || file.size < 1 || file.size > MAX_STUDENT_DOCUMENT_BYTES) {
-    return refused(client, studentId, 400, "Use a PDF, JPG, PNG, DOC, or DOCX file up to 50 MB.");
-  }
-
-  const sessionRes = await client.rpc("create_document_upload_session", {
-    target_requirement: slot, display_filename: filename, detected_mime: mime, declared_size: file.size
-  });
-  if (sessionRes.error) return refused(client, studentId, 400, dbMessage(sessionRes.error, "Unable to start the upload."));
-  const session = (Array.isArray(sessionRes.data) ? sessionRes.data[0] : sessionRes.data) as { session_id: string; object_path: string } | null;
-  if (!session?.session_id) return refused(client, studentId, 400, "Unable to start the upload.");
-
-  const bytes = Buffer.from(await file.arrayBuffer());
-  const admin = createSupabaseAdminClient();
-  const stored = await admin.storage.from(STUDENT_DOCUMENT_BUCKET).upload(session.object_path, bytes, { contentType: mime, upsert: false });
-  if (stored.error) {
-    logServerError("loopboard_upload_store_failed", stored.error, {});
-    await client.rpc("complete_document_upload_session_cancel", { target_session: session.session_id });
-    return refused(client, studentId, 400, "Unable to store the file.");
-  }
-
-  const sha256 = createHash("sha256").update(bytes).digest("hex");
-  const finalized = await client.rpc("finalize_student_document", { target_session: session.session_id, file_sha256: sha256, detected_size: bytes.length });
-  if (finalized.error || typeof finalized.data !== "string") {
-    await admin.storage.from(STUDENT_DOCUMENT_BUCKET).remove([session.object_path]);
-    await client.rpc("complete_document_upload_session_cancel", { target_session: session.session_id });
-    return refused(client, studentId, 400, dbMessage(finalized.error, "Unable to register the document."));
-  }
-
-  if (isLocalDevDatabase()) {
-    const scanned = await admin.rpc("set_document_scan_result", { target_document: finalized.data, verdict: "clean", detail_code: "local_dev_simulated" });
-    if (scanned.error) logServerError("loopboard_local_scan_failed", scanned.error, {});
+/**
+ * After a direct upload (browser → Storage via /api/premium/documents/upload-session + finalize,
+ * the same Phase 4D path as Upload Your Docs), the board asks for a fresh copy.
+ * LOCAL ONLY: no virus scanner runs on a laptop, so here the new card document is marked clean.
+ * On any hosted project this only reloads the board.
+ */
+async function afterUpload(client: SupabaseClient, studentId: string, cardId: unknown, documentId: unknown): Promise<LiveResult> {
+  if (isLocalDevDatabase() && isUuid(documentId)) {
+    const slot = await taskSlot(client, studentId, cardId);
+    const { data } = slot
+      ? await client.from("student_documents").select("id").eq("id", documentId).eq("student_id", studentId).eq("requirement_id", slot).eq("scan_status", "pending").maybeSingle()
+      : { data: null };
+    if (data) {
+      const scanned = await createSupabaseAdminClient().rpc("set_document_scan_result", { target_document: documentId, verdict: "clean", detail_code: "local_dev_simulated" });
+      if (scanned.error) logServerError("loopboard_local_scan_failed", scanned.error, {});
+    }
   }
   return done(client, studentId);
 }
