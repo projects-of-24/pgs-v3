@@ -1,0 +1,152 @@
+/**
+ * LB-6 — Workspace Loopboard overview table (owned CSS, no Hostinger).
+ * Owner pick 2026-12-27 "Overview table". TEMPORARY look until owner Figma.
+ * Type = ours: Roboto ≥ var(--pgs-type-floor, 16px) · Bebas ≥ 30. height:auto.
+ * Bands: >1366 · 801–1366 · 601–800 · ≤600 (table scrolls sideways when narrow).
+ */
+
+.lb-ws__back {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 40px);
+}
+
+.lb-ws__back a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #6b3fa0;
+  font: 500 var(--pgs-type-floor, 16px) / 1 Roboto, "Helvetica Neue", Arial, sans-serif;
+  text-decoration: none;
+}
+
+.lb-ws__back a:hover {
+  text-decoration: underline;
+}
+
+.lb-ws__back a:focus-visible,
+.lb-ov__name:focus-visible,
+.lb-ov__scroll:focus-visible {
+  outline: 3px solid #6b3fa0;
+  outline-offset: 2px;
+}
+
+.lb-ov {
+  box-sizing: border-box;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 40px clamp(16px, 4vw, 40px) 80px;
+  color: #111;
+  font: 400 var(--pgs-type-floor, 16px) / 1.45 Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.lb-ov__eyebrow {
+  margin: 0 0 8px;
+  color: #6b3fa0;
+  font-weight: 500;
+}
+
+.lb-ov__title {
+  margin: 0;
+  font: 400 clamp(40px, 6vw, 64px) / 1 "Bebas Neue", Impact, "Arial Narrow", sans-serif;
+}
+
+.lb-ov__lede {
+  margin: 12px 0 0;
+}
+
+.lb-ov__scroll {
+  margin-top: 40px;
+  overflow-x: auto;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.lb-ov__table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+}
+
+.lb-ov__table th,
+.lb-ov__table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #eee;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.lb-ov__table thead th {
+  background: #f1f1f1;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.lb-ov__table abbr {
+  text-decoration: none;
+}
+
+.lb-ov__table tbody tr:last-child th,
+.lb-ov__table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.lb-ov__table tbody tr:hover {
+  background: #faf7fd;
+}
+
+.lb-ov__table tbody tr.has-review {
+  box-shadow: inset 4px 0 0 #6b3fa0;
+}
+
+.lb-ov__table th[scope="row"] {
+  font-weight: 500;
+}
+
+.lb-ov__num {
+  text-align: center !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-ov__name {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #6b3fa0;
+  text-decoration: none;
+}
+
+.lb-ov__name:hover {
+  text-decoration: underline;
+}
+
+.lb-ov__flag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #6b3fa0;
+  color: #fff;
+  font-weight: 600;
+}
+
+.lb-ov__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .lb-ov {
+    padding-top: 24px;
+  }
+
+  .lb-ov__scroll {
+    margin-top: 24px;
+  }
+}

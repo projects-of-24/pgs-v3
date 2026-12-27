@@ -72,7 +72,9 @@ LB-5    smart refresh (owner pick over Supabase Realtime) + notifications   LOCA
          student drag → assigned mentor Ops notification, loopboard_board_version() fingerprint polled every 8s
          while the tab is visible (paused mid-drag). Workspace bell stays a locked "coming soon" stub.
 UYD-TABS #defaultDocs / #docsFromLoopboard (locked page, own gate)
-LB-6    Workspace global Loopboard (WS-LOOP)
+LB-6    Workspace overview table (owner pick 2026-12-27)                 LOCAL PASS (browser flow, 4 widths)
+         /workspace/loopboard = one row per assigned student: cards per column, documents to review,
+         last activity; review-first sort; row → that student's board (← All students). Look = temporary until Figma.
 MOTION  polish after visual lock
 ```
 
