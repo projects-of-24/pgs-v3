@@ -128,7 +128,8 @@ B2     templates: whole-journey (due from intake) + single card; super_admin pub
        document_on_publish makes the Upload Your Docs slot only on publish (also for hand-made drafts) ·
        mentor can delete a draft · audited · pgTAP 035 16/16 · browser 18/18
        NOT BUILT: due dates counted from the student's intake (needs owner answer: which date field)
-R2-R4  fellow-mentor access + @mentions + super_admin approvals          Opus plan first (RLS change) · then Claude
+R2-R4  fellow-mentor access + @mentions + super_admin approvals          PLAN WRITTEN · owner decisions D1-D6
+       docs/LOOPBOARD-R2-R4-PLAN.md · then R2a (DB+tests) → R2b (screens + R4 queue) → R3 (mentions)
 B10    markdown in card text (safe renderer)                             Claude   queued (any time)
 B5-B9  tags, quick replies, "finish X first", when/where plan, filters    Claude   later, owner picks
 QC     each gate: owner Preview QC → LOCK                                 You
