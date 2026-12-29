@@ -11,13 +11,15 @@ export type OverviewRow = {
   studentId: string;
   name: string;
   counts: Record<ColumnKey, number>;
+  /** B3: student suggestions waiting for the mentor to accept or decline. */
+  suggestions: number;
   /** Clean card documents waiting for the mentor's decision. */
   toReview: number;
   /** Latest card change, upload or thread comment (ISO), or null for an empty board. */
   lastActivity: string | null;
 };
 
-type TaskRow = { student_id: string; column_id: string; updated_at: string; document_requirement_id: string | null };
+type TaskRow = { student_id: string; column_id: string; updated_at: string; document_requirement_id: string | null; status: string };
 type ColumnRow = { id: string; student_id: string; key: string };
 type DocRow = { student_id: string; qc_status: string; scan_status: string; uploaded_at: string; superseded_at: string | null; archived_at: string | null; purged_at: string | null };
 type CommentRow = { student_id: string; created_at: string };
@@ -30,7 +32,7 @@ export async function loadLoopboardOverview(client: SupabaseClient, students: Ar
 
   const [columnsRes, tasksRes, commentsRes] = await Promise.all([
     client.from("student_board_columns").select("id,student_id,key").in("student_id", ids),
-    client.from("student_tasks").select("student_id,column_id,updated_at,document_requirement_id").in("student_id", ids),
+    client.from("student_tasks").select("student_id,column_id,updated_at,document_requirement_id,status").in("student_id", ids),
     client.from("workspace_comments").select("student_id,created_at").in("student_id", ids).not("task_id", "is", null)
   ]);
   // Only documents on slots that belong to a card on the board (a deleted card keeps its documents).
@@ -47,7 +49,7 @@ export async function loadLoopboardOverview(client: SupabaseClient, students: Ar
   const rows = new Map<string, OverviewRow>(
     students.map((s) => [
       s.id,
-      { studentId: s.id, name: s.name, counts: Object.fromEntries(COLUMN_KEYS.map((k) => [k, 0])) as Record<ColumnKey, number>, toReview: 0, lastActivity: null }
+      { studentId: s.id, name: s.name, counts: Object.fromEntries(COLUMN_KEYS.map((k) => [k, 0])) as Record<ColumnKey, number>, suggestions: 0, toReview: 0, lastActivity: null }
     ])
   );
 
@@ -55,7 +57,8 @@ export async function loadLoopboardOverview(client: SupabaseClient, students: Ar
     const row = rows.get(t.student_id);
     const key = keyById.get(t.column_id);
     if (!row) continue;
-    if (key && (COLUMN_KEYS as readonly string[]).includes(key)) row.counts[key as ColumnKey] += 1;
+    if (t.status === "suggested") row.suggestions += 1;
+    else if (key && (COLUMN_KEYS as readonly string[]).includes(key)) row.counts[key as ColumnKey] += 1;
     row.lastActivity = later(row.lastActivity, t.updated_at);
   }
   for (const d of (docsRes.data ?? []) as DocRow[]) {
@@ -70,6 +73,6 @@ export async function loadLoopboardOverview(client: SupabaseClient, students: Ar
   }
 
   return [...rows.values()].sort(
-    (a, b) => b.toReview - a.toReview || (b.lastActivity ?? "").localeCompare(a.lastActivity ?? "") || a.name.localeCompare(b.name)
+    (a, b) => b.toReview + b.suggestions - (a.toReview + a.suggestions) || (b.lastActivity ?? "").localeCompare(a.lastActivity ?? "") || a.name.localeCompare(b.name)
   );
 }

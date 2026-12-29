@@ -1,5 +1,5 @@
 import "server-only";
-import type { GuardianRelationshipLabel, GuardianRelationshipRow, GuardianStudentCard, GuardianStudentSummary } from "@/lib/guardian-portal";
+import type { GuardianBoard, GuardianRelationshipLabel, GuardianRelationshipRow, GuardianStudentCard, GuardianStudentSummary } from "@/lib/guardian-portal";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { logServerError } from "@/lib/server-security";
@@ -123,4 +123,16 @@ export async function guardianStudentSummary(
   });
   if (error) return null;
   return data as GuardianStudentSummary;
+}
+
+// ── GUARDIAN: read-only Loopboard (R1) ─────────────────────────────────────
+
+export async function guardianStudentBoard(studentId: string): Promise<GuardianBoard | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("guardian_student_board", { p_student_id: studentId });
+  if (error) {
+    if (!error.message.includes("not authorized")) logServerError("guardian_board_failed", error);
+    return null;
+  }
+  return data as GuardianBoard;
 }

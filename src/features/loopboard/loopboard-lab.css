@@ -693,6 +693,51 @@
   background: #fdf1f0;
 }
 
+.lb-thread__item.is-staff {
+  border-left-color: #5a5a66;
+  background: #f1f1f4;
+}
+
+.lb-staff-pill {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 8px;
+  border-radius: 99px;
+  background: #2b2b33;
+  color: #fff;
+  font-size: var(--lb-floor);
+  line-height: 1.5;
+}
+
+.lb-vis {
+  display: inline-flex;
+  align-self: flex-start;
+  border: 1px solid #c9c4d6;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.lb-vis button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: #fff;
+  color: #1b1b22;
+  font: inherit;
+  font-size: var(--lb-floor);
+  cursor: pointer;
+}
+
+.lb-vis button[aria-pressed="true"] {
+  background: #1b1b22;
+  color: #fff;
+}
+
+.lb-vis button:focus-visible {
+  outline: 3px solid var(--lb-violet);
+  outline-offset: -3px;
+}
+
 .lb-thread__item.is-approved {
   border-left-color: #00704f;
   background: #eef8f3;
@@ -843,4 +888,520 @@
   margin: 48px auto;
   padding: 0 24px;
   font: 400 var(--pgs-type-floor, 16px) / 1.5 Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* ── B1 checklist ── */
+.lb-btn--quiet {
+  min-height: 44px;
+  padding: 0 12px;
+  border-color: transparent;
+  background: transparent;
+  text-decoration: underline;
+}
+
+.lb-check-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 8px;
+}
+
+.lb-check-bar__track {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.14);
+  overflow: hidden;
+}
+
+.lb-check-bar__fill {
+  display: block;
+  height: 100%;
+  background: #00704f;
+  transition: width 0.25s ease;
+}
+
+.lb-card--green .lb-check-bar__fill,
+.lb-card--purple .lb-check-bar__fill,
+.lb-card--pink .lb-check-bar__fill {
+  background: #fff;
+}
+
+.lb-check-bar__label {
+  font-size: var(--lb-floor);
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-checklist {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lb-checklist li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid #eee;
+}
+
+.lb-checklist label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.lb-checklist input[type="checkbox"] {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  accent-color: #00704f;
+}
+
+.lb-checklist li.is-done span {
+  color: #5b5b66;
+  text-decoration: line-through;
+}
+
+.lb-check-add {
+  display: flex;
+  gap: 8px;
+}
+
+.lb-check-add input {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid #b9b9c6;
+  border-radius: 6px;
+  font: inherit;
+  font-size: var(--lb-floor);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lb-check-bar__fill {
+    transition: none;
+  }
+}
+
+/* B3 / B4 · suggested and draft cards (temporary look until owner Figma) */
+.lb-card.is-draft,
+.lb-card.is-suggested {
+  outline: 2px dashed #6b7280;
+  outline-offset: -2px;
+}
+
+.lb-card.is-draft {
+  opacity: 0.82;
+}
+
+.lb-status {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: #fff;
+  color: #1b1b22;
+  font-size: var(--pgs-type-floor, 16px);
+  line-height: 1.5;
+}
+
+.lb-status--draft {
+  background: #1b1b22;
+  color: #fff;
+}
+
+.lb-status--suggested {
+  background: #fff3c4;
+  color: #5c4400;
+}
+
+.lb-status-box {
+  margin-bottom: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #fff8db;
+  color: #3d2f00;
+}
+
+.lb-status-box--draft {
+  background: #eceef2;
+  color: #1b1b22;
+}
+
+.lb-status-box p {
+  margin: 0 0 8px;
+}
+
+/* B2 · apply a template (mentor, Journey Map). TEMPORARY look until owner Figma. */
+.lb-apply {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #d1d5db;
+}
+
+.lb-apply select {
+  min-height: 44px;
+  border: 1px solid #9ca3af;
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+}
+
+.lb-apply__none {
+  margin: 12px 0 0;
+}
+
+.lb-apply__none a {
+  color: var(--lb-purple);
+}
+
+/* R2b access: who else helps on the board. TEMPORARY look until owner Figma. */
+.lb-helping {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #f6f3fa;
+  font: 400 var(--pgs-type-floor, 16px) / 1.5 Roboto, "Helvetica Neue", Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.lb-helping--you {
+  border-left: 4px solid #6b3fa0;
+}
+
+.lb-access {
+  margin: 0 0 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.lb-access > summary {
+  min-height: 44px;
+  padding: 10px 16px;
+  font: 500 var(--pgs-type-floor, 16px) / 1.5 Roboto, "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+}
+
+.lb-access > summary:focus-visible {
+  outline: 3px solid #6b3fa0;
+  outline-offset: 2px;
+}
+
+.lb-access__waiting {
+  color: #92400e;
+}
+
+.lb-access__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 16px 16px;
+}
+
+.lb-access__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lb-access__list li {
+  padding: 10px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.lb-access__list p {
+  margin: 0 0 6px;
+  font: 400 var(--pgs-type-floor, 16px) / 1.5 Roboto, "Helvetica Neue", Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.lb-access__form {
+  max-width: 520px;
+}
+
+.lb-access__level {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.lb-access__level legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font: 500 var(--pgs-type-floor, 16px) / 1.4 Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* R3 @mentions. TEMPORARY look until owner Figma. */
+.lb-mention {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: #ede4f7;
+  color: #4a2a73;
+  font-weight: 500;
+}
+
+.lb-mention-box {
+  position: relative;
+}
+
+.lb-mention-box textarea {
+  width: 100%;
+}
+
+.lb-mention-hint {
+  margin: 4px 0 0;
+}
+
+.lb-mention-list {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  max-height: 260px;
+  margin: 4px 0 0;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid #9ca3af;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 15%);
+  list-style: none;
+}
+
+.lb-mention-list li {
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font: 400 var(--pgs-type-floor, 16px) / 1.5 Roboto, "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+}
+
+.lb-mention-list li.is-active {
+  background: #ede4f7;
+  outline: 2px solid #6b3fa0;
+  outline-offset: -2px;
+}
+
+.lb-waiting {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.lb-waiting__row {
+  padding: 12px;
+  border-left: 4px solid #b45309;
+  border-radius: 6px;
+  background: #fff7ed;
+}
+
+.lb-waiting__row p {
+  margin: 0 0 8px;
+  font: 400 var(--pgs-type-floor, 16px) / 1.5 Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* B10 card markdown. Same type as the surrounding text. TEMPORARY look until owner Figma. */
+.lb-md {
+  overflow-wrap: anywhere;
+}
+
+.lb-md p,
+.lb-md ul,
+.lb-md ol {
+  margin: 0 0 8px;
+}
+
+.lb-md > :last-child {
+  margin-bottom: 0;
+}
+
+.lb-md ul,
+.lb-md ol {
+  padding-left: 1.4em;
+}
+
+.lb-md li + li {
+  margin-top: 2px;
+}
+
+.lb-md code,
+.lb-card__body code {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: #f1f1f4;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.95em;
+}
+
+.lb-md a {
+  color: #5b2f91;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.lb-md a:focus-visible {
+  outline: 3px solid #6b3fa0;
+  outline-offset: 2px;
+}
+
+/* On the coloured cards the text is light: code chips stay readable. */
+.lb-card--pink .lb-card__body code,
+.lb-card--purple .lb-card__body code,
+.lb-card--green .lb-card__body code {
+  background: rgb(255 255 255 / 22%);
+  color: inherit;
+}
+
+/* B6 quick replies: tap to add a ready-made line to the box. TEMPORARY look until Figma. */
+.lb-quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.lb-quick__label {
+  margin-right: 4px;
+  color: #55555f;
+  font-size: var(--lb-floor);
+}
+
+.lb-quick__btn {
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid #6b3fa0;
+  border-radius: 999px;
+  background: #fff;
+  color: #4b1f99;
+  font: 400 var(--lb-floor) / 1.3 Roboto, "Helvetica Neue", Arial, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lb-quick__btn:hover {
+  background: #f3edfb;
+}
+
+.lb-quick__btn:focus-visible {
+  outline: 3px solid #6b3fa0;
+  outline-offset: 2px;
+}
+
+/* B7 "finish X first". TEMPORARY look until Figma. */
+.lb-lock {
+  margin: 4px 0 0;
+  color: #4a4a55;
+  font-size: var(--lb-floor);
+  line-height: 1.4;
+}
+
+.lb-card--pink .lb-lock,
+.lb-card--purple .lb-lock,
+.lb-card--green .lb-lock {
+  color: inherit;
+}
+
+.lb-lock--panel {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 4px solid #6b3fa0;
+  border-radius: 8px;
+  background: #f3edfb;
+  color: #2b1747;
+}
+
+.lb-prereq {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: var(--lb-floor);
+}
+
+.lb-prereq select {
+  min-height: 40px;
+  max-width: 100%;
+  padding: 6px 10px;
+  border: 1px solid #b9b9c3;
+  border-radius: 8px;
+  font: inherit;
+}
+
+/* B8 the student's when/where plan. Same type as the panel (Roboto floor). */
+.lb-plan {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+}
+
+.lb-plan__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  font-size: var(--lb-floor);
+}
+
+.lb-plan__field label {
+  font-weight: 700;
+}
+
+.lb-plan__field input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #b9b9c3;
+  border-radius: 8px;
+  color: #111;
+  font: inherit;
+}
+
+.lb-plan__field input::placeholder {
+  color: #717580;
+}
+
+.lb-plan__field input:focus-visible {
+  outline: 2px solid #6b3fa0;
+  outline-offset: 2px;
+}
+
+.lb-plan__read {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  font-size: var(--lb-floor);
+}
+
+.lb-plan__read div {
+  display: flex;
+  gap: 8px;
+}
+
+.lb-plan__read dt {
+  min-width: 56px;
+  font-weight: 700;
+}
+
+.lb-plan__read dd {
+  margin: 0;
+  overflow-wrap: anywhere;
 }

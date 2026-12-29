@@ -62,6 +62,22 @@ export type GuardianStudentSummary = {
   documents: GuardianDocument[] | null;
 };
 
+/** R1: parent read-only Loopboard (safe subset from guardian_student_board). */
+export type GuardianBoardCard = {
+  title: string;
+  accent: string;
+  due_at: string | null;
+  check_done: number;
+  check_total: number;
+  doc_stage: "none" | "needed" | "in_review" | "changes_requested" | "approved";
+  /** B5: tag names and colours (no ids). */
+  tags?: Array<{ name: string; color: string }>;
+};
+
+export type GuardianBoardColumn = { key: string; title: string; cards: GuardianBoardCard[] };
+
+export type GuardianBoard = { columns: GuardianBoardColumn[] };
+
 export function guardianDocumentStatusLabel(status: string): string {
   const labels: Record<string, string> = {
     missing: "Not received",

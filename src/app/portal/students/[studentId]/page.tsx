@@ -2,7 +2,8 @@ import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { getAuthenticatedUser } from "@/lib/auth";
 import { resolveActorContext } from "@/lib/actor-context";
-import { guardianStudentSummary, guardianListStudents } from "@/lib/guardian-portal-server";
+import { guardianStudentSummary, guardianListStudents, guardianStudentBoard } from "@/lib/guardian-portal-server";
+import { GuardianLoopboard } from "@/features/loopboard/guardian-board";
 import { guardianDocumentStatusLabel } from "@/lib/guardian-portal";
 
 export const dynamic = "force-dynamic";
@@ -44,9 +45,10 @@ export default async function GuardianStudentSummaryPage({
   }
 
   // Fetch summary — RPC enforces active guardian relationship.
-  const [summary, allStudents] = await Promise.all([
+  const [summary, allStudents, board] = await Promise.all([
     guardianStudentSummary(studentId),
     guardianListStudents(),
+    guardianStudentBoard(studentId),
   ]);
 
   if (!summary) notFound();
@@ -96,6 +98,9 @@ export default async function GuardianStudentSummaryPage({
             </ul>
           </section>
         )}
+
+        {/* R1: read-only Loopboard (same guardian check inside the reader) */}
+        {board ? <GuardianLoopboard board={board} /> : null}
 
         {/* University journey */}
         {summary.universities && summary.universities.length > 0 && (

@@ -1,0 +1,193 @@
+/* Shared by the board (loopboard-lab.tsx) and the parent view (guardian-board.tsx). */
+/* B5 tags. Colours from the owner's Loopboard mockup (dark text on a light fill, AA). TEMPORARY look until Figma. */
+.lb-tags,
+.lb-tagpick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lb-card .lb-tags,
+.lb-gb__card .lb-tags {
+  margin-bottom: 8px;
+}
+
+.lb-tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--lb-tag-bg);
+  color: var(--lb-tag-fg);
+  font: 500 var(--pgs-type-floor, 16px) / 1.4 Roboto, "Helvetica Neue", Arial, sans-serif;
+  white-space: nowrap;
+}
+
+.lb-tag--pink { --lb-tag-bg: #fde3f3; --lb-tag-fg: #8a1c66; }
+.lb-tag--red { --lb-tag-bg: #fde2e0; --lb-tag-fg: #8c1d18; }
+.lb-tag--purple { --lb-tag-bg: #efe5ff; --lb-tag-fg: #4b1f99; }
+.lb-tag--mint { --lb-tag-bg: #e3f8e4; --lb-tag-fg: #1d5b2b; }
+.lb-tag--green { --lb-tag-bg: #d7f2e8; --lb-tag-fg: #00573f; }
+.lb-tag--black { --lb-tag-bg: #e8e8ee; --lb-tag-fg: #1b1b22; }
+
+.lb-tag.is-archived {
+  text-decoration: line-through;
+}
+
+/* Picker buttons: unpressed = outline only, pressed = filled. */
+.lb-tagpick__btn {
+  min-height: 36px;
+  border-color: var(--lb-tag-fg);
+  background: #fff;
+  color: var(--lb-tag-fg);
+  cursor: pointer;
+}
+
+.lb-tagpick__btn[aria-pressed="true"] {
+  background: var(--lb-tag-bg);
+}
+
+.lb-tagpick__btn:focus-visible {
+  outline: 3px solid #6b3fa0;
+  outline-offset: 2px;
+}
+
+.lb-tagpick__btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.lb-tagpick__btn[aria-pressed="true"]:disabled {
+  opacity: 0.8;
+}
+
+/* B5 admin tag list (/workspace/loopboard/tags). TEMPORARY look until Figma. */
+.lb-tags-admin {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-size: var(--pgs-type-floor, 16px);
+}
+
+.lb-tags-admin__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lb-tags-admin__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border: 1px solid #e2e2e8;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.lb-tags-admin__row.is-archived {
+  background: #f6f6f8;
+}
+
+.lb-tags-admin__row .lb-tag {
+  min-width: 120px;
+  text-align: center;
+}
+
+.lb-tags-admin__row input:not([type="checkbox"]),
+.lb-tags-admin__row select,
+.lb-tags-admin__add input,
+.lb-tags-admin__add select {
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid #b9b9c3;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.lb-tags-admin__row input:not([type="checkbox"]) {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.lb-tags-admin__order {
+  display: inline-flex;
+  gap: 4px;
+}
+
+@media (max-width: 600px) {
+  .lb-tags-admin__row .lb-tag {
+    min-width: 0;
+  }
+}
+
+/* Keep each tag on one line on wide screens (the shared form styles make inputs full width). */
+.lb-tags-admin__row input:not([type="checkbox"]),
+.lb-tags-admin__row select,
+.lb-tags-admin__add input,
+.lb-tags-admin__add select {
+  width: auto;
+}
+
+.lb-tags-admin__row input:not([type="checkbox"]) {
+  flex: 1 1 160px;
+  max-width: 320px;
+}
+
+.lb-tags-admin__add {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+/* B6 quick replies editor. TEMPORARY look until Figma. */
+.lb-qr {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  font-size: var(--pgs-type-floor, 16px);
+}
+
+.lb-qr__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid #e2e2e8;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.lb-qr__list h3 {
+  margin: 0;
+  font: 700 var(--pgs-type-floor, 16px) / 1.3 Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.lb-qr__list textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #b9b9c3;
+  border-radius: 8px;
+  font: inherit;
+  line-height: 1.5;
+}
+
+.lb-qr__bad {
+  color: #8c1d18;
+}
+
+.lb-tags-section-title {
+  margin: 48px 0 8px;
+}
+
+.lb-tpl .lb-muted {
+  margin: 0;
+  color: #55555f;
+}

@@ -1,0 +1,83 @@
+/* R2b / R4 Loopboard access screens. TEMPORARY look until owner Figma.
+   Type = ours: Roboto >= var(--pgs-type-floor, 16px) · Bebas >= 30. height:auto. */
+.lb-acc__list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lb-acc__item {
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+  border-left: 4px solid #6b3fa0;
+  border-radius: 8px;
+}
+
+.lb-acc__line,
+.lb-acc__meta,
+.lb-acc__hint,
+.lb-acc__empty {
+  margin: 0;
+  font: 400 var(--pgs-type-floor, 16px) / 1.5 Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.lb-acc__meta,
+.lb-acc__hint,
+.lb-acc__empty {
+  color: #4b5563;
+}
+
+.lb-acc__empty {
+  margin-top: 12px;
+}
+
+.lb-acc__reason {
+  margin: 12px 0;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #f6f3fa;
+  font: 400 var(--pgs-type-floor, 16px) / 1.5 Roboto, "Helvetica Neue", Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.lb-acc__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.lb-acc__controls label {
+  font: 500 var(--pgs-type-floor, 16px) / 1.2 Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.lb-acc__controls select,
+.lb-acc__controls input {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid #9ca3af;
+  border-radius: 6px;
+  background: #fff;
+  font: 400 var(--pgs-type-floor, 16px) / 1 Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.lb-acc__controls input {
+  width: 5.5em;
+}
+
+.lb-acc__hint {
+  margin-top: 8px;
+}
+
+/* R2b: "Shared with you" on the Workspace Loopboard overview. */
+.lb-ov__shared {
+  margin-top: 48px;
+}
+
+.lb-ov__h2 {
+  margin: 0;
+  font: 400 30px / 1.1 "Bebas Neue", Impact, "Arial Narrow", sans-serif;
+}

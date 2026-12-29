@@ -110,7 +110,8 @@ export const STAFF_ROLE_PERMISSION_PREVIEW: Record<StaffDirectoryRole, StaffPerm
     "staff.read",
     "audit.read",
     "settings.read",
-    "settings.manage"
+    "settings.manage",
+    "loopboard.tags.manage"
   ],
   super_admin: [
     "overview.read",
@@ -142,7 +143,10 @@ export const STAFF_ROLE_PERMISSION_PREVIEW: Record<StaffDirectoryRole, StaffPerm
     "roles.manage",
     "audit.read",
     "settings.read",
-    "settings.manage"
+    "settings.manage",
+    "loopboard.templates.manage",
+    "loopboard.access.approve",
+    "loopboard.tags.manage"
   ]
 };
 

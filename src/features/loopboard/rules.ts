@@ -38,6 +38,8 @@ export type DocVersion = {
   status: DocStatus;
   reviewNote?: string;
   reviewedBy?: string;
+  /** R2b (D2): a fellow mentor sees that a version exists, never the file itself. */
+  locked?: boolean;
 };
 
 export type TimelineKind = "created" | "move" | "upload" | "review" | "comment";
@@ -51,7 +53,23 @@ export type TimelineEntry = {
   text: string;
   status?: DocStatus;
   versionId?: string;
+  /** R5: comment only staff can read (RLS hides it from the student). */
+  staffOnly?: boolean;
+  /** R3: display names mentioned in this comment (shown as chips). */
+  mentions?: string[];
 };
+
+/** R3: someone the signed-in person may @mention on this board. */
+export type Mentionable = { id: string; name: string; canSee: boolean };
+
+/** B5: a tag from the shared list (admins manage it). Archived tags stay on cards but can't be added. */
+export type TagColor = "pink" | "red" | "purple" | "mint" | "green" | "black";
+export const TAG_COLORS: readonly TagColor[] = ["pink", "red", "purple", "mint", "green", "black"];
+export type Tag = { id: string; name: string; color: TagColor; active: boolean };
+export const MAX_CARD_TAGS = 6;
+
+/** B1: one checklist line inside a card (live board only). */
+export type CheckItem = { id: string; text: string; done: boolean };
 
 export type Card = {
   id: string;
@@ -66,12 +84,46 @@ export type Card = {
   slotId?: string;
   docs: DocVersion[];
   timeline: TimelineEntry[];
+  /** B1: checklist items, in order (live board only). */
+  checklist?: CheckItem[];
+  /** B5 (live board only): tag ids, in list order. */
+  tags?: string[];
+  /** B7: the card this one waits on ("Must finish first"); done = that card is in Completed. */
+  waitsOn?: { id: string; title: string; done: boolean };
+  /** B8: the student's plan for doing this card (only the student writes it). */
+  plan?: { when: string; where: string };
+  /** B5: the student made this card (their suggestion), so the student may tag it. */
+  byStudent?: boolean;
+  /** B3/B4 (live board only): absent = live; draft = only staff see it; suggested = student proposal waiting for the mentor. */
+  status?: "draft" | "suggested";
   updatedAt: string;
 };
 
 export type Column = { key: ColumnKey; title: string; studentCanDrop: boolean };
 
-export type Board = { columns: Column[]; cards: Card[] };
+/**
+ * R2b: someone besides the student and the assigned mentor who can see this board.
+ * Student and fellows get live grants only, without reasons (D4); the board's manager also
+ * gets open requests with who asked and why.
+ */
+export type AccessPerson = {
+  grantId: string;
+  person: string;
+  level: "view" | "edit";
+  status: "active" | "requested";
+  expiresAt: string | null;
+  requestedBy?: string;
+  reason?: string;
+};
+
+/** B6: ready-made lines (admins edit them). Each reader only gets the lists their role may read. */
+export type QuickReplies = { staff: string[]; student: string[]; helper: string[]; planWhen: string[]; planWhere: string[] };
+export type SnippetKind = "reply_staff" | "reply_student" | "helper" | "plan_when" | "plan_where";
+export const SNIPPET_KINDS: readonly SnippetKind[] = ["reply_staff", "reply_student", "helper", "plan_when", "plan_where"];
+/** B8: each plan field holds up to this many characters. */
+export const MAX_PLAN_LENGTH = 120;
+
+export type Board = { columns: Column[]; cards: Card[]; people?: AccessPerson[]; tags?: Tag[]; quickReplies?: QuickReplies };
 
 export type RuleResult = { ok: true; board: Board; note?: string } | { ok: false; reason: string };
 
@@ -164,6 +216,10 @@ export function canMove(board: Board, actor: Actor, cardId: string, to: ColumnKe
   const target = column(board, to);
   if (!target) return { ok: false, reason: "Column not found." };
   if (actor.role === "mentor") return { ok: true };
+  if (card.status === "suggested") return { ok: false, reason: "Waiting for your mentor to accept this suggestion." };
+  if (to !== card.columnKey && card.waitsOn && !card.waitsOn.done) {
+    return { ok: false, reason: "This card is locked until the card it waits on is in Completed." };
+  }
   const source = column(board, card.columnKey);
   if (!source?.studentCanDrop) return { ok: false, reason: `Only your mentor can move cards out of ${source?.title ?? "this column"}.` };
   if (!target.studentCanDrop) return { ok: false, reason: `Only your mentor can move cards into ${target.title}.` };
