@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { logServerError } from "@/lib/server-security";
-import { TAG_COLORS, type Tag, type TagColor } from "./rules";
+import { SNIPPET_KINDS, TAG_COLORS, type SnippetKind, type Tag, type TagColor } from "./rules";
 
 /**
  * B5: the shared Loopboard tag list. Everyone signed in reads it; only loopboard.tags.manage
@@ -44,4 +44,32 @@ export async function saveTags(client: SupabaseClient, input: Record<string, unk
   if (m.includes("loopboard_tags_forbidden")) throw new Error("Only admins and super admins can change tags.");
   logServerError("loopboard.tags.save", error);
   throw new Error("Unable to save the tags.");
+}
+
+/** B6: the three quick-reply lists. Admins read all of them on the settings page. */
+export const MAX_SNIPPETS = 12;
+export const MAX_SNIPPET_LENGTH = 160;
+
+export async function listQuickReplies(client: SupabaseClient): Promise<Record<SnippetKind, string[]>> {
+  const { data, error } = await client.from("loopboard_snippets").select("kind,body,sort_order").order("sort_order");
+  if (error) logServerError("loopboard.snippets.list", error);
+  const rows = (data ?? []) as Array<{ kind: string; body: string }>;
+  return Object.fromEntries(SNIPPET_KINDS.map((k) => [k, rows.filter((r) => r.kind === k).map((r) => r.body)])) as Record<SnippetKind, string[]>;
+}
+
+/** Replaces one list. Throws an Error with words for the page. */
+export async function saveQuickReplies(client: SupabaseClient, input: Record<string, unknown>): Promise<void> {
+  const kind = input.kind;
+  if (typeof kind !== "string" || !(SNIPPET_KINDS as readonly string[]).includes(kind)) throw new Error("Unknown list.");
+  if (!Array.isArray(input.lines)) throw new Error("Send the lines.");
+  const lines = input.lines.map((l) => (typeof l === "string" ? l.replace(/\s+/g, " ").trim() : "")).filter(Boolean);
+  if (lines.length > MAX_SNIPPETS) throw new Error(`A list holds at most ${MAX_SNIPPETS} lines.`);
+  if (lines.some((l) => l.length > MAX_SNIPPET_LENGTH)) throw new Error(`Each line can be at most ${MAX_SNIPPET_LENGTH} characters.`);
+  const { error } = await client.rpc("loopboard_save_snippets", { snippet_kind: kind, bodies: lines });
+  if (!error) return;
+  const m = error.message ?? "";
+  if (m.includes("loopboard_tags_forbidden")) throw new Error("Only admins and super admins can change quick replies.");
+  if (m.includes("loopboard_snippet_invalid")) throw new Error(`Up to ${MAX_SNIPPETS} lines, each ${MAX_SNIPPET_LENGTH} characters or fewer.`);
+  logServerError("loopboard.snippets.save", error);
+  throw new Error("Unable to save the quick replies.");
 }

@@ -80,7 +80,7 @@ export default async function WorkspaceLoopboardPage({ searchParams }: { searchP
           <a href="/workspace/loopboard">← All students</a>
           <a href="/workspace/loopboard/templates">Templates</a>
           {canApprove ? <a href="/workspace/loopboard/access">Access requests</a> : null}
-          {canTags ? <a href="/workspace/loopboard/tags">Card tags</a> : null}
+          {canTags ? <a href="/workspace/loopboard/tags">Tags and quick replies</a> : null}
         </nav>
         <LoopboardLab
           key={studentId}
@@ -109,7 +109,7 @@ export default async function WorkspaceLoopboardPage({ searchParams }: { searchP
         <p className="lb-ov__links">
           <a href="/workspace/loopboard/templates">Card templates →</a>
           {canApprove ? <> · <a href="/workspace/loopboard/access">Access requests →</a></> : null}
-          {canTags ? <> · <a href="/workspace/loopboard/tags">Card tags →</a></> : null}
+          {canTags ? <> · <a href="/workspace/loopboard/tags">Tags and quick replies →</a></> : null}
         </p>
         <p className="lb-ov__lede">
           {overview.length

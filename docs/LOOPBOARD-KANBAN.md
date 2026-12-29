@@ -154,7 +154,13 @@ B5     tags on cards (one-tap buttons, shared list)                      Claude 
        who taps: managing staff + edit fellows any card; student own suggestions only; parent sees names ·
        9 starting tags from the owner mockup's proposed list · pgTAP 039 25/25 · browser 21/21 ·
        also fixed: parent "Progress overview" counted drafts + waiting suggestions (lb16, live only)
-B6-B9  quick replies, "finish X first", when/where plan, filters           Claude   later, owner picks
+B6     quick replies (one tap adds a ready-made line to the reply box)   Claude   LOCAL PASS 2026-12-29 · owner QC
+       loopboard_snippets: reply_staff · reply_student · helper (reasons in "ask a colleague") ·
+       starting lines from the owner mockup · max 12 per list, 160 chars, one line each ·
+       admins + super admins edit them on /workspace/loopboard/tags (loopboard.tags.manage) ·
+       student reads only the student list (RLS) · nothing is sent until Reply · pgTAP 040 13/13 · browser 15/15
+       not here: mockup's decline reasons (needs a decline-reason field) · when/where picks (B8)
+B7-B9  "finish X first", when/where plan, filters                          Claude   later, owner picks
 QC     each gate: owner Preview QC → LOCK                                 You
 ```
 

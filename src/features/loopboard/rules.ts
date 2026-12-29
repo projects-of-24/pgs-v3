@@ -112,7 +112,12 @@ export type AccessPerson = {
   reason?: string;
 };
 
-export type Board = { columns: Column[]; cards: Card[]; people?: AccessPerson[]; tags?: Tag[] };
+/** B6: ready-made lines (admins edit them). Each reader only gets the lists their role may read. */
+export type QuickReplies = { staff: string[]; student: string[]; helper: string[] };
+export type SnippetKind = "reply_staff" | "reply_student" | "helper";
+export const SNIPPET_KINDS: readonly SnippetKind[] = ["reply_staff", "reply_student", "helper"];
+
+export type Board = { columns: Column[]; cards: Card[]; people?: AccessPerson[]; tags?: Tag[]; quickReplies?: QuickReplies };
 
 export type RuleResult = { ok: true; board: Board; note?: string } | { ok: false; reason: string };
 

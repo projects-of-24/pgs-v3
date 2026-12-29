@@ -60,6 +60,39 @@ const ApiContext = createContext(LAB_API);
 const NO_TAGS: Tag[] = [];
 const TagsContext = createContext<Tag[]>(NO_TAGS);
 
+/**
+ * B6: ready-made lines. A tap adds the line to the end of the box and puts the cursor after it;
+ * nothing is sent until the person presses Reply, so they can still edit it.
+ */
+function QuickPicks({ label, lines, targetId, value, onChange, joiner = " " }: { label: string; lines?: string[]; targetId: string; value: string; onChange: (next: string) => void; joiner?: string }) {
+  if (!lines?.length) return null;
+  return (
+    <div className="lb-quick" role="group" aria-label={label}>
+      <span className="lb-quick__label" aria-hidden="true">{label}</span>
+      {lines.map((line) => (
+        <button
+          key={line}
+          type="button"
+          className="lb-quick__btn"
+          onClick={() => {
+            const base = value.replace(/\s+$/, "");
+            const next = base ? `${base}${joiner}${line}` : line;
+            onChange(next);
+            requestAnimationFrame(() => {
+              const box = document.getElementById(targetId) as HTMLTextAreaElement | null;
+              if (!box) return;
+              box.focus();
+              box.setSelectionRange(next.length, next.length);
+            });
+          }}
+        >
+          {line}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /** B5: read-only tag pills, in list order. */
 function TagPills({ ids }: { ids?: string[] }) {
   const all = useContext(TagsContext);
@@ -622,6 +655,7 @@ function CardDrawer({
   onCheck,
   onCardAction,
   onTags,
+  quickReplies,
   fellow,
   manageAccess,
   onAskAccess,
@@ -646,6 +680,8 @@ function CardDrawer({
   onCardAction?: (action: "publish" | "accept" | "decline" | "withdraw" | "delete-draft") => Promise<boolean>;
   /** B5: set only for people who may tag this card (live board only). */
   onTags?: (ids: string[]) => Promise<boolean>;
+  /** B6: the quick replies for this person's role. */
+  quickReplies?: string[];
 }) {
   const api = useContext(ApiContext);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -963,6 +999,7 @@ function CardDrawer({
               ) : (
                 <textarea id={`${titleId}-c`} rows={2} value={comment} onChange={(e) => setComment(e.target.value)} placeholder={staffOnly ? "Note for staff. The student won't see it." : "Write a reply…"} maxLength={4000} required />
               )}
+              <QuickPicks label="Quick replies" lines={quickReplies} targetId={`${titleId}-c`} value={comment} onChange={setComment} />
               <button type="submit" className="lb-btn lb-btn--primary">{staffOnly ? "Add staff note" : "Reply"}</button>
             </form>
             ) : (
@@ -1045,7 +1082,7 @@ function AlsoHelping({ people }: { people: AccessPerson[] }) {
 }
 
 /** R2: the board's manager sees who has access, asks for a colleague's help, and removes access. */
-function AccessPanel({ people, onAction }: { people: AccessPerson[]; onAction: (payload: Record<string, unknown>) => Promise<boolean> }) {
+function AccessPanel({ people, onAction, reasons }: { people: AccessPerson[]; onAction: (payload: Record<string, unknown>) => Promise<boolean>; reasons?: string[] }) {
   const api = useContext(ApiContext);
   const [open, setOpen] = useState(false);
   const [asking, setAsking] = useState(false);
@@ -1143,6 +1180,7 @@ function AccessPanel({ people, onAction }: { people: AccessPerson[]; onAction: (
             <input id={`${id}-d`} type="number" inputMode="numeric" min={1} max={90} value={days} onChange={(e) => setDays(e.target.value)} required />
             <label htmlFor={`${id}-r`}>Why (the super admin sees this)</label>
             <textarea id={`${id}-r`} rows={2} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} required />
+            <QuickPicks label="Common reasons" lines={reasons} targetId={`${id}-r`} value={reason} onChange={setReason} joiner="; " />
             <p className="lb-muted">They will see this board only: not the student&rsquo;s documents, notes or profile.</p>
             <div className="lb-add__row">
               <button type="submit" className="lb-btn lb-btn--primary" disabled={busy}>{busy ? "Sending…" : "Send request"}</button>
@@ -1420,7 +1458,7 @@ export function LoopboardLab({
         </p>
       ) : null}
       {live && board.people && role === "student" ? <AlsoHelping people={board.people} /> : null}
-      {live && board.people && manageAccess && !fellow ? <AccessPanel people={board.people} onAction={(payload) => post(payload)} /> : null}
+      {live && board.people && manageAccess && !fellow ? <AccessPanel people={board.people} onAction={(payload) => post(payload)} reasons={board.quickReplies?.helper} /> : null}
 
       <nav className="lb-tabs" aria-label="Lab tabs">
         <button type="button" aria-pressed={tab === "board"} className={tab === "board" ? "is-on" : ""} onClick={() => setTab("board")}>#loopboard</button>
@@ -1505,6 +1543,7 @@ export function LoopboardLab({
           }}
           onCheck={live ? (payload) => post({ ...payload, as: role }) : undefined}
           onCardAction={live ? (action) => post({ action, cardId: openCard.id }) : undefined}
+          quickReplies={role === "student" ? board.quickReplies?.student : board.quickReplies?.staff}
           onTags={
             live && (role === "mentor" ? fellow?.level !== "view" : openCard.byStudent)
               ? (tagIds) => post({ action: "tags", cardId: openCard.id, tagIds })

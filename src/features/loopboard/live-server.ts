@@ -29,6 +29,7 @@ import {
   type ColumnKey,
   type DocStatus,
   type DocVersion,
+  type QuickReplies,
   type Tag,
   type TagColor,
   type TimelineEntry
@@ -148,7 +149,7 @@ async function fellowDocRows(client: SupabaseClient, studentId: string): Promise
 }
 
 export async function loadLiveBoard(client: SupabaseClient, studentId: string, fellow?: FellowLevel): Promise<Board> {
-  const [columnsRes, tasksRes, commentsRes, movesRes, checksRes, peopleRes, mentionsRes, tagsRes, cardTagsRes] = await Promise.all([
+  const [columnsRes, tasksRes, commentsRes, movesRes, checksRes, peopleRes, mentionsRes, tagsRes, cardTagsRes, snippetsRes] = await Promise.all([
     client.from("student_board_columns").select("id,key,title,sort_order,student_can_drop").eq("student_id", studentId).order("sort_order"),
     client.from("student_tasks").select("id,column_id,title,details,sort_order,accent,document_requirement_id,created_at,updated_at,status,created_by").eq("student_id", studentId).order("sort_order"),
     client.from("workspace_comments").select("id,task_id,author_id,body,created_at,visibility").eq("student_id", studentId).not("task_id", "is", null).order("created_at"),
@@ -162,8 +163,17 @@ export async function loadLiveBoard(client: SupabaseClient, studentId: string, f
     client.from("loopboard_comment_mentions").select("comment_id,person").eq("student_id", studentId),
     // B5: the shared tag list and this board's card tags (RLS: card tags follow the card)
     client.from("loopboard_tags").select("id,name,color,active,sort_order").order("sort_order").order("name"),
-    client.from("loopboard_task_tags").select("task_id,tag_id").eq("student_id", studentId)
+    client.from("loopboard_task_tags").select("task_id,tag_id").eq("student_id", studentId),
+    // B6: quick replies (RLS: the student reads only the student list)
+    client.from("loopboard_snippets").select("kind,body,sort_order").order("sort_order")
   ]);
+  if (snippetsRes.error) logServerError("loopboard.snippets.load", snippetsRes.error);
+  const snippetRows = (snippetsRes.data ?? []) as Array<{ kind: string; body: string }>;
+  const quickReplies: QuickReplies = {
+    staff: snippetRows.filter((r) => r.kind === "reply_staff").map((r) => r.body),
+    student: snippetRows.filter((r) => r.kind === "reply_student").map((r) => r.body),
+    helper: snippetRows.filter((r) => r.kind === "helper").map((r) => r.body)
+  };
   if (tagsRes.error) logServerError("loopboard.tags.load", tagsRes.error);
   if (cardTagsRes.error) logServerError("loopboard.card_tags.load", cardTagsRes.error);
   const tagRows = ((tagsRes.data ?? []) as Array<{ id: string; name: string; color: string; active: boolean }>)
@@ -308,7 +318,7 @@ export async function loadLiveBoard(client: SupabaseClient, studentId: string, f
       updatedAt: task.updated_at
     });
   }
-  return { columns, cards, people, tags };
+  return { columns, cards, people, tags, quickReplies };
 }
 
 async function columnId(client: SupabaseClient, studentId: string, key: unknown): Promise<string | null> {
