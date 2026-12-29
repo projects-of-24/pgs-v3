@@ -889,3 +889,102 @@
   padding: 0 24px;
   font: 400 var(--pgs-type-floor, 16px) / 1.5 Roboto, "Helvetica Neue", Arial, sans-serif;
 }
+
+/* ── B1 checklist ── */
+.lb-btn--quiet {
+  min-height: 44px;
+  padding: 0 12px;
+  border-color: transparent;
+  background: transparent;
+  text-decoration: underline;
+}
+
+.lb-check-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 8px;
+}
+
+.lb-check-bar__track {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.14);
+  overflow: hidden;
+}
+
+.lb-check-bar__fill {
+  display: block;
+  height: 100%;
+  background: #00704f;
+  transition: width 0.25s ease;
+}
+
+.lb-card--green .lb-check-bar__fill,
+.lb-card--purple .lb-check-bar__fill,
+.lb-card--pink .lb-check-bar__fill {
+  background: #fff;
+}
+
+.lb-check-bar__label {
+  font-size: var(--lb-floor);
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-checklist {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lb-checklist li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid #eee;
+}
+
+.lb-checklist label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.lb-checklist input[type="checkbox"] {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  accent-color: #00704f;
+}
+
+.lb-checklist li.is-done span {
+  color: #5b5b66;
+  text-decoration: line-through;
+}
+
+.lb-check-add {
+  display: flex;
+  gap: 8px;
+}
+
+.lb-check-add input {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid #b9b9c6;
+  border-radius: 6px;
+  font: inherit;
+  font-size: var(--lb-floor);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lb-check-bar__fill {
+    transition: none;
+  }
+}

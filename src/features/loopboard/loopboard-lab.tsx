@@ -31,6 +31,7 @@ import {
   type Actor,
   type Board,
   type Card,
+  type CheckItem,
   type CardAccent,
   type CardDocState,
   type Column,
@@ -124,6 +125,21 @@ function StatePill({ state }: { state: CardDocState }) {
   return <span className={`lb-pill lb-pill--${state}`}>{STATE_LABEL[state]}</span>;
 }
 
+function CheckProgress({ items }: { items: CheckItem[] }) {
+  const doneCount = items.filter((i) => i.done).length;
+  return (
+    <div className="lb-check-bar">
+      <span className="lb-check-bar__track" aria-hidden="true">
+        <span className="lb-check-bar__fill" style={{ width: `${Math.round((doneCount / items.length) * 100)}%` }} />
+      </span>
+      <span className="lb-check-bar__label">
+        {doneCount}/{items.length}
+        <span className="lb-sr"> checklist items done</span>
+      </span>
+    </div>
+  );
+}
+
 function CardFace({ card, onOpen, arrived }: { card: Card; onOpen?: () => void; arrived?: boolean }) {
   const doc = latestDoc(card);
   const state = cardDocState(card);
@@ -134,6 +150,7 @@ function CardFace({ card, onOpen, arrived }: { card: Card; onOpen?: () => void; 
       {doc ? <DocThumb doc={doc} size="card" /> : null}
       <h3 className="lb-card__title">{card.title}</h3>
       {card.body ? <p className="lb-card__body">{card.body}</p> : null}
+      {card.checklist?.length ? <CheckProgress items={card.checklist} /> : null}
       <div className="lb-card__foot">
         <StatePill state={state} />
         {card.docs.length ? <span className="lb-card__meta">📎 v{card.docs.length}</span> : null}
@@ -282,7 +299,8 @@ function CardDrawer({
   onClose,
   onUpload,
   onReview,
-  onComment
+  onComment,
+  onCheck
 }: {
   card: Card;
   role: Role;
@@ -290,6 +308,8 @@ function CardDrawer({
   onUpload: (file: File) => Promise<boolean>;
   onReview: (decision: "approve" | "reject", note: string) => Promise<boolean>;
   onComment: (body: string, staffOnly: boolean) => Promise<boolean>;
+  /** B1: live board only; the in-memory lab has no checklist. */
+  onCheck?: (payload: Record<string, unknown>) => Promise<boolean>;
 }) {
   const api = useContext(ApiContext);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -297,6 +317,14 @@ function CardDrawer({
   const [note, setNote] = useState("");
   const [comment, setComment] = useState("");
   const [staffOnly, setStaffOnly] = useState(false);
+  const [newCheck, setNewCheck] = useState("");
+  // B1: show a tick at once; the saved board replaces it (or undoes it if the save is refused).
+  // Pending ticks belong to one saved checklist; a new board from the server drops them.
+  const [pending, setPending] = useState<{ base: CheckItem[] | undefined; ticks: Record<string, boolean> }>({ base: undefined, ticks: {} });
+  const ticks = pending.base === card.checklist ? pending.ticks : {};
+  const setTicks = (update: (t: Record<string, boolean>) => Record<string, boolean>) =>
+    setPending((p) => ({ base: card.checklist, ticks: update(p.base === card.checklist ? p.ticks : {}) }));
+  const shownChecklist = card.checklist?.map((i) => (i.id in ticks ? { ...i, done: ticks[i.id] } : i));
   const [busy, setBusy] = useState(false);
   const state = cardDocState(card);
   const titleId = `lb-drawer-${card.id}`;
@@ -400,6 +428,73 @@ function CardDrawer({
                       Request changes
                     </button>
                   </div>
+                </form>
+              ) : null}
+            </section>
+          ) : null}
+
+          {onCheck && (role === "mentor" || card.checklist?.length) ? (
+            <section className="lb-drawer__section" aria-label="Checklist">
+              <h3>Checklist</h3>
+              {card.checklist?.length ? (
+                <>
+                  <CheckProgress items={shownChecklist ?? card.checklist} />
+                  <ul className="lb-checklist">
+                    {(shownChecklist ?? card.checklist).map((item) => (
+                      <li key={item.id} className={item.done ? "is-done" : undefined}>
+                        <label>
+                          <input
+                            type="checkbox"
+                            checked={item.done}
+                            onChange={async (e) => {
+                              const next = e.target.checked;
+                              setTicks((t) => ({ ...t, [item.id]: next }));
+                              if (!(await onCheck({ action: "check-toggle", itemId: item.id, done: next }))) {
+                                setTicks((t) => {
+                                  const rest = { ...t };
+                                  delete rest[item.id];
+                                  return rest;
+                                });
+                              }
+                            }}
+                          />
+                          <span>{item.text}</span>
+                        </label>
+                        {role === "mentor" ? (
+                          <button
+                            type="button"
+                            className="lb-btn lb-btn--quiet"
+                            disabled={busy}
+                            onClick={async () => {
+                              setBusy(true);
+                              await onCheck({ action: "check-remove", itemId: item.id });
+                              setBusy(false);
+                            }}
+                          >
+                            Remove<span className="lb-sr"> {item.text}</span>
+                          </button>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : (
+                <p className="lb-muted">No checklist yet. Add the steps the student should tick off.</p>
+              )}
+              {role === "mentor" ? (
+                <form
+                  className="lb-check-add"
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    if (!newCheck.trim()) return;
+                    setBusy(true);
+                    if (await onCheck({ action: "check-add", cardId: card.id, text: newCheck })) setNewCheck("");
+                    setBusy(false);
+                  }}
+                >
+                  <label htmlFor={`${titleId}-k`} className="lb-sr">New checklist item</label>
+                  <input id={`${titleId}-k`} value={newCheck} onChange={(e) => setNewCheck(e.target.value)} maxLength={255} placeholder="Add a checklist item" />
+                  <button type="submit" className="lb-btn" disabled={busy}>Add</button>
                 </form>
               ) : null}
             </section>
@@ -780,6 +875,7 @@ export function LoopboardLab({
           }}
           onReview={(decision, note) => post({ action: "review", as: role, cardId: openCard.id, decision, note }, { autoMoves: true })}
           onComment={(body, staffOnly) => post({ action: "comment", as: role, cardId: openCard.id, body, ...(staffOnly ? { visibility: "staff_only" } : {}) })}
+          onCheck={live ? (payload) => post({ ...payload, as: role }) : undefined}
         />
       ) : null}
 

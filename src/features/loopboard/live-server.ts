@@ -55,7 +55,8 @@ const DB_MESSAGES: Record<string, string> = {
   loopboard_not_found: "Card not found.",
   loopboard_waiting_for_review: "Your last upload is waiting for your mentor's review.",
   loopboard_reject_needs_note: "Write a note so the student knows what to change.",
-  loopboard_document_exists: "This card already has documents."
+  loopboard_document_exists: "This card already has documents.",
+  loopboard_checklist_full: "This card already has 30 checklist items."
 };
 
 function dbMessage(error: { message?: string } | null, fallback: string): string {
@@ -95,13 +96,17 @@ function docStatus(qc: string): DocStatus {
 }
 
 export async function loadLiveBoard(client: SupabaseClient, studentId: string): Promise<Board> {
-  const [columnsRes, tasksRes, commentsRes, movesRes] = await Promise.all([
+  const [columnsRes, tasksRes, commentsRes, movesRes, checksRes] = await Promise.all([
     client.from("student_board_columns").select("id,key,title,sort_order,student_can_drop").eq("student_id", studentId).order("sort_order"),
     client.from("student_tasks").select("id,column_id,title,details,sort_order,accent,document_requirement_id,created_at,updated_at").eq("student_id", studentId).order("sort_order"),
     client.from("workspace_comments").select("id,task_id,author_id,body,created_at,visibility").eq("student_id", studentId).not("task_id", "is", null).order("created_at"),
     // LB-4b: card moves come from audit_events through a scoped reader (no actor ids).
-    client.rpc("loopboard_task_moves", { target_student: studentId })
+    client.rpc("loopboard_task_moves", { target_student: studentId }),
+    // B1: checklist lines inside cards (RLS: same readers as the board)
+    client.from("student_task_checklist_items").select("id,task_id,body,done").eq("student_id", studentId).order("sort_order").order("created_at")
   ]);
+  if (checksRes.error) logServerError("loopboard.checklist.load", checksRes.error);
+  const checkRows = (checksRes.data ?? []) as { id: string; task_id: string; body: string; done: boolean }[];
   if (movesRes.error) logServerError("loopboard.moves.load", movesRes.error);
   const moveRows = (movesRes.data ?? []) as MoveRow[];
   const columnRows = (columnsRes.data ?? []) as ColumnRow[];
@@ -193,6 +198,7 @@ export async function loadLiveBoard(client: SupabaseClient, studentId: string): 
       slotId: task.document_requirement_id ?? undefined,
       docs,
       timeline,
+      checklist: checkRows.filter((c) => c.task_id === task.id).map((c) => ({ id: c.id, text: c.body, done: c.done })),
       updatedAt: task.updated_at
     });
   }
@@ -259,7 +265,52 @@ export async function runLiveAction(
     return done(client, studentId);
   }
 
+  if (action === "check-toggle") {
+    // B1: student or managing staff tick a line; the database checks who may.
+    if (!isUuid(input.itemId) || typeof input.done !== "boolean") return refused(client, studentId, 404, DB_MESSAGES.loopboard_not_found);
+    const { error } = await client.rpc("loopboard_toggle_check", { target_item: input.itemId, mark_done: input.done });
+    if (error) return refused(client, studentId, 404, dbMessage(error, DB_MESSAGES.loopboard_not_found));
+    return done(client, studentId);
+  }
+
   if (role !== "mentor") return refused(client, studentId, 403, "Only your mentor can do that.");
+
+  if (action === "check-add") {
+    if (!isUuid(input.cardId)) return refused(client, studentId, 404, DB_MESSAGES.loopboard_not_found);
+    let text: string;
+    try {
+      text = cleanWorkspaceText(input.text, 255);
+    } catch {
+      return refused(client, studentId, 400, "Write the checklist item first.");
+    }
+    const card = await client.from("student_tasks").select("id").eq("id", input.cardId).eq("student_id", studentId).maybeSingle();
+    if (!card.data) return refused(client, studentId, 404, DB_MESSAGES.loopboard_not_found);
+    const last = await client
+      .from("student_task_checklist_items")
+      .select("sort_order")
+      .eq("task_id", input.cardId)
+      .order("sort_order", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const sort = ((last.data as { sort_order?: number } | null)?.sort_order ?? 0) + 1;
+    const { error } = await client
+      .from("student_task_checklist_items")
+      .insert({ task_id: input.cardId, student_id: studentId, body: text, sort_order: sort });
+    if (error) return refused(client, studentId, 400, dbMessage(error, "Unable to add the item."));
+    return done(client, studentId);
+  }
+
+  if (action === "check-remove") {
+    if (!isUuid(input.itemId)) return refused(client, studentId, 404, DB_MESSAGES.loopboard_not_found);
+    const { data, error } = await client
+      .from("student_task_checklist_items")
+      .delete()
+      .eq("id", input.itemId)
+      .eq("student_id", studentId)
+      .select("id");
+    if (error || !data?.length) return refused(client, studentId, 404, DB_MESSAGES.loopboard_not_found);
+    return done(client, studentId);
+  }
 
   if (action === "add") {
     const target = await columnId(client, studentId, "journey_map");

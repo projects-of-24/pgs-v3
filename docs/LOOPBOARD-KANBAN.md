@@ -106,7 +106,12 @@ R5     staff-only comments ("Student sees" / "Staff only")              Claude  
          20261229120000_lb7_staff_only_comments.sql: refresh fingerprint counts only comments the caller may read,
          so a staff note doesn't refresh the student's board. pgTAP 031 8/8. Browser 6/6 (forged student
          staff_only → saved as visible). Mentor sees "Staff only" pill. In-memory lab (/preview/loopboard) unchanged.
-B1     checklist inside a card + progress bar                            Claude   queued
+B1     checklist inside a card + progress bar                            Claude   LOCAL PASS · owner QC
+         migration 20261229130000_lb8_card_checklist.sql: student_task_checklist_items (RLS read = board readers,
+         write = managing staff only), loopboard_toggle_check() for ticks (student or staff; same not-found),
+         student_id copied from the card, max 30 per card, fingerprint covers items. pgTAP 032 12/12.
+         Browser 11/11 (mentor adds/removes, student ticks, forged student add/remove → 403, mentor board
+         catches up by itself, phone 390 no overflow). Tick shows at once, undone if the save is refused.
 R1     parent read-only board (guardian portal DB exists, no page yet)   Claude   queued
 B3+B4  student suggests a card (mentor accepts/declines) + private drafts Claude   queued
 B2     templates: whole-journey (due from intake) + single card; super_admin publishes  Claude  queued

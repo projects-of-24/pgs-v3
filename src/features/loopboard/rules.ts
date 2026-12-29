@@ -55,6 +55,9 @@ export type TimelineEntry = {
   staffOnly?: boolean;
 };
 
+/** B1: one checklist line inside a card (live board only). */
+export type CheckItem = { id: string; text: string; done: boolean };
+
 export type Card = {
   id: string;
   columnKey: ColumnKey;
@@ -68,6 +71,8 @@ export type Card = {
   slotId?: string;
   docs: DocVersion[];
   timeline: TimelineEntry[];
+  /** B1: checklist items, in order (live board only). */
+  checklist?: CheckItem[];
   updatedAt: string;
 };
 
