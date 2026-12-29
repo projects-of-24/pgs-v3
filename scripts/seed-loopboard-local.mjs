@@ -46,7 +46,7 @@ if (!isLocal && !isNamedPreview) throw new Error("Refusing: only local Supabase 
 const STUDENT = { id: "e1000000-0000-4000-8000-000000000001", email: "loopboard-lab-student@pgs.lab", name: "Loopboard Lab Student", context: "student" };
 const MENTOR = { id: "e2000000-0000-4000-8000-000000000002", email: "loopboard-lab-mentor@pgs.lab", name: "Loopboard Lab Mentor", context: "staff" };
 // B2: a super admin who manages Loopboard card templates.
-const SUPER = { id: "e4000000-0000-4000-8000-000000000004", email: "loopboard-lab-super@pgs.lab", name: "Loopboard Lab Super Admin", context: "staff" };
+const SUPER = { id: "e5000000-0000-4000-8000-000000000004", email: "loopboard-lab-super@pgs.lab", name: "Loopboard Lab Super Admin", context: "staff" };
 // R1: a parent with an ACTIVE guardian link to the lab student (no student or staff profile).
 const PARENT = { id: "e3000000-0000-4000-8000-000000000003", email: "loopboard-lab-parent@pgs.lab", name: "Loopboard Lab Parent", context: "guardian" };
 

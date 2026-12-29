@@ -128,8 +128,12 @@ B2     templates: whole-journey (due from intake) + single card; super_admin pub
        document_on_publish makes the Upload Your Docs slot only on publish (also for hand-made drafts) ·
        mentor can delete a draft · audited · pgTAP 035 16/16 · browser 18/18
        NOT BUILT: due dates counted from the student's intake (needs owner answer: which date field)
-R2-R4  fellow-mentor access + @mentions + super_admin approvals          PLAN WRITTEN · owner decisions D1-D6
-       docs/LOOPBOARD-R2-R4-PLAN.md · then R2a (DB+tests) → R2b (screens + R4 queue) → R3 (mentions)
+R2-R4  fellow-mentor access + @mentions + super_admin approvals          D1-D6 = all recommended (2026-12-29)
+       docs/LOOPBOARD-R2-R4-PLAN.md · R2a (DB+tests) → R2b (screens + R4 queue) → R3 (mentions)
+R2a    loopboard_access_grants + Loopboard-only helpers + grant RPCs     Claude   LOCAL PASS · owner QC (no screens yet)
+       permission loopboard.access.approve (super_admin) · Premium-wide helpers untouched ·
+       pgTAP 036 33/33 (fellow never reads documents, requirements, notes, profile, general thread) ·
+       full DB sweep: only known local/pre-existing failures (004, 017, 030 local lab data; 009, 019 NAV1 audit.read)
 B10    markdown in card text (safe renderer)                             Claude   queued (any time)
 B5-B9  tags, quick replies, "finish X first", when/where plan, filters    Claude   later, owner picks
 QC     each gate: owner Preview QC → LOCK                                 You
