@@ -20,6 +20,7 @@ import {
   COLUMN_KEYS,
   COLUMN_TITLES,
   MAX_CARD_TAGS,
+  MAX_PLAN_LENGTH,
   TAG_COLORS,
   type AccessPerson,
   type Board,
@@ -47,6 +48,8 @@ type TaskRow = {
   id: string; column_id: string; title: string; details: string; sort_order: number; accent: string;
   document_requirement_id: string | null; created_at: string; updated_at: string; status: string; created_by: string;
   prerequisite_task_id: string | null;
+  plan_when: string | null;
+  plan_where: string | null;
 };
 type DocRow = {
   id: string; requirement_id: string; original_filename: string; mime_type: string; byte_size: number; version: number;
@@ -82,7 +85,9 @@ const DB_MESSAGES: Record<string, string> = {
   loopboard_tags_forbidden: "You can't change the tags on this card.",
   loopboard_prerequisite_open: "This card is locked until the card it waits on is in Completed.",
   loopboard_prerequisite_invalid: "Pick another live card on this board.",
-  loopboard_prerequisite_loop: "That would make two cards wait for each other."
+  loopboard_prerequisite_loop: "That would make two cards wait for each other.",
+  loopboard_plan_student_only: "Only the student writes their plan.",
+  loopboard_plan_invalid: "Keep each part of the plan to one line of 120 characters or fewer."
 };
 
 function dbMessage(error: { message?: string } | null, fallback: string): string {
@@ -155,7 +160,7 @@ async function fellowDocRows(client: SupabaseClient, studentId: string): Promise
 export async function loadLiveBoard(client: SupabaseClient, studentId: string, fellow?: FellowLevel): Promise<Board> {
   const [columnsRes, tasksRes, commentsRes, movesRes, checksRes, peopleRes, mentionsRes, tagsRes, cardTagsRes, snippetsRes] = await Promise.all([
     client.from("student_board_columns").select("id,key,title,sort_order,student_can_drop").eq("student_id", studentId).order("sort_order"),
-    client.from("student_tasks").select("id,column_id,title,details,sort_order,accent,document_requirement_id,created_at,updated_at,status,created_by,prerequisite_task_id").eq("student_id", studentId).order("sort_order"),
+    client.from("student_tasks").select("id,column_id,title,details,sort_order,accent,document_requirement_id,created_at,updated_at,status,created_by,prerequisite_task_id,plan_when,plan_where").eq("student_id", studentId).order("sort_order"),
     client.from("workspace_comments").select("id,task_id,author_id,body,created_at,visibility").eq("student_id", studentId).not("task_id", "is", null).order("created_at"),
     // LB-4b: card moves come from audit_events through a scoped reader (no actor ids).
     client.rpc("loopboard_task_moves", { target_student: studentId }),
@@ -176,7 +181,9 @@ export async function loadLiveBoard(client: SupabaseClient, studentId: string, f
   const quickReplies: QuickReplies = {
     staff: snippetRows.filter((r) => r.kind === "reply_staff").map((r) => r.body),
     student: snippetRows.filter((r) => r.kind === "reply_student").map((r) => r.body),
-    helper: snippetRows.filter((r) => r.kind === "helper").map((r) => r.body)
+    helper: snippetRows.filter((r) => r.kind === "helper").map((r) => r.body),
+    planWhen: snippetRows.filter((r) => r.kind === "plan_when").map((r) => r.body),
+    planWhere: snippetRows.filter((r) => r.kind === "plan_where").map((r) => r.body)
   };
   if (tagsRes.error) logServerError("loopboard.tags.load", tagsRes.error);
   if (cardTagsRes.error) logServerError("loopboard.card_tags.load", cardTagsRes.error);
@@ -324,6 +331,7 @@ export async function loadLiveBoard(client: SupabaseClient, studentId: string, f
       checklist: checkRows.filter((c) => c.task_id === task.id).map((c) => ({ id: c.id, text: c.body, done: c.done })),
       tags: tagsByTask.get(task.id) ?? [],
       ...(waitsOn(task) ? { waitsOn: waitsOn(task) } : {}),
+      ...(task.plan_when || task.plan_where ? { plan: { when: task.plan_when ?? "", where: task.plan_where ?? "" } } : {}),
       ...(suggestedByStudent ? { byStudent: true } : {}),
       ...(task.status === "draft" || task.status === "suggested" ? { status: task.status } : {}),
       updatedAt: task.updated_at
@@ -440,6 +448,18 @@ export async function runLiveAction(
     if (!isUuid(input.cardId) || (input.prerequisiteId !== null && !isUuid(input.prerequisiteId))) return refused(client, studentId, 404, DB_MESSAGES.loopboard_not_found);
     const { error } = await client.rpc("loopboard_set_prerequisite", { target_task: input.cardId, prerequisite: input.prerequisiteId });
     if (error) return refused(client, studentId, 400, dbMessage(error, "Unable to change the lock."));
+    return done(client, studentId);
+  }
+
+  if (action === "plan") {
+    // B8: only the student writes their own when/where plan; the database checks the card and limits.
+    if (role !== "student") return refused(client, studentId, 403, DB_MESSAGES.loopboard_plan_student_only);
+    const when = typeof input.when === "string" ? input.when.trim() : "";
+    const where = typeof input.where === "string" ? input.where.trim() : "";
+    if (!isUuid(input.cardId) || typeof input.when !== "string" || typeof input.where !== "string") return refused(client, studentId, 404, DB_MESSAGES.loopboard_not_found);
+    if (when.length > MAX_PLAN_LENGTH || where.length > MAX_PLAN_LENGTH || /[\r\n]/.test(when + where)) return refused(client, studentId, 400, DB_MESSAGES.loopboard_plan_invalid);
+    const { error } = await client.rpc("loopboard_set_card_plan", { target_task: input.cardId, new_when: when, new_where: where });
+    if (error) return refused(client, studentId, 400, dbMessage(error, "Unable to save your plan."));
     return done(client, studentId);
   }
 

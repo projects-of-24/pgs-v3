@@ -42,7 +42,8 @@ import {
   type Mentionable,
   type Role,
   type Tag,
-  MAX_CARD_TAGS
+  MAX_CARD_TAGS,
+  MAX_PLAN_LENGTH
 } from "./rules";
 import "./loopboard-lab.css";
 import "./loopboard-tags.css";
@@ -64,10 +65,10 @@ const TagsContext = createContext<Tag[]>(NO_TAGS);
  * B6: ready-made lines. A tap adds the line to the end of the box and puts the cursor after it;
  * nothing is sent until the person presses Reply, so they can still edit it.
  */
-function QuickPicks({ label, lines, targetId, value, onChange, joiner = " " }: { label: string; lines?: string[]; targetId: string; value: string; onChange: (next: string) => void; joiner?: string }) {
+function QuickPicks({ label, lines, targetId, value, onChange, joiner = " ", replace = false, groupLabel }: { label: string; groupLabel?: string; lines?: string[]; targetId: string; value: string; onChange: (next: string) => void; joiner?: string; replace?: boolean }) {
   if (!lines?.length) return null;
   return (
-    <div className="lb-quick" role="group" aria-label={label}>
+    <div className="lb-quick" role="group" aria-label={groupLabel ?? label}>
       <span className="lb-quick__label" aria-hidden="true">{label}</span>
       {lines.map((line) => (
         <button
@@ -76,10 +77,10 @@ function QuickPicks({ label, lines, targetId, value, onChange, joiner = " " }: {
           className="lb-quick__btn"
           onClick={() => {
             const base = value.replace(/\s+$/, "");
-            const next = base ? `${base}${joiner}${line}` : line;
+            const next = replace || !base ? line : `${base}${joiner}${line}`;
             onChange(next);
             requestAnimationFrame(() => {
-              const box = document.getElementById(targetId) as HTMLTextAreaElement | null;
+              const box = document.getElementById(targetId) as HTMLTextAreaElement | HTMLInputElement | null;
               if (!box) return;
               box.focus();
               box.setSelectionRange(next.length, next.length);
@@ -648,6 +649,62 @@ function MentionComposer({
 
 const TIMELINE_ICON: Record<string, string> = { created: "✦", move: "→", upload: "📎", review: "✓", comment: "💬" };
 
+/**
+ * B8 (owner mockup): when and where the student will do this card. Only the student writes it;
+ * staff see it read-only. Taps fill a field; nothing is saved until "Save plan".
+ */
+function PlanSection({ card, idBase, onPlan, picks }: { card: Card; idBase: string; onPlan?: (when: string, where: string) => Promise<boolean>; picks?: { when: string[]; where: string[] } }) {
+  const [when, setWhen] = useState(card.plan?.when ?? "");
+  const [where, setWhere] = useState(card.plan?.where ?? "");
+  const [busy, setBusy] = useState(false);
+  const changed = when.trim() !== (card.plan?.when ?? "") || where.trim() !== (card.plan?.where ?? "");
+  const note = <p className="lb-muted">When and where the student will do this. Written plans like this raise follow-through (Gollwitzer &amp; Sheeran, 2006).</p>;
+  if (!onPlan) {
+    return (
+      <section className="lb-drawer__section" aria-label="Student’s plan">
+        <h3>Student’s plan</h3>
+        {note}
+        {card.plan ? (
+          <dl className="lb-plan__read">
+            <div><dt>When</dt><dd>{card.plan.when || "Not set"}</dd></div>
+            <div><dt>Where</dt><dd>{card.plan.where || "Not set"}</dd></div>
+          </dl>
+        ) : (
+          <p className="lb-muted">No plan yet.</p>
+        )}
+      </section>
+    );
+  }
+  return (
+    <section className="lb-drawer__section" aria-label="My plan">
+      <h3>My plan</h3>
+      {note}
+      <form
+        className="lb-plan"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (!changed) return;
+          setBusy(true);
+          await onPlan(when.trim(), where.trim());
+          setBusy(false);
+        }}
+      >
+        <div className="lb-plan__field">
+          <label htmlFor={`${idBase}-pw`}>When</label>
+          <QuickPicks label="Quick picks" groupLabel="Quick picks for when" lines={picks?.when} targetId={`${idBase}-pw`} value={when} onChange={setWhen} replace />
+          <input id={`${idBase}-pw`} value={when} onChange={(e) => setWhen(e.target.value)} maxLength={MAX_PLAN_LENGTH} placeholder="Tap one above or type" />
+        </div>
+        <div className="lb-plan__field">
+          <label htmlFor={`${idBase}-pl`}>Where</label>
+          <QuickPicks label="Quick picks" groupLabel="Quick picks for where" lines={picks?.where} targetId={`${idBase}-pl`} value={where} onChange={setWhere} replace />
+          <input id={`${idBase}-pl`} value={where} onChange={(e) => setWhere(e.target.value)} maxLength={MAX_PLAN_LENGTH} placeholder="Tap one above or type" />
+        </div>
+        <button type="submit" className="lb-btn lb-btn--primary" disabled={busy || !changed}>{busy ? "Saving…" : "Save plan"}</button>
+      </form>
+    </section>
+  );
+}
+
 function CardDrawer({
   card,
   role,
@@ -661,6 +718,9 @@ function CardDrawer({
   quickReplies,
   lockChoices,
   onPrerequisite,
+  onPlan,
+  planPicks,
+  showPlan,
   fellow,
   manageAccess,
   onAskAccess,
@@ -690,6 +750,10 @@ function CardDrawer({
   /** B7: live cards this one may wait on, and the setter (staff with edit rights, live board only). */
   lockChoices?: Array<{ id: string; title: string }>;
   onPrerequisite?: (prerequisiteId: string | null) => Promise<boolean>;
+  /** B8: the student saves their plan (student only); staff get showPlan to read it. */
+  onPlan?: (when: string, where: string) => Promise<boolean>;
+  planPicks?: { when: string[]; where: string[] };
+  showPlan?: boolean;
 }) {
   const api = useContext(ApiContext);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -945,6 +1009,10 @@ function CardDrawer({
                 </form>
               ) : null}
             </section>
+          ) : null}
+
+          {showPlan ? (
+            <PlanSection key={`${card.id}:${card.plan?.when ?? ""}:${card.plan?.where ?? ""}`} card={card} idBase={titleId} onPlan={onPlan} picks={planPicks} />
           ) : null}
 
           <section className="lb-drawer__section" aria-label="Thread">
@@ -1584,6 +1652,9 @@ export function LoopboardLab({
               ? (prerequisiteId) => post({ action: "prerequisite", cardId: openCard.id, prerequisiteId })
               : undefined
           }
+          showPlan={live && openCard.status !== "draft"}
+          onPlan={live && role === "student" ? (when, where) => post({ action: "plan", cardId: openCard.id, when, where }) : undefined}
+          planPicks={board.quickReplies ? { when: board.quickReplies.planWhen, where: board.quickReplies.planWhere } : undefined}
           onTags={
             live && (role === "mentor" ? fellow?.level !== "view" : openCard.byStudent)
               ? (tagIds) => post({ action: "tags", cardId: openCard.id, tagIds })

@@ -90,6 +90,8 @@ export type Card = {
   tags?: string[];
   /** B7: the card this one waits on ("Must finish first"); done = that card is in Completed. */
   waitsOn?: { id: string; title: string; done: boolean };
+  /** B8: the student's plan for doing this card (only the student writes it). */
+  plan?: { when: string; where: string };
   /** B5: the student made this card (their suggestion), so the student may tag it. */
   byStudent?: boolean;
   /** B3/B4 (live board only): absent = live; draft = only staff see it; suggested = student proposal waiting for the mentor. */
@@ -115,9 +117,11 @@ export type AccessPerson = {
 };
 
 /** B6: ready-made lines (admins edit them). Each reader only gets the lists their role may read. */
-export type QuickReplies = { staff: string[]; student: string[]; helper: string[] };
-export type SnippetKind = "reply_staff" | "reply_student" | "helper";
-export const SNIPPET_KINDS: readonly SnippetKind[] = ["reply_staff", "reply_student", "helper"];
+export type QuickReplies = { staff: string[]; student: string[]; helper: string[]; planWhen: string[]; planWhere: string[] };
+export type SnippetKind = "reply_staff" | "reply_student" | "helper" | "plan_when" | "plan_where";
+export const SNIPPET_KINDS: readonly SnippetKind[] = ["reply_staff", "reply_student", "helper", "plan_when", "plan_where"];
+/** B8: each plan field holds up to this many characters. */
+export const MAX_PLAN_LENGTH = 120;
 
 export type Board = { columns: Column[]; cards: Card[]; people?: AccessPerson[]; tags?: Tag[]; quickReplies?: QuickReplies };
 

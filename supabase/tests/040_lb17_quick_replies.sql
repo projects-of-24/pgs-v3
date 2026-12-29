@@ -21,12 +21,12 @@ from public.staff_profiles sp join public.staff_roles r on r.key=sp.role where s
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"c1100000-0000-4000-8000-000000000001","role":"authenticated"}';
-select is((select string_agg(distinct kind, ',') from public.loopboard_snippets), 'reply_student', 'student reads only the student list');
+select is((select string_agg(distinct kind, ',' order by kind) from public.loopboard_snippets), 'plan_when,plan_where,reply_student', 'student reads only the student and plan lists (B8)');
 select throws_ok($$insert into public.loopboard_snippets(kind,body) values ('reply_student','hi')$$, '42501', null, 'no direct writes');
 select throws_ok($$select public.loopboard_save_snippets('reply_student', array['x'])$$, 'P0001', 'loopboard_tags_forbidden', 'a student cannot edit the lists');
 
 set local request.jwt.claims = '{"sub":"c1200000-0000-4000-8000-000000000002","role":"authenticated"}';
-select is((select string_agg(distinct kind, ',' order by kind) from public.loopboard_snippets), 'helper,reply_staff,reply_student', 'a mentor reads all three lists');
+select is((select string_agg(distinct kind, ',' order by kind) from public.loopboard_snippets), 'helper,plan_when,plan_where,reply_staff,reply_student', 'a mentor reads every list');
 select throws_ok($$select public.loopboard_save_snippets('reply_staff', array['x'])$$, 'P0001', 'loopboard_tags_forbidden', 'a mentor cannot edit the lists');
 
 set local request.jwt.claims = '{"sub":"c1400000-0000-4000-8000-000000000004","role":"authenticated"}';
@@ -35,7 +35,7 @@ select is((select string_agg(body, '|' order by sort_order) from public.loopboar
 select throws_ok($$select public.loopboard_save_snippets('reply_staff', array(select 'line ' || g from generate_series(1,13) g))$$, 'P0001', 'loopboard_snippet_invalid', 'at most 12 lines');
 select throws_ok($$select public.loopboard_save_snippets('reply_staff', array[repeat('a', 161)])$$, 'P0001', 'loopboard_snippet_invalid', 'each line at most 160 characters');
 select throws_ok($$select public.loopboard_save_snippets('reply_staff', array[E'two\nlines'])$$, 'P0001', 'loopboard_snippet_invalid', 'one line each (no line breaks)');
-select throws_ok($$select public.loopboard_save_snippets('plan_when', array['Tonight'])$$, 'P0001', 'loopboard_snippet_invalid', 'unknown list refused');
+select throws_ok($$select public.loopboard_save_snippets('decline', array['Tonight'])$$, 'P0001', 'loopboard_snippet_invalid', 'unknown list refused');
 select is(public.loopboard_save_snippets('helper', '{}'), 0, 'a list can be emptied');
 reset role;
 select ok(exists (select 1 from public.audit_events where event_type = 'loopboard.snippets.update' and actor_user_id = 'c1400000-0000-4000-8000-000000000004'), 'every save is audited');

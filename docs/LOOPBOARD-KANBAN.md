@@ -161,7 +161,8 @@ B6     quick replies (one tap adds a ready-made line to the reply box)   Claude 
        student reads only the student list (RLS) · nothing is sent until Reply · pgTAP 040 13/13 · browser 15/15
        not here: mockup's decline reasons (needs a decline-reason field) · when/where picks (B8)
 B7     "finish X first": mentor links a card to one it waits on (lb18)    Claude   LOCAL PASS 2026-12-29 (pgTAP 041 16/16, browser 17/17 + drag 2/2)
-B8-B9  when/where plan, filters                                           Claude   next
+B8     student's when/where plan on a card + picks lists (lb19)          Claude   LOCAL PASS 2026-12-29 (pgTAP 042 17/17, 040 updated 13/13, browser 15/15)
+B9     search and filters                                                 Claude   next
 QC     each gate: owner Preview QC → LOCK                                 You
 ```
 
