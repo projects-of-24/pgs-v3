@@ -140,12 +140,18 @@ function CheckProgress({ items }: { items: CheckItem[] }) {
   );
 }
 
+const STATUS_LABEL: Record<NonNullable<Card["status"]>, string> = {
+  draft: "Draft · only staff see this",
+  suggested: "Suggested · waiting for mentor"
+};
+
 function CardFace({ card, onOpen, arrived }: { card: Card; onOpen?: () => void; arrived?: boolean }) {
   const doc = latestDoc(card);
   const state = cardDocState(card);
   const comments = card.timeline.filter((t) => t.kind === "comment" || t.kind === "review").length;
   return (
-    <article className={`lb-card lb-card--${card.accent}${arrived ? " is-arrived" : ""}`}>
+    <article className={`lb-card lb-card--${card.accent}${arrived ? " is-arrived" : ""}${card.status ? ` is-${card.status}` : ""}`}>
+      {card.status ? <span className={`lb-status lb-status--${card.status}`}>{STATUS_LABEL[card.status]}</span> : null}
       {card.important ? <span className="lb-card__badge">Important</span> : null}
       {doc ? <DocThumb doc={doc} size="card" /> : null}
       <h3 className="lb-card__title">{card.title}</h3>
@@ -190,19 +196,22 @@ function SortableCard({ card, onOpen, arrived }: { card: Card; onOpen: () => voi
 
 /* ───────────────────────── Column ───────────────────────── */
 
-function AddCardForm({ onAdd, onClose }: { onAdd: (input: { title: string; body: string; accent: CardAccent; important: boolean; needsDoc: boolean }) => Promise<boolean>; onClose: () => void }) {
+type AddInput = { title: string; body: string; accent: CardAccent; important: boolean; needsDoc: boolean; draft?: boolean };
+
+function AddCardForm({ onAdd, onClose, canDraft }: { onAdd: (input: AddInput) => Promise<boolean>; onClose: () => void; canDraft: boolean }) {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [accent, setAccent] = useState<CardAccent>("none");
   const [important, setImportant] = useState(false);
   const [needsDoc, setNeedsDoc] = useState(true);
+  const [draft, setDraft] = useState(false);
   const id = useId();
   return (
     <form
       className="lb-add"
       onSubmit={async (e) => {
         e.preventDefault();
-        if (await onAdd({ title, body, accent, important, needsDoc })) onClose();
+        if (await onAdd({ title, body, accent, important, needsDoc: needsDoc && !draft, ...(draft ? { draft: true } : {}) })) onClose();
       }}
     >
       <label htmlFor={`${id}-t`}>Title</label>
@@ -215,10 +224,45 @@ function AddCardForm({ onAdd, onClose }: { onAdd: (input: { title: string; body:
           <option key={a} value={a}>{a === "none" ? "white" : a}</option>
         ))}
       </select>
-      <label className="lb-check"><input type="checkbox" checked={needsDoc} onChange={(e) => setNeedsDoc(e.target.checked)} /> Needs a document</label>
+      {canDraft ? (
+        <label className="lb-check"><input type="checkbox" checked={draft} onChange={(e) => setDraft(e.target.checked)} /> Save as draft (only staff see it)</label>
+      ) : null}
+      <label className="lb-check">
+        <input type="checkbox" checked={needsDoc && !draft} disabled={draft} onChange={(e) => setNeedsDoc(e.target.checked)} /> Needs a document
+        {draft ? <span className="lb-muted"> · ask after you publish</span> : null}
+      </label>
       <label className="lb-check"><input type="checkbox" checked={important} onChange={(e) => setImportant(e.target.checked)} /> Important</label>
       <div className="lb-add__row">
-        <button type="submit" className="lb-btn lb-btn--primary">Add card</button>
+        <button type="submit" className="lb-btn lb-btn--primary">{draft ? "Save draft" : "Add card"}</button>
+        <button type="button" className="lb-btn" onClick={onClose}>Cancel</button>
+      </div>
+    </form>
+  );
+}
+
+function SuggestForm({ onSuggest, onClose }: { onSuggest: (input: { title: string; body: string }) => Promise<boolean>; onClose: () => void }) {
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [busy, setBusy] = useState(false);
+  const id = useId();
+  return (
+    <form
+      className="lb-add"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setBusy(true);
+        const ok = await onSuggest({ title, body });
+        setBusy(false);
+        if (ok) onClose();
+      }}
+    >
+      <p className="lb-muted">Your mentor will see it and accept or decline.</p>
+      <label htmlFor={`${id}-t`}>What do you want to add?</label>
+      <input id={`${id}-t`} value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={255} autoFocus />
+      <label htmlFor={`${id}-b`}>Why or when (optional)</label>
+      <textarea id={`${id}-b`} value={body} onChange={(e) => setBody(e.target.value)} rows={3} maxLength={2000} />
+      <div className="lb-add__row">
+        <button type="submit" className="lb-btn lb-btn--primary" disabled={busy}>{busy ? "Sending…" : "Send suggestion"}</button>
         <button type="button" className="lb-btn" onClick={onClose}>Cancel</button>
       </div>
     </form>
@@ -233,7 +277,8 @@ function BoardColumn({
   arrived,
   onOpen,
   onRule,
-  onAdd
+  onAdd,
+  onSuggest
 }: {
   column: Column;
   cards: Card[];
@@ -242,7 +287,9 @@ function BoardColumn({
   arrived: Set<string>;
   onOpen: (id: string) => void;
   onRule: (key: ColumnKey, value: boolean) => void;
-  onAdd: (input: { title: string; body: string; accent: CardAccent; important: boolean; needsDoc: boolean }) => Promise<boolean>;
+  onAdd: (input: AddInput) => Promise<boolean>;
+  /** B3, live board only: the student proposes a card. */
+  onSuggest?: (input: { title: string; body: string }) => Promise<boolean>;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: `col:${column.key}` });
   const [adding, setAdding] = useState(false);
@@ -280,9 +327,16 @@ function BoardColumn({
       </SortableContext>
       {role === "mentor" && column.key === "journey_map" ? (
         adding ? (
-          <AddCardForm onAdd={onAdd} onClose={() => setAdding(false)} />
+          <AddCardForm onAdd={onAdd} onClose={() => setAdding(false)} canDraft={Boolean(onSuggest)} />
         ) : (
           <button type="button" className="lb-btn lb-btn--ghost" onClick={() => setAdding(true)}>+ Add card</button>
+        )
+      ) : null}
+      {role === "student" && onSuggest && column.key === "journey_map" ? (
+        adding ? (
+          <SuggestForm onSuggest={onSuggest} onClose={() => setAdding(false)} />
+        ) : (
+          <button type="button" className="lb-btn lb-btn--ghost" onClick={() => setAdding(true)}>+ Suggest a card</button>
         )
       ) : null}
     </section>
@@ -300,7 +354,8 @@ function CardDrawer({
   onUpload,
   onReview,
   onComment,
-  onCheck
+  onCheck,
+  onCardAction
 }: {
   card: Card;
   role: Role;
@@ -310,6 +365,8 @@ function CardDrawer({
   onComment: (body: string, staffOnly: boolean) => Promise<boolean>;
   /** B1: live board only; the in-memory lab has no checklist. */
   onCheck?: (payload: Record<string, unknown>) => Promise<boolean>;
+  /** B3/B4: publish / accept / decline / withdraw (live board only). */
+  onCardAction?: (action: "publish" | "accept" | "decline" | "withdraw") => Promise<boolean>;
 }) {
   const api = useContext(ApiContext);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -351,6 +408,31 @@ function CardDrawer({
         </header>
 
         <div className="lb-drawer__body">
+          {card.status && onCardAction ? (
+            <section className={`lb-status-box lb-status-box--${card.status}`} aria-label="Card status">
+              <p>
+                {card.status === "draft"
+                  ? "Draft. Only staff can see this card. Publish it when it's ready for the student."
+                  : role === "mentor"
+                    ? "The student suggested this card. Accept it to add it to the board, or decline it."
+                    : "You suggested this card. It waits here until your mentor accepts or declines it."}
+              </p>
+              <div className="lb-add__row">
+                {card.status === "draft" && role === "mentor" ? (
+                  <button type="button" className="lb-btn lb-btn--primary" disabled={busy} onClick={async () => { setBusy(true); await onCardAction("publish"); setBusy(false); }}>Publish to student</button>
+                ) : null}
+                {card.status === "suggested" && role === "mentor" ? (
+                  <>
+                    <button type="button" className="lb-btn lb-btn--primary" disabled={busy} onClick={async () => { setBusy(true); await onCardAction("accept"); setBusy(false); }}>Accept</button>
+                    <button type="button" className="lb-btn" disabled={busy} onClick={async () => { setBusy(true); if (await onCardAction("decline")) onClose(); setBusy(false); }}>Decline</button>
+                  </>
+                ) : null}
+                {card.status === "suggested" && role === "student" ? (
+                  <button type="button" className="lb-btn" disabled={busy} onClick={async () => { setBusy(true); if (await onCardAction("withdraw")) onClose(); setBusy(false); }}>Withdraw suggestion</button>
+                ) : null}
+              </div>
+            </section>
+          ) : null}
           <StatePill state={state} />
           {card.body ? <p className="lb-drawer__text">{card.body}</p> : null}
 
@@ -520,10 +602,11 @@ function CardDrawer({
               className="lb-comment"
               onSubmit={async (e) => {
                 e.preventDefault();
-                if (await onComment(comment, staffOnly)) setComment("");
+                if (await onComment(comment, staffOnly || card.status === "draft")) setComment("");
               }}
             >
-              {role === "mentor" ? (
+              {card.status === "draft" ? <p className="lb-muted">Notes on a draft stay with staff.</p> : null}
+              {role === "mentor" && card.status !== "draft" ? (
                 <div className="lb-vis" role="group" aria-label="Who can see this reply">
                   <button type="button" aria-pressed={!staffOnly} onClick={() => setStaffOnly(false)}>Student sees</button>
                   <button type="button" aria-pressed={staffOnly} onClick={() => setStaffOnly(true)}>Staff only</button>
@@ -834,6 +917,7 @@ export function LoopboardLab({
                   onOpen={setOpenId}
                   onRule={(key, value) => void post({ action: "rule", as: role, column: key, studentCanDrop: value })}
                   onAdd={(input) => post({ action: "add", as: role, ...input })}
+                  onSuggest={live ? (input) => post({ action: "suggest", ...input }) : undefined}
                 />
               ))}
             </div>
@@ -876,6 +960,7 @@ export function LoopboardLab({
           onReview={(decision, note) => post({ action: "review", as: role, cardId: openCard.id, decision, note }, { autoMoves: true })}
           onComment={(body, staffOnly) => post({ action: "comment", as: role, cardId: openCard.id, body, ...(staffOnly ? { visibility: "staff_only" } : {}) })}
           onCheck={live ? (payload) => post({ ...payload, as: role }) : undefined}
+          onCardAction={live ? (action) => post({ action, cardId: openCard.id }) : undefined}
         />
       ) : null}
 

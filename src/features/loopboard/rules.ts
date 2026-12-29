@@ -73,6 +73,8 @@ export type Card = {
   timeline: TimelineEntry[];
   /** B1: checklist items, in order (live board only). */
   checklist?: CheckItem[];
+  /** B3/B4 (live board only): absent = live; draft = only staff see it; suggested = student proposal waiting for the mentor. */
+  status?: "draft" | "suggested";
   updatedAt: string;
 };
 
@@ -171,6 +173,7 @@ export function canMove(board: Board, actor: Actor, cardId: string, to: ColumnKe
   const target = column(board, to);
   if (!target) return { ok: false, reason: "Column not found." };
   if (actor.role === "mentor") return { ok: true };
+  if (card.status === "suggested") return { ok: false, reason: "Waiting for your mentor to accept this suggestion." };
   const source = column(board, card.columnKey);
   if (!source?.studentCanDrop) return { ok: false, reason: `Only your mentor can move cards out of ${source?.title ?? "this column"}.` };
   if (!target.studentCanDrop) return { ok: false, reason: `Only your mentor can move cards into ${target.title}.` };

@@ -988,3 +988,51 @@
     transition: none;
   }
 }
+
+/* B3 / B4 · suggested and draft cards (temporary look until owner Figma) */
+.lb-card.is-draft,
+.lb-card.is-suggested {
+  outline: 2px dashed #6b7280;
+  outline-offset: -2px;
+}
+
+.lb-card.is-draft {
+  opacity: 0.82;
+}
+
+.lb-status {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: #fff;
+  color: #1b1b22;
+  font-size: var(--pgs-type-floor, 16px);
+  line-height: 1.5;
+}
+
+.lb-status--draft {
+  background: #1b1b22;
+  color: #fff;
+}
+
+.lb-status--suggested {
+  background: #fff3c4;
+  color: #5c4400;
+}
+
+.lb-status-box {
+  margin-bottom: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #fff8db;
+  color: #3d2f00;
+}
+
+.lb-status-box--draft {
+  background: #eceef2;
+  color: #1b1b22;
+}
+
+.lb-status-box p {
+  margin: 0 0 8px;
+}

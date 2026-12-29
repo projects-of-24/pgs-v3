@@ -78,6 +78,7 @@ export default async function WorkspaceLoopboardPage({ searchParams }: { searchP
 
   const overview = await loadLoopboardOverview(supabase, students);
   const waiting = overview.reduce((sum, row) => sum + row.toReview, 0);
+  const ideas = overview.reduce((sum, row) => sum + row.suggestions, 0);
 
   return (
     <div className="lb-ws lb-ov">
@@ -86,7 +87,7 @@ export default async function WorkspaceLoopboardPage({ searchParams }: { searchP
         <h1 className="lb-ov__title">All students</h1>
         <p className="lb-ov__lede">
           {overview.length
-            ? `${overview.length} ${overview.length === 1 ? "student" : "students"} · ${waiting} ${waiting === 1 ? "document" : "documents"} waiting for your review`
+            ? `${overview.length} ${overview.length === 1 ? "student" : "students"} · ${waiting} ${waiting === 1 ? "document" : "documents"} waiting for your review${ideas ? ` · ${ideas} ${ideas === 1 ? "suggestion" : "suggestions"} to accept or decline` : ""}`
             : "No students are assigned to you yet. Once a student is assigned, their Loopboard shows up here."}
         </p>
       </header>
@@ -108,7 +109,7 @@ export default async function WorkspaceLoopboardPage({ searchParams }: { searchP
             </thead>
             <tbody>
               {overview.map((row) => (
-                <tr key={row.studentId} className={row.toReview ? "has-review" : undefined}>
+                <tr key={row.studentId} className={row.toReview || row.suggestions ? "has-review" : undefined}>
                   <th scope="row">
                     <a className="lb-ov__name" href={`/workspace/loopboard?student=${row.studentId}`}>
                       {row.name}
@@ -126,9 +127,14 @@ export default async function WorkspaceLoopboardPage({ searchParams }: { searchP
                         <span aria-hidden="true">⚑ </span>
                         {row.toReview}
                       </span>
-                    ) : (
-                      <span aria-label="none">–</span>
-                    )}
+                    ) : null}
+                    {row.suggestions ? (
+                      <span className="lb-ov__flag">
+                        {row.toReview ? " " : null}
+                        {row.suggestions} suggested
+                      </span>
+                    ) : null}
+                    {!row.toReview && !row.suggestions ? <span aria-label="none">–</span> : null}
                   </td>
                   <td>{since(row.lastActivity)}</td>
                 </tr>
