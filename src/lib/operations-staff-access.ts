@@ -142,7 +142,8 @@ export const STAFF_ROLE_PERMISSION_PREVIEW: Record<StaffDirectoryRole, StaffPerm
     "roles.manage",
     "audit.read",
     "settings.read",
-    "settings.manage"
+    "settings.manage",
+    "loopboard.templates.manage"
   ]
 };
 

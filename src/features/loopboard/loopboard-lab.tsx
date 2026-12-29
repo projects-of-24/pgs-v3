@@ -41,6 +41,7 @@ import {
   type Role
 } from "./rules";
 import "./loopboard-lab.css";
+import type { TemplateOption } from "./templates-server";
 import { createStudentDocumentStorageClient, uploadStudentDocument } from "@/features/upload-your-docs/upload-document";
 
 /** LB-5: how often an open, visible board checks for changes made by the other person. */
@@ -211,7 +212,7 @@ function AddCardForm({ onAdd, onClose, canDraft }: { onAdd: (input: AddInput) =>
       className="lb-add"
       onSubmit={async (e) => {
         e.preventDefault();
-        if (await onAdd({ title, body, accent, important, needsDoc: needsDoc && !draft, ...(draft ? { draft: true } : {}) })) onClose();
+        if (await onAdd({ title, body, accent, important, needsDoc, ...(draft ? { draft: true } : {}) })) onClose();
       }}
     >
       <label htmlFor={`${id}-t`}>Title</label>
@@ -228,8 +229,8 @@ function AddCardForm({ onAdd, onClose, canDraft }: { onAdd: (input: AddInput) =>
         <label className="lb-check"><input type="checkbox" checked={draft} onChange={(e) => setDraft(e.target.checked)} /> Save as draft (only staff see it)</label>
       ) : null}
       <label className="lb-check">
-        <input type="checkbox" checked={needsDoc && !draft} disabled={draft} onChange={(e) => setNeedsDoc(e.target.checked)} /> Needs a document
-        {draft ? <span className="lb-muted"> · ask after you publish</span> : null}
+        <input type="checkbox" checked={needsDoc} onChange={(e) => setNeedsDoc(e.target.checked)} /> Needs a document
+        {draft && needsDoc ? <span className="lb-muted"> · asked when you publish</span> : null}
       </label>
       <label className="lb-check"><input type="checkbox" checked={important} onChange={(e) => setImportant(e.target.checked)} /> Important</label>
       <div className="lb-add__row">
@@ -269,6 +270,36 @@ function SuggestForm({ onSuggest, onClose }: { onSuggest: (input: { title: strin
   );
 }
 
+function ApplyTemplate({ templates, onApply }: { templates: TemplateOption[]; onApply: (templateId: string) => Promise<boolean> }) {
+  const [pick, setPick] = useState("");
+  const [busy, setBusy] = useState(false);
+  const id = useId();
+  if (!templates.length) {
+    return <p className="lb-muted lb-apply__none">No templates yet. <a href="/workspace/loopboard/templates">Templates</a></p>;
+  }
+  return (
+    <form
+      className="lb-apply"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (!pick) return;
+        setBusy(true);
+        if (await onApply(pick)) setPick("");
+        setBusy(false);
+      }}
+    >
+      <label htmlFor={`${id}-tpl`}>Apply a template <span className="lb-muted">(cards arrive as drafts)</span></label>
+      <select id={`${id}-tpl`} value={pick} onChange={(e) => setPick(e.target.value)} required>
+        <option value="">Choose…</option>
+        {templates.map((t) => (
+          <option key={t.id} value={t.id}>{t.name} · {t.cardCount} {t.cardCount === 1 ? "card" : "cards"}</option>
+        ))}
+      </select>
+      <button type="submit" className="lb-btn" disabled={busy || !pick}>{busy ? "Applying…" : "Apply"}</button>
+    </form>
+  );
+}
+
 function BoardColumn({
   column,
   cards,
@@ -278,7 +309,9 @@ function BoardColumn({
   onOpen,
   onRule,
   onAdd,
-  onSuggest
+  onSuggest,
+  templates,
+  onApplyTemplate
 }: {
   column: Column;
   cards: Card[];
@@ -290,6 +323,8 @@ function BoardColumn({
   onAdd: (input: AddInput) => Promise<boolean>;
   /** B3, live board only: the student proposes a card. */
   onSuggest?: (input: { title: string; body: string }) => Promise<boolean>;
+  templates?: TemplateOption[];
+  onApplyTemplate?: (templateId: string) => Promise<boolean>;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: `col:${column.key}` });
   const [adding, setAdding] = useState(false);
@@ -332,6 +367,9 @@ function BoardColumn({
           <button type="button" className="lb-btn lb-btn--ghost" onClick={() => setAdding(true)}>+ Add card</button>
         )
       ) : null}
+      {role === "mentor" && column.key === "journey_map" && onApplyTemplate && templates ? (
+        <ApplyTemplate templates={templates} onApply={onApplyTemplate} />
+      ) : null}
       {role === "student" && onSuggest && column.key === "journey_map" ? (
         adding ? (
           <SuggestForm onSuggest={onSuggest} onClose={() => setAdding(false)} />
@@ -366,7 +404,7 @@ function CardDrawer({
   /** B1: live board only; the in-memory lab has no checklist. */
   onCheck?: (payload: Record<string, unknown>) => Promise<boolean>;
   /** B3/B4: publish / accept / decline / withdraw (live board only). */
-  onCardAction?: (action: "publish" | "accept" | "decline" | "withdraw") => Promise<boolean>;
+  onCardAction?: (action: "publish" | "accept" | "decline" | "withdraw" | "delete-draft") => Promise<boolean>;
 }) {
   const api = useContext(ApiContext);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -419,7 +457,10 @@ function CardDrawer({
               </p>
               <div className="lb-add__row">
                 {card.status === "draft" && role === "mentor" ? (
-                  <button type="button" className="lb-btn lb-btn--primary" disabled={busy} onClick={async () => { setBusy(true); await onCardAction("publish"); setBusy(false); }}>Publish to student</button>
+                  <>
+                    <button type="button" className="lb-btn lb-btn--primary" disabled={busy} onClick={async () => { setBusy(true); await onCardAction("publish"); setBusy(false); }}>Publish to student</button>
+                    <button type="button" className="lb-btn" disabled={busy} onClick={async () => { setBusy(true); if (await onCardAction("delete-draft")) onClose(); setBusy(false); }}>Delete draft</button>
+                  </>
                 ) : null}
                 {card.status === "suggested" && role === "mentor" ? (
                   <>
@@ -677,7 +718,8 @@ export function LoopboardLab({
   initialTab,
   mode = "lab",
   api = LAB_API,
-  heading
+  heading,
+  templates
 }: {
   initialRole: Role;
   initialTab: "board" | "docs";
@@ -686,6 +728,8 @@ export function LoopboardLab({
   api?: string;
   /** Big title (e.g. the student's name in Workspace). Defaults to "Loopboard". */
   heading?: string;
+  /** B2, staff live board only: templates the mentor may apply (every card arrives as a draft). */
+  templates?: TemplateOption[];
 }) {
   const live = mode === "live";
   const [board, setBoardState] = useState<Board | null>(null);
@@ -800,6 +844,7 @@ export function LoopboardLab({
       }
       if (!data.ok) setToast(data.message ?? "Not allowed.");
       else if (data.note === "moved") setToast("Card moved by the workflow.");
+      else if (data.note) setToast(data.note);
       return data.ok;
     },
     [api, markAutoMoves, setBoard]
@@ -918,6 +963,8 @@ export function LoopboardLab({
                   onRule={(key, value) => void post({ action: "rule", as: role, column: key, studentCanDrop: value })}
                   onAdd={(input) => post({ action: "add", as: role, ...input })}
                   onSuggest={live ? (input) => post({ action: "suggest", ...input }) : undefined}
+                  templates={templates}
+                  onApplyTemplate={live && templates ? (templateId) => post({ action: "apply-template", templateId }) : undefined}
                 />
               ))}
             </div>

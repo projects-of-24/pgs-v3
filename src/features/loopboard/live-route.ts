@@ -11,7 +11,7 @@ export type LiveActor = { role: LiveRole; studentId: string; userId: string; can
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
 function reply(result: LiveResult) {
-  if (result.ok) return NextResponse.json({ ok: true, board: result.board }, { headers: NO_STORE });
+  if (result.ok) return NextResponse.json({ ok: true, board: result.board, ...(result.note ? { note: result.note } : {}) }, { headers: NO_STORE });
   return NextResponse.json({ ok: false, message: result.message, board: result.board }, { status: result.status, headers: NO_STORE });
 }
 

@@ -121,7 +121,13 @@ B3+B4  student suggests a card (mentor accepts/declines) + private drafts Claude
        refresh stamp, notifications; comments on drafts forced staff-only · no doc slot until live ·
        max 5 waiting suggestions · decline notifies the student · overview counts suggestions ·
        pgTAP 034 20/20 (028-033 still pass; 030 local-only leftover-notification noise) · browser 13/13
-B2     templates: whole-journey (due from intake) + single card; super_admin publishes  Claude  queued
+B2     templates: whole-journey (due from intake) + single card; super_admin publishes  Claude  LOCAL PASS · owner QC
+       new permission loopboard.templates.manage (super_admin only) · loopboard_templates + _cards
+       (40 cards, 30-line checklist each) · /workspace/loopboard/templates (manage = super admin;
+       mentors read-only) · mentor applies from the board: every card arrives as a DRAFT ·
+       document_on_publish makes the Upload Your Docs slot only on publish (also for hand-made drafts) ·
+       mentor can delete a draft · audited · pgTAP 035 16/16 · browser 18/18
+       NOT BUILT: due dates counted from the student's intake (needs owner answer: which date field)
 R2-R4  fellow-mentor access + @mentions + super_admin approvals          Opus plan first (RLS change) · then Claude
 B10    markdown in card text (safe renderer)                             Claude   queued (any time)
 B5-B9  tags, quick replies, "finish X first", when/where plan, filters    Claude   later, owner picks

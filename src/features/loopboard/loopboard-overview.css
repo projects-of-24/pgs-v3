@@ -150,3 +150,27 @@
     margin-top: 24px;
   }
 }
+
+/* B2 · links to the templates page */
+.lb-ws__back {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+.lb-ov__links {
+  margin: 12px 0 0;
+}
+
+.lb-ov__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #6b3fa0;
+  font-weight: 500;
+}
+
+.lb-ov__links a:focus-visible {
+  outline: 3px solid #6b3fa0;
+  outline-offset: 2px;
+}

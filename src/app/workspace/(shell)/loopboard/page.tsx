@@ -1,6 +1,7 @@
 import "@/features/loopboard/loopboard-overview.css";
 import { LoopboardLab } from "@/features/loopboard/loopboard-lab";
 import { loadLoopboardOverview } from "@/features/loopboard/overview-server";
+import { listTemplateOptions } from "@/features/loopboard/templates-server";
 import { COLUMN_KEYS, COLUMN_TITLES } from "@/features/loopboard/rules";
 import { validUuid } from "@/lib/http";
 import { can, requireStaffPermission } from "@/lib/staff-auth";
@@ -59,10 +60,12 @@ export default async function WorkspaceLoopboardPage({ searchParams }: { searchP
 
   if (studentId) {
     const tab = params.tab === "docs" ? "docs" : "board";
+    const templates = can(staff, "student_workspace.manage") ? await listTemplateOptions(supabase) : undefined;
     return (
       <div className="lb-ws">
         <nav className="lb-ws__back" aria-label="Loopboard">
           <a href="/workspace/loopboard">← All students</a>
+          <a href="/workspace/loopboard/templates">Templates</a>
         </nav>
         <LoopboardLab
           key={studentId}
@@ -71,6 +74,7 @@ export default async function WorkspaceLoopboardPage({ searchParams }: { searchP
           initialRole="mentor"
           initialTab={tab}
           heading={names.get(studentId) ?? "Loopboard"}
+          templates={templates}
         />
       </div>
     );
@@ -85,6 +89,7 @@ export default async function WorkspaceLoopboardPage({ searchParams }: { searchP
       <header className="lb-ov__head">
         <p className="lb-ov__eyebrow">Workspace · Loopboard</p>
         <h1 className="lb-ov__title">All students</h1>
+        <p className="lb-ov__links"><a href="/workspace/loopboard/templates">Card templates →</a></p>
         <p className="lb-ov__lede">
           {overview.length
             ? `${overview.length} ${overview.length === 1 ? "student" : "students"} · ${waiting} ${waiting === 1 ? "document" : "documents"} waiting for your review${ideas ? ` · ${ideas} ${ideas === 1 ? "suggestion" : "suggestions"} to accept or decline` : ""}`

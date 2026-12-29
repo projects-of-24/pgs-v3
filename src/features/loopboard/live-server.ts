@@ -30,7 +30,7 @@ import {
 } from "./rules";
 
 export type LiveRole = "student" | "mentor";
-export type LiveResult = { ok: true; board: Board } | { ok: false; status: number; message: string; board?: Board };
+export type LiveResult = { ok: true; board: Board; note?: string } | { ok: false; status: number; message: string; board?: Board };
 
 type ColumnRow = { id: string; key: string; title: string; sort_order: number; student_can_drop: boolean };
 type TaskRow = {
@@ -60,7 +60,8 @@ const DB_MESSAGES: Record<string, string> = {
   loopboard_card_not_live: "Publish or accept this card first.",
   loopboard_suggestions_full: "You already have 5 suggestions waiting for your mentor.",
   loopboard_bad_suggestion: "Give your suggestion a short title.",
-  loopboard_status_change: "That change isn't allowed."
+  loopboard_status_change: "That change isn't allowed.",
+  loopboard_template_full: "A template holds at most 40 cards."
 };
 
 function dbMessage(error: { message?: string } | null, fallback: string): string {
@@ -301,6 +302,28 @@ export async function runLiveAction(
 
   if (role !== "mentor") return refused(client, studentId, 403, "Only your mentor can do that.");
 
+  if (action === "apply-template") {
+    // B2: every template card arrives as a draft in Journey Map; the database checks who may apply.
+    if (!isUuid(input.templateId)) return refused(client, studentId, 404, "Template not found.");
+    const { data, error } = await client.rpc("loopboard_apply_template", { target_student: studentId, target_template: input.templateId });
+    if (error) return refused(client, studentId, 404, dbMessage(error, "Template not found."));
+    const made = typeof data === "number" ? data : 0;
+    return { ok: true, board: await loadLiveBoard(client, studentId), note: `${made} draft ${made === 1 ? "card" : "cards"} added. Review and publish them.` };
+  }
+
+  if (action === "delete-draft") {
+    if (!isUuid(input.cardId)) return refused(client, studentId, 404, DB_MESSAGES.loopboard_not_found);
+    const { data, error } = await client
+      .from("student_tasks")
+      .delete()
+      .eq("id", input.cardId)
+      .eq("student_id", studentId)
+      .eq("status", "draft")
+      .select("id");
+    if (error || !data?.length) return refused(client, studentId, 404, DB_MESSAGES.loopboard_not_found);
+    return done(client, studentId);
+  }
+
   if (action === "publish" || action === "accept" || action === "decline") {
     // B3/B4: accept a suggestion or publish a draft (both become live); decline removes a suggestion.
     if (!isUuid(input.cardId)) return refused(client, studentId, 404, DB_MESSAGES.loopboard_not_found);
@@ -360,18 +383,22 @@ export async function runLiveAction(
     }
     const accent = (CARD_ACCENTS as readonly string[]).includes(String(input.accent)) ? String(input.accent) : "none";
     const details = typeof input.body === "string" ? input.body.trim().slice(0, 6000) : "";
-    // B4: a draft stays with staff until published; it cannot ask for a document yet.
+    // B4: a draft stays with staff until published. Its document slot is made on publish (B2 document_on_publish),
+    // because a slot would already show in the student's Upload Your Docs.
     const draft = input.draft === true;
-    if (draft && input.needsDoc === true) return refused(client, studentId, 400, "Ask for a document after you publish the card.");
     const { data, error } = await client
       .from("student_tasks")
-      .insert({ student_id: studentId, column_id: target, title, details, accent, status: draft ? "draft" : "live", created_by: userId, updated_by: userId })
+      .insert({
+        student_id: studentId, column_id: target, title, details, accent,
+        status: draft ? "draft" : "live", document_on_publish: draft && input.needsDoc === true,
+        created_by: userId, updated_by: userId
+      })
       .select("id")
       .single();
     if (error || !data) return refused(client, studentId, 400, "Unable to add the card.");
     const id = (data as { id: string }).id;
     await client.rpc("loopboard_move_task", { target_task: id, target_column: target, target_index: null });
-    if (input.needsDoc === true) {
+    if (input.needsDoc === true && !draft) {
       const marked = await client.rpc("loopboard_set_task_document", { target_task: id, wants_document: true });
       if (marked.error) return refused(client, studentId, 400, dbMessage(marked.error, "Card added, but the document slot failed."));
     }

@@ -10,7 +10,7 @@ export const staffPermissionKeys = [
   "catalog.read","catalog.manage","catalog.publish","cms.read","cms.manage","cms.publish",
   "content.read","content.manage","content.publish","media.read","media.manage",
   "leads.read","leads.manage","staff.read","roles.manage","audit.read",
-  "settings.read","settings.manage"
+  "settings.read","settings.manage","loopboard.templates.manage"
 ] as const;
 export type StaffPermission = (typeof staffPermissionKeys)[number];
 
