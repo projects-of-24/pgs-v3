@@ -45,6 +45,8 @@ if (!isLocal && !isNamedPreview) throw new Error("Refusing: only local Supabase 
 
 const STUDENT = { id: "e1000000-0000-4000-8000-000000000001", email: "loopboard-lab-student@pgs.lab", name: "Loopboard Lab Student", context: "student" };
 const MENTOR = { id: "e2000000-0000-4000-8000-000000000002", email: "loopboard-lab-mentor@pgs.lab", name: "Loopboard Lab Mentor", context: "staff" };
+// R1: a parent with an ACTIVE guardian link to the lab student (no student or staff profile).
+const PARENT = { id: "e3000000-0000-4000-8000-000000000003", email: "loopboard-lab-parent@pgs.lab", name: "Loopboard Lab Parent", context: "guardian" };
 
 const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
 const must = (res, what) => {
@@ -63,6 +65,7 @@ async function ensureUser(u) {
 
 await ensureUser(STUDENT);
 await ensureUser(MENTOR);
+await ensureUser(PARENT);
 must(await admin.from("profiles").upsert({ id: STUDENT.id, full_name: STUDENT.name }, { onConflict: "id" }), "profile");
 
 const role = must(await admin.from("staff_roles").select("id").eq("key", "mentor").single(), "mentor role");
@@ -117,4 +120,8 @@ for (const c of cards) {
   must(await admin.from("student_tasks").update({ document_requirement_id: slot.id }).eq("id", task.id), `link ${c.title}`);
 }
 
-console.log(JSON.stringify({ ok: true, student: STUDENT.email, mentor: MENTOR.email, cards: cards.length, password: "PGS_PREVIEW_FIXTURE_PASSWORD (.env.local)" }, null, 2));
+const link = must(await admin.from("student_guardian_relationships").select("id,status").eq("student_id", STUDENT.id).ilike("guardian_email", PARENT.email).in("status", ["invited", "active"]).maybeSingle(), "guardian link check");
+if (link) must(await admin.from("student_guardian_relationships").update({ guardian_user_id: PARENT.id, status: "active", accepted_at: new Date().toISOString() }).eq("id", link.id), "guardian link");
+else must(await admin.from("student_guardian_relationships").insert({ student_id: STUDENT.id, guardian_user_id: PARENT.id, guardian_email: PARENT.email, relationship_label: "Parent", status: "active", accepted_at: new Date().toISOString(), invited_by: MENTOR.id }), "guardian link");
+
+console.log(JSON.stringify({ ok: true, student: STUDENT.email, mentor: MENTOR.email, parent: PARENT.email, cards: cards.length, password: "PGS_PREVIEW_FIXTURE_PASSWORD (.env.local)" }, null, 2));

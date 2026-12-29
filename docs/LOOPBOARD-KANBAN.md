@@ -112,7 +112,10 @@ B1     checklist inside a card + progress bar                            Claude 
          student_id copied from the card, max 30 per card, fingerprint covers items. pgTAP 032 12/12.
          Browser 11/11 (mentor adds/removes, student ticks, forged student add/remove → 403, mentor board
          catches up by itself, phone 390 no overflow). Tick shows at once, undone if the save is refused.
-R1     parent read-only board (guardian portal DB exists, no page yet)   Claude   queued
+R1     parent read-only board (guardian portal DB exists, no page yet)   Claude   LOCAL PASS · owner QC
+       guardian_student_board RPC (active guardian only; titles, column, due date, checklist count,
+       doc stage; never card text/comments/files) · static section on /portal/students/[id] ·
+       pgTAP 033 10/10 · browser 9/9 incl. phone 390 · lab parent loopboard-lab-parent@pgs.lab
 B3+B4  student suggests a card (mentor accepts/declines) + private drafts Claude   queued
 B2     templates: whole-journey (due from intake) + single card; super_admin publishes  Claude  queued
 R2-R4  fellow-mentor access + @mentions + super_admin approvals          Opus plan first (RLS change) · then Claude

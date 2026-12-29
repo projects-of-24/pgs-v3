@@ -1,0 +1,183 @@
+/* R1 parent read-only Loopboard. Look borrows the student board (black panel, coloured cards);
+   temporary until owner Figma. Type floor 16px, Bebas only at >= 30px. */
+.lb-gb {
+  --lb-gb-floor: var(--pgs-type-floor, 16px);
+  padding: 20px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fff;
+  font-size: var(--lb-gb-floor);
+  container-type: inline-size;
+}
+
+.lb-gb__head {
+  margin-bottom: 16px;
+}
+
+.lb-gb__title {
+  margin: 0 0 4px;
+  font: 400 32px / 1.05 "Bebas Neue", Impact, "Arial Narrow", sans-serif;
+  color: #000;
+}
+
+.lb-gb__summary {
+  margin: 0;
+  font-weight: 700;
+}
+
+.lb-gb__note {
+  margin: 2px 0 0;
+  color: #4b5563;
+}
+
+.lb-gb__board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #000;
+}
+
+/* Column count follows the board's own width (the portal column is narrower than the screen). */
+@container (min-width: 520px) {
+  .lb-gb__board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 960px) {
+  .lb-gb__board {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .lb-gb {
+    padding: 16px;
+  }
+
+  .lb-gb__board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.lb-gb__col {
+  min-width: 0;
+  padding: 12px 10px;
+  border-radius: 12px;
+  background: #f1f1f1;
+}
+
+.lb-gb__col-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 0 10px;
+  font: 400 30px / 1 "Bebas Neue", Impact, "Arial Narrow", sans-serif;
+  color: #000;
+}
+
+.lb-gb__count {
+  font: 400 var(--lb-gb-floor) / 1 Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: #4b5563;
+}
+
+.lb-gb__cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lb-gb__card {
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #fff;
+  color: #172b4d;
+}
+
+.lb-gb__card--pink {
+  background: #c340a1;
+  color: #fff;
+}
+
+.lb-gb__card--purple {
+  background: #8a4fe0;
+  color: #fff;
+}
+
+.lb-gb__card--mint {
+  background: #93e396;
+  color: #10301a;
+}
+
+.lb-gb__card--green {
+  background: #00704f;
+  color: #fff;
+}
+
+.lb-gb__card-title {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.lb-gb__check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+}
+
+.lb-gb__bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+
+.lb-gb__bar > span {
+  display: block;
+  height: 100%;
+  background: currentColor;
+}
+
+.lb-gb__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+}
+
+.lb-gb__doc {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: 99px;
+  background: #f1f1f1;
+  color: #1b1b22;
+  line-height: 1.6;
+}
+
+.lb-gb__doc--in_review {
+  background: #fff3c4;
+  color: #5c4400;
+}
+
+.lb-gb__doc--changes_requested {
+  background: #ffd9d9;
+  color: #7a1010;
+}
+
+.lb-gb__doc--approved {
+  background: #e3f8e4;
+  color: #0b5a37;
+}
+
+.lb-gb__empty {
+  margin: 0;
+  color: #4b5563;
+}
