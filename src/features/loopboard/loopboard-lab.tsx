@@ -1121,7 +1121,6 @@ export function LoopboardLab({
         </p>
       ) : null}
       {live && board.people && role === "student" ? <AlsoHelping people={board.people} /> : null}
-      {live && board.people && fellow ? <AlsoHelping people={board.people} /> : null}
       {live && board.people && manageAccess && !fellow ? <AccessPanel people={board.people} onAction={(payload) => post(payload)} /> : null}
 
       <nav className="lb-tabs" aria-label="Lab tabs">
