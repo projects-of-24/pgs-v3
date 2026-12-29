@@ -147,7 +147,14 @@ R3     @mentions in card threads                                         Claude 
        (safe-link list +2 paths; also fixes R2a approval link that 404'd for fellows) ·
        pgTAP 038 22/22 · browser 22/22 · R2b re-run 41/41 · TEMPORARY look until owner Figma
 B10    markdown in card text (safe renderer)                             Claude   LOCAL PASS 2026-12-29 · own renderer (no package) · unit 11/11 · browser 10/10 · owner QC
-B5-B9  tags, quick replies, "finish X first", when/where plan, filters    Claude   later, owner picks
+B5     tags on cards (one-tap buttons, shared list)                      Claude   LOCAL PASS 2026-12-29 · owner QC
+       loopboard_tags (name 1-24 unique, 6 mockup colours, max 16 active, archive never delete) ·
+       loopboard_task_tags (max 6 per card) · loopboard_set_card_tags / loopboard_save_tags (audited) ·
+       new permission loopboard.tags.manage = admin + super admin · page /workspace/loopboard/tags ·
+       who taps: managing staff + edit fellows any card; student own suggestions only; parent sees names ·
+       9 starting tags from the owner mockup's proposed list · pgTAP 039 25/25 · browser 21/21 ·
+       also fixed: parent "Progress overview" counted drafts + waiting suggestions (lb16, live only)
+B6-B9  quick replies, "finish X first", when/where plan, filters           Claude   later, owner picks
 QC     each gate: owner Preview QC → LOCK                                 You
 ```
 

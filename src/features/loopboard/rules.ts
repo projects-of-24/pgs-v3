@@ -62,6 +62,12 @@ export type TimelineEntry = {
 /** R3: someone the signed-in person may @mention on this board. */
 export type Mentionable = { id: string; name: string; canSee: boolean };
 
+/** B5: a tag from the shared list (admins manage it). Archived tags stay on cards but can't be added. */
+export type TagColor = "pink" | "red" | "purple" | "mint" | "green" | "black";
+export const TAG_COLORS: readonly TagColor[] = ["pink", "red", "purple", "mint", "green", "black"];
+export type Tag = { id: string; name: string; color: TagColor; active: boolean };
+export const MAX_CARD_TAGS = 6;
+
 /** B1: one checklist line inside a card (live board only). */
 export type CheckItem = { id: string; text: string; done: boolean };
 
@@ -80,6 +86,10 @@ export type Card = {
   timeline: TimelineEntry[];
   /** B1: checklist items, in order (live board only). */
   checklist?: CheckItem[];
+  /** B5 (live board only): tag ids, in list order. */
+  tags?: string[];
+  /** B5: the student made this card (their suggestion), so the student may tag it. */
+  byStudent?: boolean;
   /** B3/B4 (live board only): absent = live; draft = only staff see it; suggested = student proposal waiting for the mentor. */
   status?: "draft" | "suggested";
   updatedAt: string;
@@ -102,7 +112,7 @@ export type AccessPerson = {
   reason?: string;
 };
 
-export type Board = { columns: Column[]; cards: Card[]; people?: AccessPerson[] };
+export type Board = { columns: Column[]; cards: Card[]; people?: AccessPerson[]; tags?: Tag[] };
 
 export type RuleResult = { ok: true; board: Board; note?: string } | { ok: false; reason: string };
 

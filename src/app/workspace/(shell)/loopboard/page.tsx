@@ -58,6 +58,7 @@ export default async function WorkspaceLoopboardPage({ searchParams }: { searchP
     .filter((g) => g.level === "view" || g.level === "edit")
     .map((g) => ({ studentId: g.student_id, name: g.student_name, level: g.level as "view" | "edit", until: g.expires_at }));
   const canApprove = can(staff, "loopboard.access.approve");
+  const canTags = can(staff, "loopboard.tags.manage");
 
   const asked = typeof params.student === "string" && validUuid(params.student) ? params.student : null;
   const manages = Boolean(asked && (ids.includes(asked) || can(staff, "student_workspace.manage_all")));
@@ -79,6 +80,7 @@ export default async function WorkspaceLoopboardPage({ searchParams }: { searchP
           <a href="/workspace/loopboard">← All students</a>
           <a href="/workspace/loopboard/templates">Templates</a>
           {canApprove ? <a href="/workspace/loopboard/access">Access requests</a> : null}
+          {canTags ? <a href="/workspace/loopboard/tags">Card tags</a> : null}
         </nav>
         <LoopboardLab
           key={studentId}
@@ -107,6 +109,7 @@ export default async function WorkspaceLoopboardPage({ searchParams }: { searchP
         <p className="lb-ov__links">
           <a href="/workspace/loopboard/templates">Card templates →</a>
           {canApprove ? <> · <a href="/workspace/loopboard/access">Access requests →</a></> : null}
+          {canTags ? <> · <a href="/workspace/loopboard/tags">Card tags →</a></> : null}
         </p>
         <p className="lb-ov__lede">
           {overview.length

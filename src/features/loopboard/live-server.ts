@@ -19,6 +19,8 @@ import {
   CARD_ACCENTS,
   COLUMN_KEYS,
   COLUMN_TITLES,
+  MAX_CARD_TAGS,
+  TAG_COLORS,
   type AccessPerson,
   type Board,
   type Card,
@@ -27,6 +29,8 @@ import {
   type ColumnKey,
   type DocStatus,
   type DocVersion,
+  type Tag,
+  type TagColor,
   type TimelineEntry
 } from "./rules";
 
@@ -70,7 +74,10 @@ const DB_MESSAGES: Record<string, string> = {
   loopboard_bad_access_request: "Pick a person, view or edit, 1 to 90 days, and give a short reason.",
   loopboard_bad_grantee: "That person can't be given access to this board.",
   loopboard_access_exists: "That person already has access or a request waiting.",
-  loopboard_too_many_mentions: "Mention at most 10 people in one message."
+  loopboard_too_many_mentions: "Mention at most 10 people in one message.",
+  loopboard_too_many_card_tags: "A card can have at most 6 tags.",
+  loopboard_tag_invalid: "That tag isn't available any more.",
+  loopboard_tags_forbidden: "You can't change the tags on this card."
 };
 
 function dbMessage(error: { message?: string } | null, fallback: string): string {
@@ -141,7 +148,7 @@ async function fellowDocRows(client: SupabaseClient, studentId: string): Promise
 }
 
 export async function loadLiveBoard(client: SupabaseClient, studentId: string, fellow?: FellowLevel): Promise<Board> {
-  const [columnsRes, tasksRes, commentsRes, movesRes, checksRes, peopleRes, mentionsRes] = await Promise.all([
+  const [columnsRes, tasksRes, commentsRes, movesRes, checksRes, peopleRes, mentionsRes, tagsRes, cardTagsRes] = await Promise.all([
     client.from("student_board_columns").select("id,key,title,sort_order,student_can_drop").eq("student_id", studentId).order("sort_order"),
     client.from("student_tasks").select("id,column_id,title,details,sort_order,accent,document_requirement_id,created_at,updated_at,status,created_by").eq("student_id", studentId).order("sort_order"),
     client.from("workspace_comments").select("id,task_id,author_id,body,created_at,visibility").eq("student_id", studentId).not("task_id", "is", null).order("created_at"),
@@ -152,8 +159,27 @@ export async function loadLiveBoard(client: SupabaseClient, studentId: string, f
     // R2b: who else can see this board (D4: names, level and date only for the student and fellows)
     client.rpc("loopboard_access_people", { target_student: studentId }),
     // R3: names mentioned in card comments (RLS: only on comments this reader can read)
-    client.from("loopboard_comment_mentions").select("comment_id,person").eq("student_id", studentId)
+    client.from("loopboard_comment_mentions").select("comment_id,person").eq("student_id", studentId),
+    // B5: the shared tag list and this board's card tags (RLS: card tags follow the card)
+    client.from("loopboard_tags").select("id,name,color,active,sort_order").order("sort_order").order("name"),
+    client.from("loopboard_task_tags").select("task_id,tag_id").eq("student_id", studentId)
   ]);
+  if (tagsRes.error) logServerError("loopboard.tags.load", tagsRes.error);
+  if (cardTagsRes.error) logServerError("loopboard.card_tags.load", cardTagsRes.error);
+  const tagRows = ((tagsRes.data ?? []) as Array<{ id: string; name: string; color: string; active: boolean }>)
+    .filter((t) => (TAG_COLORS as readonly string[]).includes(t.color));
+  const tagOrder = new Map(tagRows.map((t, i) => [t.id, i]));
+  const tagsByTask = new Map<string, string[]>();
+  for (const r of (cardTagsRes.data ?? []) as Array<{ task_id: string; tag_id: string }>) {
+    if (!tagOrder.has(r.tag_id)) continue;
+    tagsByTask.set(r.task_id, [...(tagsByTask.get(r.task_id) ?? []), r.tag_id]);
+  }
+  for (const list of tagsByTask.values()) list.sort((a, b) => (tagOrder.get(a) ?? 0) - (tagOrder.get(b) ?? 0));
+  // Send active tags plus any archived tag that is still on a card here.
+  const usedTags = new Set([...tagsByTask.values()].flat());
+  const tags: Tag[] = tagRows
+    .filter((t) => t.active || usedTags.has(t.id))
+    .map((t) => ({ id: t.id, name: t.name, color: t.color as TagColor, active: t.active }));
   if (mentionsRes.error) logServerError("loopboard.mentions.load", mentionsRes.error);
   const mentionsByComment = new Map<string, string[]>();
   for (const m of (mentionsRes.data ?? []) as Array<{ comment_id: string; person: string }>) {
@@ -276,11 +302,13 @@ export async function loadLiveBoard(client: SupabaseClient, studentId: string, f
       docs,
       timeline,
       checklist: checkRows.filter((c) => c.task_id === task.id).map((c) => ({ id: c.id, text: c.body, done: c.done })),
+      tags: tagsByTask.get(task.id) ?? [],
+      ...(suggestedByStudent ? { byStudent: true } : {}),
       ...(task.status === "draft" || task.status === "suggested" ? { status: task.status } : {}),
       updatedAt: task.updated_at
     });
   }
-  return { columns, cards, people };
+  return { columns, cards, people, tags };
 }
 
 async function columnId(client: SupabaseClient, studentId: string, key: unknown): Promise<string | null> {
@@ -368,6 +396,20 @@ export async function runLiveAction(
     if (!title || title.length > 255 || details.length > 2000) return refused(client, studentId, 400, DB_MESSAGES.loopboard_bad_suggestion);
     const { error } = await client.rpc("loopboard_suggest_card", { card_title: title, card_details: details });
     if (error) return refused(client, studentId, 400, dbMessage(error, "Unable to send the suggestion."));
+    return done(client, studentId);
+  }
+
+  if (action === "tags") {
+    // B5: one tap sends the card's new full tag set. Staff who manage the student and edit fellows
+    // tag any card; the student only cards they made. The database checks who may, and the limits.
+    if (!isUuid(input.cardId) || !Array.isArray(input.tagIds)) return refused(client, studentId, 404, DB_MESSAGES.loopboard_not_found);
+    const tagIds = [...new Set(input.tagIds.filter(isUuid))];
+    if (tagIds.length > MAX_CARD_TAGS) return refused(client, studentId, 400, DB_MESSAGES.loopboard_too_many_card_tags);
+    if (fellow === "view") return refused(client, studentId, 403, DB_MESSAGES.loopboard_tags_forbidden);
+    const card = await client.from("student_tasks").select("id").eq("id", input.cardId).eq("student_id", studentId).maybeSingle();
+    if (!card.data) return refused(client, studentId, 404, DB_MESSAGES.loopboard_not_found);
+    const { error } = await client.rpc("loopboard_set_card_tags", { target_task: input.cardId, tag_ids: tagIds });
+    if (error) return refused(client, studentId, 403, dbMessage(error, "Unable to change the tags."));
     return done(client, studentId);
   }
 

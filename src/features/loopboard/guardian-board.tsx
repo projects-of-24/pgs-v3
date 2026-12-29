@@ -1,5 +1,7 @@
 import type { GuardianBoard, GuardianBoardCard } from "@/lib/guardian-portal";
+import { TAG_COLORS, type TagColor } from "./rules";
 import "./guardian-board.css";
+import "./loopboard-tags.css";
 
 /**
  * R1 · parent / guardian Loopboard: a static picture of the student's board.
@@ -47,6 +49,13 @@ export function GuardianLoopboard({ board }: { board: GuardianBoard }) {
                     const due = dueLabel(card.due_at);
                     return (
                       <li key={`${col.key}-${i}`} className={`lb-gb__card lb-gb__card--${card.accent}`}>
+                        {card.tags?.length ? (
+                          <ul className="lb-tags" aria-label="Tags">
+                            {card.tags.map((t) => (
+                              <li key={t.name} className={`lb-tag lb-tag--${TAG_COLORS.includes(t.color as TagColor) ? t.color : "black"}`}>{t.name}</li>
+                            ))}
+                          </ul>
+                        ) : null}
                         <p className="lb-gb__card-title">{card.title}</p>
                         {card.check_total ? (
                           <p className="lb-gb__check">

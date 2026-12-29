@@ -40,9 +40,12 @@ import {
   type DocStatus,
   type DocVersion,
   type Mentionable,
-  type Role
+  type Role,
+  type Tag,
+  MAX_CARD_TAGS
 } from "./rules";
 import "./loopboard-lab.css";
+import "./loopboard-tags.css";
 import { CardMarkdown } from "./markdown";
 import type { TemplateOption } from "./templates-server";
 import { createStudentDocumentStorageClient, uploadStudentDocument } from "@/features/upload-your-docs/upload-document";
@@ -53,6 +56,74 @@ const REFRESH_MS = 8000;
 const LAB_API = "/api/preview/loopboard";
 /** Which API the board talks to: the in-memory lab, or the real student / staff Loopboard route (LB-4). */
 const ApiContext = createContext(LAB_API);
+/** B5: the shared tag list sent with the board (active tags + archived ones still on cards). */
+const NO_TAGS: Tag[] = [];
+const TagsContext = createContext<Tag[]>(NO_TAGS);
+
+/** B5: read-only tag pills, in list order. */
+function TagPills({ ids }: { ids?: string[] }) {
+  const all = useContext(TagsContext);
+  const shown = (ids ?? []).map((id) => all.find((t) => t.id === id)).filter((t): t is Tag => Boolean(t));
+  if (!shown.length) return null;
+  return (
+    <ul className="lb-tags" aria-label="Tags">
+      {shown.map((t) => (
+        <li key={t.id} className={`lb-tag lb-tag--${t.color}${t.active ? "" : " is-archived"}`}>
+          {t.name}
+          {t.active ? null : <span className="lb-sr"> (archived)</span>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** B5: one-tap tag buttons in the card panel. Shows the tap at once; the saved board replaces it. */
+function TagPicker({ card, onTags }: { card: Card; onTags: (ids: string[]) => Promise<boolean> }) {
+  const all = useContext(TagsContext);
+  const saved = card.tags ?? [];
+  const [pending, setPending] = useState<{ base: string[]; ids: string[] } | null>(null);
+  const ids = pending && pending.base === saved ? pending.ids : saved;
+  const [busy, setBusy] = useState(false);
+  const hintId = useId();
+  // Active tags, plus archived tags still on this card (they can be removed, not added).
+  const choices = all.filter((t) => t.active || ids.includes(t.id));
+  const full = ids.length >= MAX_CARD_TAGS;
+  const toggle = async (id: string) => {
+    const next = ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id];
+    setPending({ base: saved, ids: next });
+    setBusy(true);
+    const ok = await onTags(next);
+    setBusy(false);
+    if (!ok) setPending(null);
+  };
+  return (
+    <>
+      <div className="lb-tagpick" role="group" aria-label="Tags" aria-describedby={hintId}>
+        {choices.map((t) => {
+          const on = ids.includes(t.id);
+          return (
+            <button
+              key={t.id}
+              type="button"
+              className={`lb-tag lb-tag--${t.color} lb-tagpick__btn${t.active ? "" : " is-archived"}`}
+              aria-pressed={on}
+              disabled={busy || (!on && (full || !t.active))}
+              onClick={() => toggle(t.id)}
+            >
+              <span aria-hidden="true">{on ? "✓ " : ""}</span>
+              {t.name}
+              {t.active ? null : <span className="lb-sr"> (archived)</span>}
+            </button>
+          );
+        })}
+      </div>
+      <p id={hintId} className="lb-muted">
+        Tap to add or remove · {ids.length} of {MAX_CARD_TAGS}
+        {full ? " · remove one to add another" : ""}
+      </p>
+    </>
+  );
+}
 const ACTORS: Record<Role, Actor> = {
   student: { role: "student", name: "Student (lab)" },
   mentor: { role: "mentor", name: "Mentor (lab)" }
@@ -158,6 +229,7 @@ function CardFace({ card, onOpen, arrived }: { card: Card; onOpen?: () => void; 
       {card.status ? <span className={`lb-status lb-status--${card.status}`}>{STATUS_LABEL[card.status]}</span> : null}
       {card.important ? <span className="lb-card__badge">Important</span> : null}
       {doc && !doc.locked ? <DocThumb doc={doc} size="card" /> : null}
+      <TagPills ids={card.tags} />
       <h3 className="lb-card__title">{card.title}</h3>
       {card.body ? <p className="lb-card__body"><CardMarkdown text={card.body} compact /></p> : null}
       {card.checklist?.length ? <CheckProgress items={card.checklist} /> : null}
@@ -549,6 +621,7 @@ function CardDrawer({
   onComment,
   onCheck,
   onCardAction,
+  onTags,
   fellow,
   manageAccess,
   onAskAccess,
@@ -571,6 +644,8 @@ function CardDrawer({
   onCheck?: (payload: Record<string, unknown>) => Promise<boolean>;
   /** B3/B4: publish / accept / decline / withdraw (live board only). */
   onCardAction?: (action: "publish" | "accept" | "decline" | "withdraw" | "delete-draft") => Promise<boolean>;
+  /** B5: set only for people who may tag this card (live board only). */
+  onTags?: (ids: string[]) => Promise<boolean>;
 }) {
   const api = useContext(ApiContext);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -644,6 +719,14 @@ function CardDrawer({
             </section>
           ) : null}
           <StatePill state={state} />
+          {onTags ? (
+            <section className="lb-drawer__section" aria-label="Tags">
+              <h3>Tags</h3>
+              <TagPicker card={card} onTags={onTags} />
+            </section>
+          ) : (
+            <TagPills ids={card.tags} />
+          )}
           {card.body ? <div className="lb-drawer__text"><CardMarkdown text={card.body} /></div> : null}
 
           {card.needsDoc ? (
@@ -1293,6 +1376,7 @@ export function LoopboardLab({
 
   return (
     <ApiContext.Provider value={api}>
+    <TagsContext.Provider value={board.tags ?? NO_TAGS}>
     <main className="lb-lab" data-face={role}>
       <header className="lb-top">
         <div>
@@ -1421,11 +1505,17 @@ export function LoopboardLab({
           }}
           onCheck={live ? (payload) => post({ ...payload, as: role }) : undefined}
           onCardAction={live ? (action) => post({ action, cardId: openCard.id }) : undefined}
+          onTags={
+            live && (role === "mentor" ? fellow?.level !== "view" : openCard.byStudent)
+              ? (tagIds) => post({ action: "tags", cardId: openCard.id, tagIds })
+              : undefined
+          }
         />
       ) : null}
 
       <div className="lb-toast" role="status" aria-live="polite">{toast}</div>
     </main>
+    </TagsContext.Provider>
     </ApiContext.Provider>
   );
 }

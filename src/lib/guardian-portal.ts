@@ -70,6 +70,8 @@ export type GuardianBoardCard = {
   check_done: number;
   check_total: number;
   doc_stage: "none" | "needed" | "in_review" | "changes_requested" | "approved";
+  /** B5: tag names and colours (no ids). */
+  tags?: Array<{ name: string; color: string }>;
 };
 
 export type GuardianBoardColumn = { key: string; title: string; cards: GuardianBoardCard[] };
