@@ -43,6 +43,7 @@ import {
   type Role
 } from "./rules";
 import "./loopboard-lab.css";
+import { CardMarkdown } from "./markdown";
 import type { TemplateOption } from "./templates-server";
 import { createStudentDocumentStorageClient, uploadStudentDocument } from "@/features/upload-your-docs/upload-document";
 
@@ -158,7 +159,7 @@ function CardFace({ card, onOpen, arrived }: { card: Card; onOpen?: () => void; 
       {card.important ? <span className="lb-card__badge">Important</span> : null}
       {doc && !doc.locked ? <DocThumb doc={doc} size="card" /> : null}
       <h3 className="lb-card__title">{card.title}</h3>
-      {card.body ? <p className="lb-card__body">{card.body}</p> : null}
+      {card.body ? <p className="lb-card__body"><CardMarkdown text={card.body} compact /></p> : null}
       {card.checklist?.length ? <CheckProgress items={card.checklist} /> : null}
       <div className="lb-card__foot">
         <StatePill state={state} />
@@ -228,7 +229,8 @@ function AddCardForm({ onAdd, onClose, canDraft, canDoc = true }: { onAdd: (inpu
       <label htmlFor={`${id}-t`}>Title</label>
       <input id={`${id}-t`} value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={255} autoFocus />
       <label htmlFor={`${id}-b`}>Details</label>
-      <textarea id={`${id}-b`} value={body} onChange={(e) => setBody(e.target.value)} rows={3} maxLength={6000} />
+      <textarea id={`${id}-b`} value={body} onChange={(e) => setBody(e.target.value)} rows={3} maxLength={6000} aria-describedby={`${id}-bh`} />
+      <p id={`${id}-bh`} className="lb-muted">Formatting: {MD_HINT}</p>
       <label htmlFor={`${id}-a`}>Colour</label>
       <select id={`${id}-a`} value={accent} onChange={(e) => setAccent(e.target.value as CardAccent)}>
         {CARD_ACCENTS.map((a) => (
@@ -275,7 +277,8 @@ function SuggestForm({ onSuggest, onClose }: { onSuggest: (input: { title: strin
       <label htmlFor={`${id}-t`}>What do you want to add?</label>
       <input id={`${id}-t`} value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={255} autoFocus />
       <label htmlFor={`${id}-b`}>Why or when (optional)</label>
-      <textarea id={`${id}-b`} value={body} onChange={(e) => setBody(e.target.value)} rows={3} maxLength={2000} />
+      <textarea id={`${id}-b`} value={body} onChange={(e) => setBody(e.target.value)} rows={3} maxLength={2000} aria-describedby={`${id}-bh`} />
+      <p id={`${id}-bh`} className="lb-muted">Formatting: {MD_HINT}</p>
       <div className="lb-add__row">
         <button type="submit" className="lb-btn lb-btn--primary" disabled={busy}>{busy ? "Sending…" : "Send suggestion"}</button>
         <button type="button" className="lb-btn" onClick={onClose}>Cancel</button>
@@ -402,20 +405,8 @@ function BoardColumn({
 
 /* ───────────────────────── Mentions (R3) ───────────────────────── */
 
-const escapeRe = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-/** Thread text with each mentioned "@Name" shown as a chip. Plain text otherwise (never HTML). */
-function MentionText({ text, names }: { text: string; names?: string[] }) {
-  if (!names?.length) return <>{text}</>;
-  const pattern = new RegExp(`(${[...names].sort((a, b) => b.length - a.length).map((n) => `@${escapeRe(n)}`).join("|")})`, "g");
-  return (
-    <>
-      {text.split(pattern).map((part, i) =>
-        i % 2 === 1 ? <mark key={i} className="lb-mention">{part}</mark> : <span key={i}>{part}</span>
-      )}
-    </>
-  );
-}
+/** B10: the formatting people can use in card text and replies. */
+const MD_HINT = "**bold**, *italic*, - list, [link](https://…)";
 
 /** Text before the caret ends in "@query" → the query (may hold spaces, as in a full name), else null. */
 function mentionQuery(text: string, caret: number): { start: number; query: string } | null {
@@ -525,7 +516,7 @@ function MentionComposer({
           blurTimer.current = window.setTimeout(() => setQuery(null), 150);
         }}
       />
-      <p id={`${id}-hint`} className="lb-muted lb-mention-hint">Type @ to mention someone.</p>
+      <p id={`${id}-hint`} className="lb-muted lb-mention-hint">Type @ to mention someone · {MD_HINT}</p>
       <ul id={listId} role="listbox" className="lb-mention-list" hidden={!open} aria-label="People you can mention">
         {options.map((p, i) => (
           <li
@@ -653,7 +644,7 @@ function CardDrawer({
             </section>
           ) : null}
           <StatePill state={state} />
-          {card.body ? <p className="lb-drawer__text">{card.body}</p> : null}
+          {card.body ? <div className="lb-drawer__text"><CardMarkdown text={card.body} /></div> : null}
 
           {card.needsDoc ? (
             <section className="lb-drawer__section" aria-label="Documents">
@@ -814,7 +805,9 @@ function CardDrawer({
                       <strong>{t.actorName}</strong> <span className="lb-muted">{formatTime(t.at)}</span>
                       {t.staffOnly ? <span className="lb-staff-pill">Staff only</span> : null}
                     </p>
-                    <p className="lb-thread__text"><MentionText text={t.text} names={t.mentions} /></p>
+                    <div className="lb-thread__text">
+                      {t.kind === "comment" ? <CardMarkdown text={t.text} mentions={t.mentions} /> : t.text}
+                    </div>
                   </div>
                 </li>
               ))}

@@ -1216,3 +1216,55 @@
   margin: 0 0 8px;
   font: 400 var(--pgs-type-floor, 16px) / 1.5 Roboto, "Helvetica Neue", Arial, sans-serif;
 }
+
+/* B10 card markdown. Same type as the surrounding text. TEMPORARY look until owner Figma. */
+.lb-md {
+  overflow-wrap: anywhere;
+}
+
+.lb-md p,
+.lb-md ul,
+.lb-md ol {
+  margin: 0 0 8px;
+}
+
+.lb-md > :last-child {
+  margin-bottom: 0;
+}
+
+.lb-md ul,
+.lb-md ol {
+  padding-left: 1.4em;
+}
+
+.lb-md li + li {
+  margin-top: 2px;
+}
+
+.lb-md code,
+.lb-card__body code {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: #f1f1f4;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.95em;
+}
+
+.lb-md a {
+  color: #5b2f91;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.lb-md a:focus-visible {
+  outline: 3px solid #6b3fa0;
+  outline-offset: 2px;
+}
+
+/* On the coloured cards the text is light: code chips stay readable. */
+.lb-card--pink .lb-card__body code,
+.lb-card--purple .lb-card__body code,
+.lb-card--green .lb-card__body code {
+  background: rgb(255 255 255 / 22%);
+  color: inherit;
+}

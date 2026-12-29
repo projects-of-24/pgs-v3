@@ -146,7 +146,7 @@ R3     @mentions in card threads                                         Claude 
        declined → silent · staff notes mention staff only · notifications open /workspace/loopboard?student=
        (safe-link list +2 paths; also fixes R2a approval link that 404'd for fellows) ·
        pgTAP 038 22/22 · browser 22/22 · R2b re-run 41/41 · TEMPORARY look until owner Figma
-B10    markdown in card text (safe renderer)                             Claude   queued (any time)
+B10    markdown in card text (safe renderer)                             Claude   LOCAL PASS 2026-12-29 · own renderer (no package) · unit 11/11 · browser 10/10 · owner QC
 B5-B9  tags, quick replies, "finish X first", when/where plan, filters    Claude   later, owner picks
 QC     each gate: owner Preview QC → LOCK                                 You
 ```
