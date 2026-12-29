@@ -18,7 +18,12 @@ export type LiveActor = {
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
 function reply(result: LiveResult) {
-  if (result.ok) return NextResponse.json({ ok: true, board: result.board, ...(result.note ? { note: result.note } : {}) }, { headers: NO_STORE });
+  if (result.ok) {
+    return NextResponse.json(
+      { ok: true, board: result.board, ...(result.note ? { note: result.note } : {}), ...(result.waiting ? { waiting: result.waiting } : {}) },
+      { headers: NO_STORE }
+    );
+  }
   return NextResponse.json({ ok: false, message: result.message, board: result.board }, { status: result.status, headers: NO_STORE });
 }
 
@@ -43,6 +48,13 @@ export async function liveGet(request: Request, resolve: () => Promise<LiveActor
       const { data, error } = await client.rpc("loopboard_access_candidates", { target_student: actor.studentId });
       if (error) return jsonError("Not found.", 404);
       const people = ((data ?? []) as Array<{ user_id: string; person: string }>).map((p) => ({ id: p.user_id, name: p.person }));
+      return NextResponse.json({ ok: true, people }, { headers: NO_STORE });
+    }
+    if (params.has("mentionable")) {
+      // R3: names the signed-in person may @mention here (staff also learn who can't see the board yet).
+      const { data, error } = await client.rpc("loopboard_mentionable", { target_student: actor.studentId });
+      if (error) return jsonError("Not found.", 404);
+      const people = ((data ?? []) as Array<{ user_id: string; person: string; can_see: boolean }>).map((p) => ({ id: p.user_id, name: p.person, canSee: p.can_see }));
       return NextResponse.json({ ok: true, people }, { headers: NO_STORE });
     }
     const file = params.get("file");

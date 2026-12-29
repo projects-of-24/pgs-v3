@@ -139,6 +139,13 @@ R2b    screens: board access panel · R4 queue /workspace/loopboard/access ·   
        loopboard_access_candidates (names only) · fellow docs = version + state only (D2) ·
        pgTAP 037 9/9 · browser 43/43 (fellow 404 on student desk; edit fellow refused rules/review/asking) ·
        lab fellow loopboard-lab-fellow@pgs.lab (mentor, not assigned) · TEMPORARY look until owner Figma
+R3     @mentions in card threads                                         Claude   LOCAL PASS · owner QC
+       loopboard_comment_mentions · loopboard_mentionable (names only) · loopboard_post_comment
+       (comment + mentions in one save; picked ids re-checked; forged ids dropped; max 10) ·
+       no access → 'waiting_access' + one-click view·30d request (managers, D6) → told after approval ·
+       declined → silent · staff notes mention staff only · notifications open /workspace/loopboard?student=
+       (safe-link list +2 paths; also fixes R2a approval link that 404'd for fellows) ·
+       pgTAP 038 22/22 · browser 22/22 · R2b re-run 41/41 · TEMPORARY look until owner Figma
 B10    markdown in card text (safe renderer)                             Claude   queued (any time)
 B5-B9  tags, quick replies, "finish X first", when/where plan, filters    Claude   later, owner picks
 QC     each gate: owner Preview QC → LOCK                                 You

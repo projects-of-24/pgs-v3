@@ -33,7 +33,9 @@ import {
 export type LiveRole = "student" | "mentor";
 /** R2b: a fellow mentor's grant level; absent for the student, the assigned mentor and manage_all staff. */
 export type FellowLevel = "view" | "edit";
-export type LiveResult = { ok: true; board: Board; note?: string } | { ok: false; status: number; message: string; board?: Board };
+export type LiveResult =
+  | { ok: true; board: Board; note?: string; waiting?: Array<{ id: string; name: string }> }
+  | { ok: false; status: number; message: string; board?: Board };
 
 type ColumnRow = { id: string; key: string; title: string; sort_order: number; student_can_drop: boolean };
 type TaskRow = {
@@ -67,7 +69,8 @@ const DB_MESSAGES: Record<string, string> = {
   loopboard_template_full: "A template holds at most 40 cards.",
   loopboard_bad_access_request: "Pick a person, view or edit, 1 to 90 days, and give a short reason.",
   loopboard_bad_grantee: "That person can't be given access to this board.",
-  loopboard_access_exists: "That person already has access or a request waiting."
+  loopboard_access_exists: "That person already has access or a request waiting.",
+  loopboard_too_many_mentions: "Mention at most 10 people in one message."
 };
 
 function dbMessage(error: { message?: string } | null, fallback: string): string {
@@ -138,7 +141,7 @@ async function fellowDocRows(client: SupabaseClient, studentId: string): Promise
 }
 
 export async function loadLiveBoard(client: SupabaseClient, studentId: string, fellow?: FellowLevel): Promise<Board> {
-  const [columnsRes, tasksRes, commentsRes, movesRes, checksRes, peopleRes] = await Promise.all([
+  const [columnsRes, tasksRes, commentsRes, movesRes, checksRes, peopleRes, mentionsRes] = await Promise.all([
     client.from("student_board_columns").select("id,key,title,sort_order,student_can_drop").eq("student_id", studentId).order("sort_order"),
     client.from("student_tasks").select("id,column_id,title,details,sort_order,accent,document_requirement_id,created_at,updated_at,status,created_by").eq("student_id", studentId).order("sort_order"),
     client.from("workspace_comments").select("id,task_id,author_id,body,created_at,visibility").eq("student_id", studentId).not("task_id", "is", null).order("created_at"),
@@ -147,8 +150,15 @@ export async function loadLiveBoard(client: SupabaseClient, studentId: string, f
     // B1: checklist lines inside cards (RLS: same readers as the board)
     client.from("student_task_checklist_items").select("id,task_id,body,done").eq("student_id", studentId).order("sort_order").order("created_at"),
     // R2b: who else can see this board (D4: names, level and date only for the student and fellows)
-    client.rpc("loopboard_access_people", { target_student: studentId })
+    client.rpc("loopboard_access_people", { target_student: studentId }),
+    // R3: names mentioned in card comments (RLS: only on comments this reader can read)
+    client.from("loopboard_comment_mentions").select("comment_id,person").eq("student_id", studentId)
   ]);
+  if (mentionsRes.error) logServerError("loopboard.mentions.load", mentionsRes.error);
+  const mentionsByComment = new Map<string, string[]>();
+  for (const m of (mentionsRes.data ?? []) as Array<{ comment_id: string; person: string }>) {
+    mentionsByComment.set(m.comment_id, [...(mentionsByComment.get(m.comment_id) ?? []), m.person]);
+  }
   if (peopleRes.error) logServerError("loopboard.people.load", peopleRes.error);
   const people: AccessPerson[] = ((peopleRes.data ?? []) as PeopleRow[])
     .filter((r) => (r.level === "view" || r.level === "edit") && (r.status === "active" || r.status === "requested"))
@@ -245,7 +255,12 @@ export async function loadLiveBoard(client: SupabaseClient, studentId: string, f
     }
     for (const c of commentRows.filter((row) => row.task_id === task.id)) {
       const fromStudent = c.author_id === studentId;
-      timeline.push({ id: c.id, at: c.created_at, kind: "comment", actorName: fromStudent ? "Student" : "Mentor", actorRole: fromStudent ? "student" : "mentor", text: c.body, ...(c.visibility === "staff_only" ? { staffOnly: true } : {}) });
+      const named = mentionsByComment.get(c.id);
+      timeline.push({
+        id: c.id, at: c.created_at, kind: "comment", actorName: fromStudent ? "Student" : "Mentor", actorRole: fromStudent ? "student" : "mentor", text: c.body,
+        ...(c.visibility === "staff_only" ? { staffOnly: true } : {}),
+        ...(named?.length ? { mentions: named } : {})
+      });
     }
     timeline.sort((a, b) => a.at.localeCompare(b.at));
     cards.push({
@@ -323,11 +338,18 @@ export async function runLiveAction(
     }
     // R5: only staff may write a staff-only note; a student's comment is always visible (RLS refuses the rest too).
     const visibility = role === "mentor" && input.visibility === "staff_only" ? "staff_only" : "student_visible";
-    const { error } = await client.from("workspace_comments").insert({
-      student_id: studentId, author_id: userId, body, visibility, task_id: input.cardId
+    // R3: only ids picked from the mention list are sent; the database re-checks every one and
+    // returns the people who can't see this board yet (they're told only after access is approved).
+    const mentionIds = Array.isArray(input.mentionIds) ? [...new Set(input.mentionIds.filter(isUuid))] : [];
+    if (mentionIds.length > 10) return refused(client, studentId, 400, DB_MESSAGES.loopboard_too_many_mentions);
+    const card = await client.from("student_tasks").select("id").eq("id", input.cardId).eq("student_id", studentId).maybeSingle();
+    if (!card.data) return refused(client, studentId, 404, DB_MESSAGES.loopboard_not_found);
+    const { data, error } = await client.rpc("loopboard_post_comment", {
+      target_task: input.cardId, comment_body: body, comment_visibility: visibility, mention_ids: mentionIds
     });
-    if (error) return refused(client, studentId, 400, "Unable to post the reply.");
-    return done(client, studentId);
+    if (error) return refused(client, studentId, 400, dbMessage(error, "Unable to post the reply."));
+    const waiting = ((data ?? []) as Array<{ user_id: string; person: string }>).map((w) => ({ id: w.user_id, name: w.person }));
+    return { ok: true, board: await loadLiveBoard(client, studentId, fellow), ...(waiting.length ? { waiting } : {}) };
   }
 
   if (action === "check-toggle") {

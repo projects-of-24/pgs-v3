@@ -55,7 +55,12 @@ export type TimelineEntry = {
   versionId?: string;
   /** R5: comment only staff can read (RLS hides it from the student). */
   staffOnly?: boolean;
+  /** R3: display names mentioned in this comment (shown as chips). */
+  mentions?: string[];
 };
+
+/** R3: someone the signed-in person may @mention on this board. */
+export type Mentionable = { id: string; name: string; canSee: boolean };
 
 /** B1: one checklist line inside a card (live board only). */
 export type CheckItem = { id: string; text: string; done: boolean };

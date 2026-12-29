@@ -19,7 +19,7 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   canMove,
   CARD_ACCENTS,
@@ -39,6 +39,7 @@ import {
   type ColumnKey,
   type DocStatus,
   type DocVersion,
+  type Mentionable,
   type Role
 } from "./rules";
 import "./loopboard-lab.css";
@@ -399,6 +400,151 @@ function BoardColumn({
   );
 }
 
+/* ───────────────────────── Mentions (R3) ───────────────────────── */
+
+const escapeRe = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** Thread text with each mentioned "@Name" shown as a chip. Plain text otherwise (never HTML). */
+function MentionText({ text, names }: { text: string; names?: string[] }) {
+  if (!names?.length) return <>{text}</>;
+  const pattern = new RegExp(`(${[...names].sort((a, b) => b.length - a.length).map((n) => `@${escapeRe(n)}`).join("|")})`, "g");
+  return (
+    <>
+      {text.split(pattern).map((part, i) =>
+        i % 2 === 1 ? <mark key={i} className="lb-mention">{part}</mark> : <span key={i}>{part}</span>
+      )}
+    </>
+  );
+}
+
+/** Text before the caret ends in "@query" → the query (may hold spaces, as in a full name), else null. */
+function mentionQuery(text: string, caret: number): { start: number; query: string } | null {
+  const before = text.slice(0, caret);
+  const match = /(^|\s)@([^@\n]{0,40})$/.exec(before);
+  return match ? { start: caret - match[2].length - 1, query: match[2] } : null;
+}
+
+/**
+ * R3 reply box: type @ to pick someone from the people this board allows. Only picked ids are sent;
+ * typing "@name" by hand mentions nobody. Combobox pattern: arrows to move, Enter to pick, Escape to close.
+ */
+function MentionComposer({
+  id,
+  value,
+  onChange,
+  picks,
+  onPick,
+  placeholder,
+  loadPeople
+}: {
+  id: string;
+  value: string;
+  onChange: (next: string) => void;
+  picks: Mentionable[];
+  onPick: (person: Mentionable) => void;
+  placeholder: string;
+  loadPeople: () => Promise<Mentionable[]>;
+}) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  const [people, setPeople] = useState<Mentionable[] | null>(null);
+  const [query, setQuery] = useState<{ start: number; query: string } | null>(null);
+  const [active, setActive] = useState(0);
+  const listId = `${id}-mentions`;
+  // Where the caret goes after a pick: set in the same commit as the new text, before the next keystroke.
+  const caretAfter = useRef<number | null>(null);
+  // Closing on blur waits a moment (so a click on an option still lands); typing again cancels it.
+  const blurTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(blurTimer.current), []);
+  useLayoutEffect(() => {
+    if (caretAfter.current === null || !ref.current) return;
+    ref.current.focus();
+    ref.current.setSelectionRange(caretAfter.current, caretAfter.current);
+    caretAfter.current = null;
+  }, [value]);
+
+  const options = useMemo(() => {
+    if (!query || !people) return [];
+    const q = query.query.toLowerCase();
+    return people
+      .filter((p) => !picks.some((x) => x.id === p.id))
+      // "@pri" matches any word of a name; "@priya d" matches the full name from the start.
+      .filter((p) => !q || p.name.toLowerCase().startsWith(q) || (!q.includes(" ") && p.name.toLowerCase().split(/\s+/).some((w) => w.startsWith(q))))
+      .slice(0, 8);
+  }, [people, picks, query]);
+  const open = Boolean(query && options.length);
+
+  const sync = async (text: string, caret: number) => {
+    window.clearTimeout(blurTimer.current);
+    const next = mentionQuery(text, caret);
+    setQuery(next);
+    setActive(0);
+    if (next && people === null) setPeople(await loadPeople());
+  };
+
+  const choose = (person: Mentionable) => {
+    if (!query) return;
+    const caret = ref.current?.selectionStart ?? value.length;
+    const insert = `@${person.name} `;
+    const next = value.slice(0, query.start) + insert + value.slice(caret);
+    onChange(next);
+    onPick(person);
+    setQuery(null);
+    caretAfter.current = query.start + insert.length;
+  };
+
+  return (
+    <div className="lb-mention-box">
+      <textarea
+        ref={ref}
+        id={id}
+        rows={2}
+        value={value}
+        maxLength={4000}
+        required
+        placeholder={placeholder}
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-activedescendant={open ? `${listId}-${active}` : undefined}
+        aria-describedby={`${id}-hint`}
+        onChange={(e) => {
+          onChange(e.target.value);
+          void sync(e.target.value, e.target.selectionStart ?? e.target.value.length);
+        }}
+        onClick={(e) => void sync(value, e.currentTarget.selectionStart ?? value.length)}
+        onKeyDown={(e) => {
+          if (!open) return;
+          if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => (a + 1) % options.length); }
+          else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => (a - 1 + options.length) % options.length); }
+          else if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); choose(options[active]); }
+          else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); setQuery(null); }
+        }}
+        onFocus={() => window.clearTimeout(blurTimer.current)}
+        onBlur={() => {
+          blurTimer.current = window.setTimeout(() => setQuery(null), 150);
+        }}
+      />
+      <p id={`${id}-hint`} className="lb-muted lb-mention-hint">Type @ to mention someone.</p>
+      <ul id={listId} role="listbox" className="lb-mention-list" hidden={!open} aria-label="People you can mention">
+        {options.map((p, i) => (
+          <li
+            key={p.id}
+            id={`${listId}-${i}`}
+            role="option"
+            aria-selected={i === active}
+            className={i === active ? "is-active" : undefined}
+            onMouseDown={(e) => { e.preventDefault(); choose(p); }}
+          >
+            {p.name}
+            {p.canSee ? null : <span className="lb-muted"> · can&rsquo;t see this board yet</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /* ───────────────────────── Drawer ───────────────────────── */
 
 const TIMELINE_ICON: Record<string, string> = { created: "✦", move: "→", upload: "📎", review: "✓", comment: "💬" };
@@ -412,16 +558,24 @@ function CardDrawer({
   onComment,
   onCheck,
   onCardAction,
-  fellow
+  fellow,
+  manageAccess,
+  onAskAccess,
+  loadMentionable
 }: {
   card: Card;
   role: Role;
+  /** R3: may ask a super admin for access for someone mentioned who can't see the board (D6). */
+  manageAccess?: boolean;
+  onAskAccess?: (person: { id: string; name: string }) => Promise<boolean>;
+  /** R3, live board only: people this signed-in person may @mention. */
+  loadMentionable?: () => Promise<Mentionable[]>;
   /** R2b: view = read only; edit = everything except document reviews (D1). */
   fellow?: "view" | "edit";
   onClose: () => void;
   onUpload: (file: File) => Promise<boolean>;
   onReview: (decision: "approve" | "reject", note: string) => Promise<boolean>;
-  onComment: (body: string, staffOnly: boolean) => Promise<boolean>;
+  onComment: (body: string, staffOnly: boolean, mentionIds: string[]) => Promise<{ ok: boolean; waiting?: Array<{ id: string; name: string }> }>;
   /** B1: live board only; the in-memory lab has no checklist. */
   onCheck?: (payload: Record<string, unknown>) => Promise<boolean>;
   /** B3/B4: publish / accept / decline / withdraw (live board only). */
@@ -433,6 +587,8 @@ function CardDrawer({
   const [note, setNote] = useState("");
   const [comment, setComment] = useState("");
   const [staffOnly, setStaffOnly] = useState(false);
+  const [picks, setPicks] = useState<Mentionable[]>([]);
+  const [waiting, setWaiting] = useState<Array<{ id: string; name: string }>>([]);
   const [newCheck, setNewCheck] = useState("");
   // B1: show a tick at once; the saved board replaces it (or undoes it if the save is refused).
   // Pending ticks belong to one saved checklist; a new board from the server drops them.
@@ -658,17 +814,56 @@ function CardDrawer({
                       <strong>{t.actorName}</strong> <span className="lb-muted">{formatTime(t.at)}</span>
                       {t.staffOnly ? <span className="lb-staff-pill">Staff only</span> : null}
                     </p>
-                    <p className="lb-thread__text">{t.text}</p>
+                    <p className="lb-thread__text"><MentionText text={t.text} names={t.mentions} /></p>
                   </div>
                 </li>
               ))}
             </ol>
+            {waiting.length ? (
+              <div className="lb-waiting" role="status">
+                {waiting.map((w) => (
+                  <div key={w.id} className="lb-waiting__row">
+                    <p>
+                      <strong>{w.name}</strong> can&rsquo;t see this board yet, so they haven&rsquo;t been told.
+                      {manageAccess ? " Ask a super admin to give them view access for 30 days?" : " Ask the student's mentor to give them access."}
+                      {" "}They&rsquo;ll get your message once access is approved.
+                    </p>
+                    {manageAccess && onAskAccess ? (
+                      <div className="lb-add__row">
+                        <button
+                          type="button"
+                          className="lb-btn lb-btn--primary"
+                          disabled={busy}
+                          onClick={async () => {
+                            setBusy(true);
+                            if (await onAskAccess(w)) setWaiting((list) => list.filter((x) => x.id !== w.id));
+                            setBusy(false);
+                          }}
+                        >
+                          Ask for access<span className="lb-sr"> for {w.name}</span>
+                        </button>
+                        <button type="button" className="lb-btn" onClick={() => setWaiting((list) => list.filter((x) => x.id !== w.id))}>
+                          Not now<span className="lb-sr"> for {w.name}</span>
+                        </button>
+                      </div>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            ) : null}
             {canEdit ? (
             <form
               className="lb-comment"
               onSubmit={async (e) => {
                 e.preventDefault();
-                if (await onComment(comment, staffOnly || card.status === "draft")) setComment("");
+                // Only people still named in the text are mentioned.
+                const ids = picks.filter((p) => comment.includes(`@${p.name}`)).map((p) => p.id);
+                const result = await onComment(comment, staffOnly || card.status === "draft", ids);
+                if (result.ok) {
+                  setComment("");
+                  setPicks([]);
+                  setWaiting(result.waiting ?? []);
+                }
               }}
             >
               {card.status === "draft" ? <p className="lb-muted">Notes on a draft stay with staff.</p> : null}
@@ -679,7 +874,19 @@ function CardDrawer({
                 </div>
               ) : null}
               <label htmlFor={`${titleId}-c`} className="lb-sr">Write a reply</label>
-              <textarea id={`${titleId}-c`} rows={2} value={comment} onChange={(e) => setComment(e.target.value)} placeholder={staffOnly ? "Note for staff. The student won't see it." : "Write a reply…"} maxLength={4000} required />
+              {loadMentionable ? (
+                <MentionComposer
+                  id={`${titleId}-c`}
+                  value={comment}
+                  onChange={setComment}
+                  picks={picks}
+                  onPick={(p) => setPicks((list) => [...list, p])}
+                  placeholder={staffOnly ? "Note for staff. The student won't see it." : "Write a reply…"}
+                  loadPeople={loadMentionable}
+                />
+              ) : (
+                <textarea id={`${titleId}-c`} rows={2} value={comment} onChange={(e) => setComment(e.target.value)} placeholder={staffOnly ? "Note for staff. The student won't see it." : "Write a reply…"} maxLength={4000} required />
+              )}
               <button type="submit" className="lb-btn lb-btn--primary">{staffOnly ? "Add staff note" : "Reply"}</button>
             </form>
             ) : (
@@ -1008,14 +1215,14 @@ export function LoopboardLab({
   }, [api, live, markAutoMoves, setBoard]);
 
 
-  const post = useCallback(
-    async (payload: Record<string, unknown> | FormData, opts: { autoMoves?: boolean } = {}): Promise<boolean> => {
+  const postData = useCallback(
+    async (payload: Record<string, unknown> | FormData, opts: { autoMoves?: boolean } = {}) => {
       const before = boardRef.current;
       const res = await fetch(api, {
         method: "POST",
         ...(payload instanceof FormData ? { body: payload } : { body: JSON.stringify(payload), headers: { "content-type": "application/json" } })
       });
-      const data = (await res.json()) as { ok: boolean; board?: Board; message?: string; note?: string | null };
+      const data = (await res.json()) as { ok: boolean; board?: Board; message?: string; note?: string | null; waiting?: Array<{ id: string; name: string }> };
       if (data.board) {
         if (opts.autoMoves) markAutoMoves(before, data.board);
         setBoard(data.board);
@@ -1023,10 +1230,25 @@ export function LoopboardLab({
       if (!data.ok) setToast(data.message ?? "Not allowed.");
       else if (data.note === "moved") setToast("Card moved by the workflow.");
       else if (data.note) setToast(data.note);
-      return data.ok;
+      return data;
     },
     [api, markAutoMoves, setBoard]
   );
+  const post = useCallback(
+    async (payload: Record<string, unknown> | FormData, opts: { autoMoves?: boolean } = {}): Promise<boolean> => (await postData(payload, opts)).ok,
+    [postData]
+  );
+  const mentionCache = useRef<Mentionable[] | null>(null);
+  const loadMentionable = useCallback(async (): Promise<Mentionable[]> => {
+    if (mentionCache.current) return mentionCache.current;
+    try {
+      const data = (await (await fetch(`${api}${api.includes("?") ? "&" : "?"}mentionable=1`, { cache: "no-store" })).json()) as { ok: boolean; people?: Mentionable[] };
+      mentionCache.current = data.people ?? [];
+    } catch {
+      return [];
+    }
+    return mentionCache.current;
+  }, [api]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -1194,7 +1416,16 @@ export function LoopboardLab({
             return post({ action: "uploaded", cardId: openCard.id, documentId: result.documentId }, { autoMoves: true });
           }}
           onReview={(decision, note) => post({ action: "review", as: role, cardId: openCard.id, decision, note }, { autoMoves: true })}
-          onComment={(body, staffOnly) => post({ action: "comment", as: role, cardId: openCard.id, body, ...(staffOnly ? { visibility: "staff_only" } : {}) })}
+          onComment={async (body, staffOnly, mentionIds) => {
+            const data = await postData({ action: "comment", as: role, cardId: openCard.id, body, ...(staffOnly ? { visibility: "staff_only" } : {}), ...(mentionIds.length ? { mentionIds } : {}) });
+            return { ok: data.ok, waiting: data.waiting };
+          }}
+          loadMentionable={live ? loadMentionable : undefined}
+          manageAccess={manageAccess && !fellow}
+          onAskAccess={async (person) => {
+            mentionCache.current = null;
+            return post({ action: "access-request", granteeId: person.id, level: "view", days: 30, reason: `Mentioned on the card "${openCard.title}"` });
+          }}
           onCheck={live ? (payload) => post({ ...payload, as: role }) : undefined}
           onCardAction={live ? (action) => post({ action, cardId: openCard.id }) : undefined}
         />
