@@ -51,6 +51,8 @@ export type TimelineEntry = {
   text: string;
   status?: DocStatus;
   versionId?: string;
+  /** R5: comment only staff can read (RLS hides it from the student). */
+  staffOnly?: boolean;
 };
 
 export type Card = {

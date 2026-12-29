@@ -92,6 +92,30 @@ LB-VIEW signed-link file view (2026-12-27, owner "fix the large file view with s
 MOTION  polish after visual lock
 ```
 
+## Round 2 (branch feat/loopboard-2, from the owner's earlier "Loopboard Lab" mockup, 2026-12-29)
+
+Owner decisions 2026-12-29: "senior" powers = existing **super_admin** (no new role) · card text = **markdown**
+(rendered safely: no raw HTML, https links only, no remote images) · parents = static read-only view (titles,
+stages, due dates, progress; no comments/files/drafts) · fellow-mentor access = 30 days default, 90 max,
+view-only unless edit asked. Order = Claude's suggestion ("use yours").
+
+```text
+GATE   WHAT                                                              WHO      STATUS
+R5     staff-only comments ("Student sees" / "Staff only")              Claude   LOCAL PASS · owner QC
+         DB already had visibility + RLS (student can't read or write staff_only). New migration
+         20261229120000_lb7_staff_only_comments.sql: refresh fingerprint counts only comments the caller may read,
+         so a staff note doesn't refresh the student's board. pgTAP 031 8/8. Browser 6/6 (forged student
+         staff_only → saved as visible). Mentor sees "Staff only" pill. In-memory lab (/preview/loopboard) unchanged.
+B1     checklist inside a card + progress bar                            Claude   queued
+R1     parent read-only board (guardian portal DB exists, no page yet)   Claude   queued
+B3+B4  student suggests a card (mentor accepts/declines) + private drafts Claude   queued
+B2     templates: whole-journey (due from intake) + single card; super_admin publishes  Claude  queued
+R2-R4  fellow-mentor access + @mentions + super_admin approvals          Opus plan first (RLS change) · then Claude
+B10    markdown in card text (safe renderer)                             Claude   queued (any time)
+B5-B9  tags, quick replies, "finish X first", when/where plan, filters    Claude   later, owner picks
+QC     each gate: owner Preview QC → LOCK                                 You
+```
+
 ## Open owner decisions
 
 1. `in_draft` document status: does it reopen upload like `rejected` (it does today), or block like `pending`?

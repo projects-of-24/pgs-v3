@@ -42,7 +42,7 @@ type DocRow = {
   qc_status: string; scan_status: string; uploaded_at: string; review_note: string | null; reviewed_at: string | null;
   superseded_at: string | null; archived_at: string | null; purged_at: string | null;
 };
-type CommentRow = { id: string; task_id: string; author_id: string; body: string; created_at: string };
+type CommentRow = { id: string; task_id: string; author_id: string; body: string; created_at: string; visibility: string };
 type MoveRow = { event_id: string; task_id: string; from_key: string; to_key: string; reason: string; mover: string; moved_at: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -98,7 +98,7 @@ export async function loadLiveBoard(client: SupabaseClient, studentId: string): 
   const [columnsRes, tasksRes, commentsRes, movesRes] = await Promise.all([
     client.from("student_board_columns").select("id,key,title,sort_order,student_can_drop").eq("student_id", studentId).order("sort_order"),
     client.from("student_tasks").select("id,column_id,title,details,sort_order,accent,document_requirement_id,created_at,updated_at").eq("student_id", studentId).order("sort_order"),
-    client.from("workspace_comments").select("id,task_id,author_id,body,created_at").eq("student_id", studentId).not("task_id", "is", null).order("created_at"),
+    client.from("workspace_comments").select("id,task_id,author_id,body,created_at,visibility").eq("student_id", studentId).not("task_id", "is", null).order("created_at"),
     // LB-4b: card moves come from audit_events through a scoped reader (no actor ids).
     client.rpc("loopboard_task_moves", { target_student: studentId })
   ]);
@@ -178,7 +178,7 @@ export async function loadLiveBoard(client: SupabaseClient, studentId: string): 
     }
     for (const c of commentRows.filter((row) => row.task_id === task.id)) {
       const fromStudent = c.author_id === studentId;
-      timeline.push({ id: c.id, at: c.created_at, kind: "comment", actorName: fromStudent ? "Student" : "Mentor", actorRole: fromStudent ? "student" : "mentor", text: c.body });
+      timeline.push({ id: c.id, at: c.created_at, kind: "comment", actorName: fromStudent ? "Student" : "Mentor", actorRole: fromStudent ? "student" : "mentor", text: c.body, ...(c.visibility === "staff_only" ? { staffOnly: true } : {}) });
     }
     timeline.sort((a, b) => a.at.localeCompare(b.at));
     cards.push({
@@ -250,8 +250,10 @@ export async function runLiveAction(
     } catch {
       return refused(client, studentId, 400, "Write a message first.");
     }
+    // R5: only staff may write a staff-only note; a student's comment is always visible (RLS refuses the rest too).
+    const visibility = role === "mentor" && input.visibility === "staff_only" ? "staff_only" : "student_visible";
     const { error } = await client.from("workspace_comments").insert({
-      student_id: studentId, author_id: userId, body, visibility: "student_visible", task_id: input.cardId
+      student_id: studentId, author_id: userId, body, visibility, task_id: input.cardId
     });
     if (error) return refused(client, studentId, 400, "Unable to post the reply.");
     return done(client, studentId);

@@ -693,6 +693,51 @@
   background: #fdf1f0;
 }
 
+.lb-thread__item.is-staff {
+  border-left-color: #5a5a66;
+  background: #f1f1f4;
+}
+
+.lb-staff-pill {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 8px;
+  border-radius: 99px;
+  background: #2b2b33;
+  color: #fff;
+  font-size: var(--lb-floor);
+  line-height: 1.5;
+}
+
+.lb-vis {
+  display: inline-flex;
+  align-self: flex-start;
+  border: 1px solid #c9c4d6;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.lb-vis button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: #fff;
+  color: #1b1b22;
+  font: inherit;
+  font-size: var(--lb-floor);
+  cursor: pointer;
+}
+
+.lb-vis button[aria-pressed="true"] {
+  background: #1b1b22;
+  color: #fff;
+}
+
+.lb-vis button:focus-visible {
+  outline: 3px solid var(--lb-violet);
+  outline-offset: -3px;
+}
+
 .lb-thread__item.is-approved {
   border-left-color: #00704f;
   background: #eef8f3;

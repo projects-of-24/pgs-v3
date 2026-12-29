@@ -289,13 +289,14 @@ function CardDrawer({
   onClose: () => void;
   onUpload: (file: File) => Promise<boolean>;
   onReview: (decision: "approve" | "reject", note: string) => Promise<boolean>;
-  onComment: (body: string) => Promise<boolean>;
+  onComment: (body: string, staffOnly: boolean) => Promise<boolean>;
 }) {
   const api = useContext(ApiContext);
   const closeRef = useRef<HTMLButtonElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [note, setNote] = useState("");
   const [comment, setComment] = useState("");
+  const [staffOnly, setStaffOnly] = useState(false);
   const [busy, setBusy] = useState(false);
   const state = cardDocState(card);
   const titleId = `lb-drawer-${card.id}`;
@@ -408,11 +409,12 @@ function CardDrawer({
             <h3>Thread</h3>
             <ol className="lb-thread">
               {card.timeline.map((t) => (
-                <li key={t.id} className={`lb-thread__item lb-thread__item--${t.kind}${t.status === "rejected" ? " is-rejected" : ""}${t.status === "approved" ? " is-approved" : ""}`}>
+                <li key={t.id} className={`lb-thread__item lb-thread__item--${t.kind}${t.status === "rejected" ? " is-rejected" : ""}${t.status === "approved" ? " is-approved" : ""}${t.staffOnly ? " is-staff" : ""}`}>
                   <span className="lb-thread__icon" aria-hidden="true">{TIMELINE_ICON[t.kind]}</span>
                   <div>
                     <p className="lb-thread__who">
                       <strong>{t.actorName}</strong> <span className="lb-muted">{formatTime(t.at)}</span>
+                      {t.staffOnly ? <span className="lb-staff-pill">Staff only</span> : null}
                     </p>
                     <p className="lb-thread__text">{t.text}</p>
                   </div>
@@ -423,12 +425,18 @@ function CardDrawer({
               className="lb-comment"
               onSubmit={async (e) => {
                 e.preventDefault();
-                if (await onComment(comment)) setComment("");
+                if (await onComment(comment, staffOnly)) setComment("");
               }}
             >
+              {role === "mentor" ? (
+                <div className="lb-vis" role="group" aria-label="Who can see this reply">
+                  <button type="button" aria-pressed={!staffOnly} onClick={() => setStaffOnly(false)}>Student sees</button>
+                  <button type="button" aria-pressed={staffOnly} onClick={() => setStaffOnly(true)}>Staff only</button>
+                </div>
+              ) : null}
               <label htmlFor={`${titleId}-c`} className="lb-sr">Write a reply</label>
-              <textarea id={`${titleId}-c`} rows={2} value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Write a reply…" maxLength={4000} required />
-              <button type="submit" className="lb-btn lb-btn--primary">Reply</button>
+              <textarea id={`${titleId}-c`} rows={2} value={comment} onChange={(e) => setComment(e.target.value)} placeholder={staffOnly ? "Note for staff. The student won't see it." : "Write a reply…"} maxLength={4000} required />
+              <button type="submit" className="lb-btn lb-btn--primary">{staffOnly ? "Add staff note" : "Reply"}</button>
             </form>
           </section>
         </div>
@@ -771,7 +779,7 @@ export function LoopboardLab({
             return post({ action: "uploaded", cardId: openCard.id, documentId: result.documentId }, { autoMoves: true });
           }}
           onReview={(decision, note) => post({ action: "review", as: role, cardId: openCard.id, decision, note }, { autoMoves: true })}
-          onComment={(body) => post({ action: "comment", as: role, cardId: openCard.id, body })}
+          onComment={(body, staffOnly) => post({ action: "comment", as: role, cardId: openCard.id, body, ...(staffOnly ? { visibility: "staff_only" } : {}) })}
         />
       ) : null}
 
