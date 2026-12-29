@@ -1303,3 +1303,43 @@
   outline: 3px solid #6b3fa0;
   outline-offset: 2px;
 }
+
+/* B7 "finish X first". TEMPORARY look until Figma. */
+.lb-lock {
+  margin: 4px 0 0;
+  color: #4a4a55;
+  font-size: var(--lb-floor);
+  line-height: 1.4;
+}
+
+.lb-card--pink .lb-lock,
+.lb-card--purple .lb-lock,
+.lb-card--green .lb-lock {
+  color: inherit;
+}
+
+.lb-lock--panel {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 4px solid #6b3fa0;
+  border-radius: 8px;
+  background: #f3edfb;
+  color: #2b1747;
+}
+
+.lb-prereq {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: var(--lb-floor);
+}
+
+.lb-prereq select {
+  min-height: 40px;
+  max-width: 100%;
+  padding: 6px 10px;
+  border: 1px solid #b9b9c3;
+  border-radius: 8px;
+  font: inherit;
+}

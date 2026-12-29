@@ -88,6 +88,8 @@ export type Card = {
   checklist?: CheckItem[];
   /** B5 (live board only): tag ids, in list order. */
   tags?: string[];
+  /** B7: the card this one waits on ("Must finish first"); done = that card is in Completed. */
+  waitsOn?: { id: string; title: string; done: boolean };
   /** B5: the student made this card (their suggestion), so the student may tag it. */
   byStudent?: boolean;
   /** B3/B4 (live board only): absent = live; draft = only staff see it; suggested = student proposal waiting for the mentor. */
@@ -211,6 +213,9 @@ export function canMove(board: Board, actor: Actor, cardId: string, to: ColumnKe
   if (!target) return { ok: false, reason: "Column not found." };
   if (actor.role === "mentor") return { ok: true };
   if (card.status === "suggested") return { ok: false, reason: "Waiting for your mentor to accept this suggestion." };
+  if (to !== card.columnKey && card.waitsOn && !card.waitsOn.done) {
+    return { ok: false, reason: "This card is locked until the card it waits on is in Completed." };
+  }
   const source = column(board, card.columnKey);
   if (!source?.studentCanDrop) return { ok: false, reason: `Only your mentor can move cards out of ${source?.title ?? "this column"}.` };
   if (!target.studentCanDrop) return { ok: false, reason: `Only your mentor can move cards into ${target.title}.` };

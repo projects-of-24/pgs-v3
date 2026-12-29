@@ -264,6 +264,9 @@ function CardFace({ card, onOpen, arrived }: { card: Card; onOpen?: () => void; 
       {doc && !doc.locked ? <DocThumb doc={doc} size="card" /> : null}
       <TagPills ids={card.tags} />
       <h3 className="lb-card__title">{card.title}</h3>
+      {card.waitsOn && !card.waitsOn.done ? (
+        <p className="lb-lock"><span aria-hidden="true">🔒 </span>Locked · finish “{card.waitsOn.title}” first</p>
+      ) : null}
       {card.body ? <p className="lb-card__body"><CardMarkdown text={card.body} compact /></p> : null}
       {card.checklist?.length ? <CheckProgress items={card.checklist} /> : null}
       <div className="lb-card__foot">
@@ -656,6 +659,8 @@ function CardDrawer({
   onCardAction,
   onTags,
   quickReplies,
+  lockChoices,
+  onPrerequisite,
   fellow,
   manageAccess,
   onAskAccess,
@@ -682,6 +687,9 @@ function CardDrawer({
   onTags?: (ids: string[]) => Promise<boolean>;
   /** B6: the quick replies for this person's role. */
   quickReplies?: string[];
+  /** B7: live cards this one may wait on, and the setter (staff with edit rights, live board only). */
+  lockChoices?: Array<{ id: string; title: string }>;
+  onPrerequisite?: (prerequisiteId: string | null) => Promise<boolean>;
 }) {
   const api = useContext(ApiContext);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -755,6 +763,32 @@ function CardDrawer({
             </section>
           ) : null}
           <StatePill state={state} />
+          {card.waitsOn && !card.waitsOn.done ? (
+            <p className="lb-lock lb-lock--panel" role="note">
+              <strong>Locked:</strong> finish “{card.waitsOn.title}” first.
+              {role === "student" ? " You can still read and reply here; you can move this card once that one is in Completed." : " The student can't move this card until then; you still can."}
+            </p>
+          ) : null}
+          {onPrerequisite && lockChoices ? (
+            <div className="lb-prereq">
+              <label htmlFor={`${titleId}-pre`}>Must finish first</label>
+              <select
+                id={`${titleId}-pre`}
+                value={card.waitsOn?.id ?? ""}
+                disabled={busy}
+                onChange={async (e) => {
+                  setBusy(true);
+                  await onPrerequisite(e.target.value || null);
+                  setBusy(false);
+                }}
+              >
+                <option value="">None</option>
+                {lockChoices.map((c) => (
+                  <option key={c.id} value={c.id}>{c.title}</option>
+                ))}
+              </select>
+            </div>
+          ) : null}
           {onTags ? (
             <section className="lb-drawer__section" aria-label="Tags">
               <h3>Tags</h3>
@@ -1544,6 +1578,12 @@ export function LoopboardLab({
           onCheck={live ? (payload) => post({ ...payload, as: role }) : undefined}
           onCardAction={live ? (action) => post({ action, cardId: openCard.id }) : undefined}
           quickReplies={role === "student" ? board.quickReplies?.student : board.quickReplies?.staff}
+          lockChoices={board.cards.filter((c) => c.id !== openCard.id && !c.status).map((c) => ({ id: c.id, title: c.title }))}
+          onPrerequisite={
+            live && role === "mentor" && fellow?.level !== "view"
+              ? (prerequisiteId) => post({ action: "prerequisite", cardId: openCard.id, prerequisiteId })
+              : undefined
+          }
           onTags={
             live && (role === "mentor" ? fellow?.level !== "view" : openCard.byStudent)
               ? (tagIds) => post({ action: "tags", cardId: openCard.id, tagIds })

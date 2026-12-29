@@ -46,6 +46,7 @@ type ColumnRow = { id: string; key: string; title: string; sort_order: number; s
 type TaskRow = {
   id: string; column_id: string; title: string; details: string; sort_order: number; accent: string;
   document_requirement_id: string | null; created_at: string; updated_at: string; status: string; created_by: string;
+  prerequisite_task_id: string | null;
 };
 type DocRow = {
   id: string; requirement_id: string; original_filename: string; mime_type: string; byte_size: number; version: number;
@@ -78,7 +79,10 @@ const DB_MESSAGES: Record<string, string> = {
   loopboard_too_many_mentions: "Mention at most 10 people in one message.",
   loopboard_too_many_card_tags: "A card can have at most 6 tags.",
   loopboard_tag_invalid: "That tag isn't available any more.",
-  loopboard_tags_forbidden: "You can't change the tags on this card."
+  loopboard_tags_forbidden: "You can't change the tags on this card.",
+  loopboard_prerequisite_open: "This card is locked until the card it waits on is in Completed.",
+  loopboard_prerequisite_invalid: "Pick another live card on this board.",
+  loopboard_prerequisite_loop: "That would make two cards wait for each other."
 };
 
 function dbMessage(error: { message?: string } | null, fallback: string): string {
@@ -151,7 +155,7 @@ async function fellowDocRows(client: SupabaseClient, studentId: string): Promise
 export async function loadLiveBoard(client: SupabaseClient, studentId: string, fellow?: FellowLevel): Promise<Board> {
   const [columnsRes, tasksRes, commentsRes, movesRes, checksRes, peopleRes, mentionsRes, tagsRes, cardTagsRes, snippetsRes] = await Promise.all([
     client.from("student_board_columns").select("id,key,title,sort_order,student_can_drop").eq("student_id", studentId).order("sort_order"),
-    client.from("student_tasks").select("id,column_id,title,details,sort_order,accent,document_requirement_id,created_at,updated_at,status,created_by").eq("student_id", studentId).order("sort_order"),
+    client.from("student_tasks").select("id,column_id,title,details,sort_order,accent,document_requirement_id,created_at,updated_at,status,created_by,prerequisite_task_id").eq("student_id", studentId).order("sort_order"),
     client.from("workspace_comments").select("id,task_id,author_id,body,created_at,visibility").eq("student_id", studentId).not("task_id", "is", null).order("created_at"),
     // LB-4b: card moves come from audit_events through a scoped reader (no actor ids).
     client.rpc("loopboard_task_moves", { target_student: studentId }),
@@ -236,6 +240,12 @@ export async function loadLiveBoard(client: SupabaseClient, studentId: string, f
     columns.push({ key: row.key, title: row.title, studentCanDrop: row.student_can_drop });
   }
 
+  // B7: the card a task waits on, and whether that card is in Completed.
+  const waitsOn = (task: TaskRow): Card["waitsOn"] => {
+    const pre = task.prerequisite_task_id ? taskRows.find((t) => t.id === task.prerequisite_task_id) : undefined;
+    return pre ? { id: pre.id, title: pre.title, done: keyById.get(pre.column_id) === "completed" } : undefined;
+  };
+
   const cards: Card[] = [];
   for (const task of taskRows) {
     const columnKey = keyById.get(task.column_id);
@@ -313,6 +323,7 @@ export async function loadLiveBoard(client: SupabaseClient, studentId: string, f
       timeline,
       checklist: checkRows.filter((c) => c.task_id === task.id).map((c) => ({ id: c.id, text: c.body, done: c.done })),
       tags: tagsByTask.get(task.id) ?? [],
+      ...(waitsOn(task) ? { waitsOn: waitsOn(task) } : {}),
       ...(suggestedByStudent ? { byStudent: true } : {}),
       ...(task.status === "draft" || task.status === "suggested" ? { status: task.status } : {}),
       updatedAt: task.updated_at
@@ -420,6 +431,15 @@ export async function runLiveAction(
     if (!card.data) return refused(client, studentId, 404, DB_MESSAGES.loopboard_not_found);
     const { error } = await client.rpc("loopboard_set_card_tags", { target_task: input.cardId, tag_ids: tagIds });
     if (error) return refused(client, studentId, 403, dbMessage(error, "Unable to change the tags."));
+    return done(client, studentId);
+  }
+
+  if (action === "prerequisite") {
+    // B7: staff who manage the student, or fellows with edit access, set or clear "Must finish first".
+    if (role !== "mentor" || fellow === "view") return refused(client, studentId, 403, "Only your mentor can do that.");
+    if (!isUuid(input.cardId) || (input.prerequisiteId !== null && !isUuid(input.prerequisiteId))) return refused(client, studentId, 404, DB_MESSAGES.loopboard_not_found);
+    const { error } = await client.rpc("loopboard_set_prerequisite", { target_task: input.cardId, prerequisite: input.prerequisiteId });
+    if (error) return refused(client, studentId, 400, dbMessage(error, "Unable to change the lock."));
     return done(client, studentId);
   }
 
