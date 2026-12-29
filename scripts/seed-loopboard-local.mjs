@@ -47,6 +47,8 @@ const STUDENT = { id: "e1000000-0000-4000-8000-000000000001", email: "loopboard-
 const MENTOR = { id: "e2000000-0000-4000-8000-000000000002", email: "loopboard-lab-mentor@pgs.lab", name: "Loopboard Lab Mentor", context: "staff" };
 // B2: a super admin who manages Loopboard card templates.
 const SUPER = { id: "e5000000-0000-4000-8000-000000000004", email: "loopboard-lab-super@pgs.lab", name: "Loopboard Lab Super Admin", context: "staff" };
+// R2b: a second mentor, NOT assigned to the lab student, to try fellow access (ask → approve → open).
+const FELLOW = { id: "e6000000-0000-4000-8000-000000000005", email: "loopboard-lab-fellow@pgs.lab", name: "Loopboard Lab Fellow", context: "staff" };
 // R1: a parent with an ACTIVE guardian link to the lab student (no student or staff profile).
 const PARENT = { id: "e3000000-0000-4000-8000-000000000003", email: "loopboard-lab-parent@pgs.lab", name: "Loopboard Lab Parent", context: "guardian" };
 
@@ -69,12 +71,16 @@ await ensureUser(STUDENT);
 await ensureUser(MENTOR);
 await ensureUser(PARENT);
 await ensureUser(SUPER);
+await ensureUser(FELLOW);
 must(await admin.from("profiles").upsert({ id: STUDENT.id, full_name: STUDENT.name }, { onConflict: "id" }), "profile");
 
 const role = must(await admin.from("staff_roles").select("id").eq("key", "mentor").single(), "mentor role");
 must(await admin.from("staff_profiles").upsert({ user_id: MENTOR.id, role: "mentor", display_name: MENTOR.name, status: "active" }, { onConflict: "user_id" }), "staff profile");
 const held = must(await admin.from("staff_role_assignments").select("id").eq("staff_user_id", MENTOR.id).eq("role_id", role.id).is("revoked_at", null).maybeSingle(), "role check");
 if (!held) must(await admin.from("staff_role_assignments").insert({ staff_user_id: MENTOR.id, role_id: role.id, assigned_by: null, reason: "Loopboard local lab" }), "role grant");
+must(await admin.from("staff_profiles").upsert({ user_id: FELLOW.id, role: "mentor", display_name: FELLOW.name, status: "active" }, { onConflict: "user_id" }), "fellow staff profile");
+const fellowHeld = must(await admin.from("staff_role_assignments").select("id").eq("staff_user_id", FELLOW.id).eq("role_id", role.id).is("revoked_at", null).maybeSingle(), "fellow role check");
+if (!fellowHeld) must(await admin.from("staff_role_assignments").insert({ staff_user_id: FELLOW.id, role_id: role.id, assigned_by: null, reason: "Loopboard local lab" }), "fellow role grant");
 const superRole = must(await admin.from("staff_roles").select("id").eq("key", "super_admin").single(), "super_admin role");
 must(await admin.from("staff_profiles").upsert({ user_id: SUPER.id, role: "super_admin", display_name: SUPER.name, status: "active" }, { onConflict: "user_id" }), "super staff profile");
 const superHeld = must(await admin.from("staff_role_assignments").select("id").eq("staff_user_id", SUPER.id).eq("role_id", superRole.id).is("revoked_at", null).maybeSingle(), "super role check");
@@ -131,4 +137,4 @@ const link = must(await admin.from("student_guardian_relationships").select("id,
 if (link) must(await admin.from("student_guardian_relationships").update({ guardian_user_id: PARENT.id, status: "active", accepted_at: new Date().toISOString() }).eq("id", link.id), "guardian link");
 else must(await admin.from("student_guardian_relationships").insert({ student_id: STUDENT.id, guardian_user_id: PARENT.id, guardian_email: PARENT.email, relationship_label: "Parent", status: "active", accepted_at: new Date().toISOString(), invited_by: MENTOR.id }), "guardian link");
 
-console.log(JSON.stringify({ ok: true, student: STUDENT.email, mentor: MENTOR.email, parent: PARENT.email, superAdmin: SUPER.email, cards: cards.length, password: "PGS_PREVIEW_FIXTURE_PASSWORD (.env.local)" }, null, 2));
+console.log(JSON.stringify({ ok: true, student: STUDENT.email, mentor: MENTOR.email, parent: PARENT.email, superAdmin: SUPER.email, fellow: FELLOW.email, cards: cards.length, password: "PGS_PREVIEW_FIXTURE_PASSWORD (.env.local)" }, null, 2));

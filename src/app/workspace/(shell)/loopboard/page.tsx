@@ -1,4 +1,5 @@
 import "@/features/loopboard/loopboard-overview.css";
+import "@/features/loopboard/loopboard-access.css";
 import { LoopboardLab } from "@/features/loopboard/loopboard-lab";
 import { loadLoopboardOverview } from "@/features/loopboard/overview-server";
 import { listTemplateOptions } from "@/features/loopboard/templates-server";
@@ -35,6 +36,8 @@ function since(iso: string | null): string {
  * - No `?student=` → overview table of the signed-in mentor's assigned students (owner pick).
  * - `?student=<id>` → that student's live board (LB-4). The staff API re-checks access
  *   (assigned mentor or manage_all) on every request; `?student=` is only a hint.
+ * R2b: a fellow mentor also sees "Shared with you" (approved, unexpired Loopboard grants) and opens
+ * those boards view-only or with edit, as granted. The staff API re-checks the grant on every request.
  * Board look = owner Figma Track Progress board; table + drawer/thread = temporary UI until Figma.
  */
 export default async function WorkspaceLoopboardPage({ searchParams }: { searchParams: Promise<Params> }) {
@@ -50,22 +53,32 @@ export default async function WorkspaceLoopboardPage({ searchParams }: { searchP
     .order("assigned_at");
   const ids = ((rows ?? []) as Array<{ student_id: string }>).map((row) => row.student_id);
 
-  const asked = typeof params.student === "string" && validUuid(params.student) ? params.student : null;
-  const studentId = asked && (ids.includes(asked) || can(staff, "student_workspace.manage_all")) ? asked : null;
+  const { data: sharedRows } = await supabase.rpc("loopboard_shared_with_me");
+  const shared = ((sharedRows ?? []) as Array<{ student_id: string; student_name: string; level: string; expires_at: string }>)
+    .filter((g) => g.level === "view" || g.level === "edit")
+    .map((g) => ({ studentId: g.student_id, name: g.student_name, level: g.level as "view" | "edit", until: g.expires_at }));
+  const canApprove = can(staff, "loopboard.access.approve");
 
-  const nameIds = studentId && !ids.includes(studentId) ? [...ids, studentId] : ids;
+  const asked = typeof params.student === "string" && validUuid(params.student) ? params.student : null;
+  const manages = Boolean(asked && (ids.includes(asked) || can(staff, "student_workspace.manage_all")));
+  const grant = asked && !manages ? shared.find((g) => g.studentId === asked) : undefined;
+  const studentId = asked && (manages || grant) ? asked : null;
+
+  const nameIds = studentId && !ids.includes(studentId) && !grant ? [...ids, studentId] : ids;
   const { data: profiles } = nameIds.length ? await supabase.from("profiles").select("id,full_name").in("id", nameIds) : { data: [] };
   const names = new Map(((profiles ?? []) as Array<{ id: string; full_name: string | null }>).map((p) => [p.id, p.full_name?.trim() || "Student"]));
   const students = ids.map((id) => ({ id, name: names.get(id) ?? "Student" }));
 
   if (studentId) {
     const tab = params.tab === "docs" ? "docs" : "board";
-    const templates = can(staff, "student_workspace.manage") ? await listTemplateOptions(supabase) : undefined;
+    // D1: an edit fellow may apply templates too; a view fellow changes nothing.
+    const templates = can(staff, "student_workspace.manage") && grant?.level !== "view" ? await listTemplateOptions(supabase) : undefined;
     return (
       <div className="lb-ws">
         <nav className="lb-ws__back" aria-label="Loopboard">
           <a href="/workspace/loopboard">← All students</a>
           <a href="/workspace/loopboard/templates">Templates</a>
+          {canApprove ? <a href="/workspace/loopboard/access">Access requests</a> : null}
         </nav>
         <LoopboardLab
           key={studentId}
@@ -73,8 +86,10 @@ export default async function WorkspaceLoopboardPage({ searchParams }: { searchP
           api={`/api/staff/students/${studentId}/loopboard`}
           initialRole="mentor"
           initialTab={tab}
-          heading={names.get(studentId) ?? "Loopboard"}
+          heading={grant ? grant.name : (names.get(studentId) ?? "Loopboard")}
           templates={templates}
+          fellow={grant ? { level: grant.level, until: grant.until } : undefined}
+          manageAccess={manages}
         />
       </div>
     );
@@ -89,11 +104,16 @@ export default async function WorkspaceLoopboardPage({ searchParams }: { searchP
       <header className="lb-ov__head">
         <p className="lb-ov__eyebrow">Workspace · Loopboard</p>
         <h1 className="lb-ov__title">All students</h1>
-        <p className="lb-ov__links"><a href="/workspace/loopboard/templates">Card templates →</a></p>
+        <p className="lb-ov__links">
+          <a href="/workspace/loopboard/templates">Card templates →</a>
+          {canApprove ? <> · <a href="/workspace/loopboard/access">Access requests →</a></> : null}
+        </p>
         <p className="lb-ov__lede">
           {overview.length
             ? `${overview.length} ${overview.length === 1 ? "student" : "students"} · ${waiting} ${waiting === 1 ? "document" : "documents"} waiting for your review${ideas ? ` · ${ideas} ${ideas === 1 ? "suggestion" : "suggestions"} to accept or decline` : ""}`
-            : "No students are assigned to you yet. Once a student is assigned, their Loopboard shows up here."}
+            : shared.length
+              ? "No students are assigned to you. Boards colleagues shared with you are below."
+              : "No students are assigned to you yet. Once a student is assigned, their Loopboard shows up here."}
         </p>
       </header>
       {overview.length ? (
@@ -147,6 +167,37 @@ export default async function WorkspaceLoopboardPage({ searchParams }: { searchP
             </tbody>
           </table>
         </div>
+      ) : null}
+      {shared.length ? (
+        <section className="lb-ov__shared" aria-labelledby="lb-ov-shared">
+          <h2 id="lb-ov-shared" className="lb-ov__h2">Shared with you</h2>
+          <p className="lb-ov__lede">Boards a colleague asked you to help on. You see the board only, until the date shown.</p>
+          <div className="lb-ov__scroll" role="region" aria-label="Boards shared with you" tabIndex={0}>
+            <table className="lb-ov__table">
+              <thead>
+                <tr>
+                  <th scope="col">Student</th>
+                  <th scope="col">Your access</th>
+                  <th scope="col">Until</th>
+                </tr>
+              </thead>
+              <tbody>
+                {shared.map((g) => (
+                  <tr key={g.studentId}>
+                    <th scope="row">
+                      <a className="lb-ov__name" href={`/workspace/loopboard?student=${g.studentId}`}>
+                        {g.name}
+                        <span className="lb-ov__sr"> · open board</span>
+                      </a>
+                    </th>
+                    <td>{g.level === "edit" ? "Edit cards" : "View only"}</td>
+                    <td>{new Date(g.until).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
       ) : null}
     </div>
   );

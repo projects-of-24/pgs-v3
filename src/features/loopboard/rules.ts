@@ -38,6 +38,8 @@ export type DocVersion = {
   status: DocStatus;
   reviewNote?: string;
   reviewedBy?: string;
+  /** R2b (D2): a fellow mentor sees that a version exists, never the file itself. */
+  locked?: boolean;
 };
 
 export type TimelineKind = "created" | "move" | "upload" | "review" | "comment";
@@ -80,7 +82,22 @@ export type Card = {
 
 export type Column = { key: ColumnKey; title: string; studentCanDrop: boolean };
 
-export type Board = { columns: Column[]; cards: Card[] };
+/**
+ * R2b: someone besides the student and the assigned mentor who can see this board.
+ * Student and fellows get live grants only, without reasons (D4); the board's manager also
+ * gets open requests with who asked and why.
+ */
+export type AccessPerson = {
+  grantId: string;
+  person: string;
+  level: "view" | "edit";
+  status: "active" | "requested";
+  expiresAt: string | null;
+  requestedBy?: string;
+  reason?: string;
+};
+
+export type Board = { columns: Column[]; cards: Card[]; people?: AccessPerson[] };
 
 export type RuleResult = { ok: true; board: Board; note?: string } | { ok: false; reason: string };
 

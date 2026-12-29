@@ -1062,3 +1062,87 @@
 .lb-apply__none a {
   color: var(--lb-purple);
 }
+
+/* R2b access: who else helps on the board. TEMPORARY look until owner Figma. */
+.lb-helping {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #f6f3fa;
+  font: 400 var(--pgs-type-floor, 16px) / 1.5 Roboto, "Helvetica Neue", Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.lb-helping--you {
+  border-left: 4px solid #6b3fa0;
+}
+
+.lb-access {
+  margin: 0 0 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.lb-access > summary {
+  min-height: 44px;
+  padding: 10px 16px;
+  font: 500 var(--pgs-type-floor, 16px) / 1.5 Roboto, "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+}
+
+.lb-access > summary:focus-visible {
+  outline: 3px solid #6b3fa0;
+  outline-offset: 2px;
+}
+
+.lb-access__waiting {
+  color: #92400e;
+}
+
+.lb-access__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 16px 16px;
+}
+
+.lb-access__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lb-access__list li {
+  padding: 10px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.lb-access__list p {
+  margin: 0 0 6px;
+  font: 400 var(--pgs-type-floor, 16px) / 1.5 Roboto, "Helvetica Neue", Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.lb-access__form {
+  max-width: 520px;
+}
+
+.lb-access__level {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.lb-access__level legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font: 500 var(--pgs-type-floor, 16px) / 1.4 Roboto, "Helvetica Neue", Arial, sans-serif;
+}

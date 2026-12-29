@@ -19,6 +19,7 @@ import {
   CARD_ACCENTS,
   COLUMN_KEYS,
   COLUMN_TITLES,
+  type AccessPerson,
   type Board,
   type Card,
   type CardAccent,
@@ -30,6 +31,8 @@ import {
 } from "./rules";
 
 export type LiveRole = "student" | "mentor";
+/** R2b: a fellow mentor's grant level; absent for the student, the assigned mentor and manage_all staff. */
+export type FellowLevel = "view" | "edit";
 export type LiveResult = { ok: true; board: Board; note?: string } | { ok: false; status: number; message: string; board?: Board };
 
 type ColumnRow = { id: string; key: string; title: string; sort_order: number; student_can_drop: boolean };
@@ -61,7 +64,10 @@ const DB_MESSAGES: Record<string, string> = {
   loopboard_suggestions_full: "You already have 5 suggestions waiting for your mentor.",
   loopboard_bad_suggestion: "Give your suggestion a short title.",
   loopboard_status_change: "That change isn't allowed.",
-  loopboard_template_full: "A template holds at most 40 cards."
+  loopboard_template_full: "A template holds at most 40 cards.",
+  loopboard_bad_access_request: "Pick a person, view or edit, 1 to 90 days, and give a short reason.",
+  loopboard_bad_grantee: "That person can't be given access to this board.",
+  loopboard_access_exists: "That person already has access or a request waiting."
 };
 
 function dbMessage(error: { message?: string } | null, fallback: string): string {
@@ -100,16 +106,61 @@ function docStatus(qc: string): DocStatus {
   return "in_review";
 }
 
-export async function loadLiveBoard(client: SupabaseClient, studentId: string): Promise<Board> {
-  const [columnsRes, tasksRes, commentsRes, movesRes, checksRes] = await Promise.all([
+type PeopleRow = {
+  grant_id: string; person: string; level: string; status: string; expires_at: string | null;
+  requested_by_name: string | null; reason: string | null;
+};
+type FellowDocRow = {
+  requirement_id: string; version: number; qc_status: string; scan_status: string;
+  uploaded_at: string; reviewed_at: string | null; superseded_at: string | null;
+};
+
+/** R2b (D2): a fellow reads card document progress through a reader that never returns names or paths. */
+async function fellowDocRows(client: SupabaseClient, studentId: string): Promise<DocRow[]> {
+  const { data, error } = await client.rpc("loopboard_card_documents", { target_student: studentId });
+  if (error) logServerError("loopboard.fellow_docs.load", error);
+  return ((data ?? []) as FellowDocRow[]).map((d) => ({
+    id: `${d.requirement_id}:v${d.version}`,
+    requirement_id: d.requirement_id,
+    original_filename: `Version ${d.version}`,
+    mime_type: "",
+    byte_size: 0,
+    version: d.version,
+    qc_status: d.qc_status,
+    scan_status: d.scan_status,
+    uploaded_at: d.uploaded_at,
+    review_note: null,
+    reviewed_at: d.reviewed_at,
+    superseded_at: d.superseded_at,
+    archived_at: null,
+    purged_at: null
+  }));
+}
+
+export async function loadLiveBoard(client: SupabaseClient, studentId: string, fellow?: FellowLevel): Promise<Board> {
+  const [columnsRes, tasksRes, commentsRes, movesRes, checksRes, peopleRes] = await Promise.all([
     client.from("student_board_columns").select("id,key,title,sort_order,student_can_drop").eq("student_id", studentId).order("sort_order"),
     client.from("student_tasks").select("id,column_id,title,details,sort_order,accent,document_requirement_id,created_at,updated_at,status,created_by").eq("student_id", studentId).order("sort_order"),
     client.from("workspace_comments").select("id,task_id,author_id,body,created_at,visibility").eq("student_id", studentId).not("task_id", "is", null).order("created_at"),
     // LB-4b: card moves come from audit_events through a scoped reader (no actor ids).
     client.rpc("loopboard_task_moves", { target_student: studentId }),
     // B1: checklist lines inside cards (RLS: same readers as the board)
-    client.from("student_task_checklist_items").select("id,task_id,body,done").eq("student_id", studentId).order("sort_order").order("created_at")
+    client.from("student_task_checklist_items").select("id,task_id,body,done").eq("student_id", studentId).order("sort_order").order("created_at"),
+    // R2b: who else can see this board (D4: names, level and date only for the student and fellows)
+    client.rpc("loopboard_access_people", { target_student: studentId })
   ]);
+  if (peopleRes.error) logServerError("loopboard.people.load", peopleRes.error);
+  const people: AccessPerson[] = ((peopleRes.data ?? []) as PeopleRow[])
+    .filter((r) => (r.level === "view" || r.level === "edit") && (r.status === "active" || r.status === "requested"))
+    .map((r) => ({
+      grantId: r.grant_id,
+      person: r.person,
+      level: r.level as AccessPerson["level"],
+      status: r.status as AccessPerson["status"],
+      expiresAt: r.expires_at,
+      ...(r.requested_by_name ? { requestedBy: r.requested_by_name } : {}),
+      ...(r.reason ? { reason: r.reason } : {})
+    }));
   if (checksRes.error) logServerError("loopboard.checklist.load", checksRes.error);
   const checkRows = (checksRes.data ?? []) as { id: string; task_id: string; body: string; done: boolean }[];
   if (movesRes.error) logServerError("loopboard.moves.load", movesRes.error);
@@ -119,7 +170,9 @@ export async function loadLiveBoard(client: SupabaseClient, studentId: string): 
   const commentRows = (commentsRes.data ?? []) as CommentRow[];
 
   const slotIds = taskRows.map((t) => t.document_requirement_id).filter(isUuid);
-  const docsRes = slotIds.length
+  const docsRes = fellow
+    ? { data: slotIds.length ? await fellowDocRows(client, studentId) : [] }
+    : slotIds.length
     ? await client
         .from("student_documents")
         .select("id,requirement_id,original_filename,mime_type,byte_size,version,qc_status,scan_status,uploaded_at,review_note,reviewed_at,superseded_at,archived_at,purged_at")
@@ -153,7 +206,8 @@ export async function loadLiveBoard(client: SupabaseClient, studentId: string): 
         uploadedBy: "Student",
         status: docStatus(d.qc_status),
         reviewNote: d.review_note ?? undefined,
-        reviewedBy: d.reviewed_at ? "Mentor" : undefined
+        reviewedBy: d.reviewed_at ? "Mentor" : undefined,
+        ...(fellow ? { locked: true } : {})
       }));
     const suggestedByStudent = task.created_by === studentId;
     const timeline: TimelineEntry[] = [
@@ -162,7 +216,7 @@ export async function loadLiveBoard(client: SupabaseClient, studentId: string): 
         : { id: `${task.id}:created`, at: task.created_at, kind: "created", actorName: "Mentor", actorRole: "mentor", text: "Card created" }
     ];
     for (const d of docs) {
-      timeline.push({ id: `${d.id}:up`, at: d.uploadedAt, kind: "upload", actorName: "Student", actorRole: "student", text: `Uploaded v${d.version} · ${d.fileName}`, versionId: d.id, status: d.status });
+      timeline.push({ id: `${d.id}:up`, at: d.uploadedAt, kind: "upload", actorName: "Student", actorRole: "student", text: d.locked ? `Uploaded v${d.version}` : `Uploaded v${d.version} · ${d.fileName}`, versionId: d.id, status: d.status });
       const row = docRows.find((r) => r.id === d.id);
       if (row?.reviewed_at && d.status !== "in_review") {
         // The rejection note is posted to the thread by the database in the same save;
@@ -211,7 +265,7 @@ export async function loadLiveBoard(client: SupabaseClient, studentId: string): 
       updatedAt: task.updated_at
     });
   }
-  return { columns, cards };
+  return { columns, cards, people };
 }
 
 async function columnId(client: SupabaseClient, studentId: string, key: unknown): Promise<string | null> {
@@ -226,22 +280,24 @@ async function taskSlot(client: SupabaseClient, studentId: string, cardId: unkno
   return (data as { document_requirement_id: string | null } | null)?.document_requirement_id ?? null;
 }
 
-async function done(client: SupabaseClient, studentId: string): Promise<LiveResult> {
-  return { ok: true, board: await loadLiveBoard(client, studentId) };
+async function doneFor(client: SupabaseClient, studentId: string, fellow?: FellowLevel): Promise<LiveResult> {
+  return { ok: true, board: await loadLiveBoard(client, studentId, fellow) };
 }
 
-async function refused(client: SupabaseClient, studentId: string, status: number, message: string): Promise<LiveResult> {
-  return { ok: false, status, message, board: await loadLiveBoard(client, studentId) };
+async function refusedFor(client: SupabaseClient, studentId: string, status: number, message: string, fellow?: FellowLevel): Promise<LiveResult> {
+  return { ok: false, status, message, board: await loadLiveBoard(client, studentId, fellow) };
 }
 
 /** JSON actions shared by the student and staff routes. `role` comes from the server-side actor, never the body. */
 export async function runLiveAction(
   client: SupabaseClient,
-  ctx: { role: LiveRole; studentId: string; userId: string },
+  ctx: { role: LiveRole; studentId: string; userId: string; fellow?: FellowLevel },
   input: Record<string, unknown>
 ): Promise<LiveResult> {
-  const { role, studentId, userId } = ctx;
+  const { role, studentId, userId, fellow } = ctx;
   const action = input.action;
+  const done = (c: SupabaseClient, id: string) => doneFor(c, id, fellow);
+  const refused = (c: SupabaseClient, id: string, status: number, message: string) => refusedFor(c, id, status, message, fellow);
 
   if (action === "move") {
     const target = await columnId(client, studentId, input.to);
@@ -302,13 +358,47 @@ export async function runLiveAction(
 
   if (role !== "mentor") return refused(client, studentId, 403, "Only your mentor can do that.");
 
+  // D1: a fellow with edit access works on cards, checklist, card comments, moves, drafts and templates,
+  // but never on column rules, document reviews or who else gets access. The database refuses these too.
+  if (fellow && (action === "rule" || action === "review" || action === "access-request")) {
+    return refused(client, studentId, 403, "Only the student's mentor can do that.");
+  }
+
+  if (action === "access-request") {
+    // R2: the assigned mentor (or manage_all staff) asks for a colleague's help; a super admin approves.
+    const level = input.level === "edit" ? "edit" : input.level === "view" ? "view" : null;
+    const days = Number(input.days);
+    const reason = typeof input.reason === "string" ? input.reason.trim() : "";
+    if (!isUuid(input.granteeId) || !level || !Number.isInteger(days) || days < 1 || days > 90 || !reason || reason.length > 500) {
+      return refused(client, studentId, 400, DB_MESSAGES.loopboard_bad_access_request);
+    }
+    const { data, error } = await client.rpc("loopboard_request_access", {
+      target_student: studentId, target_grantee: input.granteeId, target_level: level, target_days: days, target_reason: reason
+    });
+    if (error) return refused(client, studentId, 400, dbMessage(error, "Unable to send the request."));
+    const board = await loadLiveBoard(client, studentId, fellow);
+    const made = board.people?.find((p) => p.grantId === data);
+    return {
+      ok: true,
+      board,
+      note: made?.status === "active" ? `Access given to ${made.person}.` : "Request sent. A super admin will approve or decline it."
+    };
+  }
+
+  if (action === "access-revoke") {
+    if (!isUuid(input.grantId)) return refused(client, studentId, 404, DB_MESSAGES.loopboard_not_found);
+    const { error } = await client.rpc("loopboard_revoke_access", { target_grant: input.grantId });
+    if (error) return refused(client, studentId, 404, DB_MESSAGES.loopboard_not_found);
+    return { ok: true, board: await loadLiveBoard(client, studentId, fellow), note: "Access removed." };
+  }
+
   if (action === "apply-template") {
     // B2: every template card arrives as a draft in Journey Map; the database checks who may apply.
     if (!isUuid(input.templateId)) return refused(client, studentId, 404, "Template not found.");
     const { data, error } = await client.rpc("loopboard_apply_template", { target_student: studentId, target_template: input.templateId });
     if (error) return refused(client, studentId, 404, dbMessage(error, "Template not found."));
     const made = typeof data === "number" ? data : 0;
-    return { ok: true, board: await loadLiveBoard(client, studentId), note: `${made} draft ${made === 1 ? "card" : "cards"} added. Review and publish them.` };
+    return { ok: true, board: await loadLiveBoard(client, studentId, fellow), note: `${made} draft ${made === 1 ? "card" : "cards"} added. Review and publish them.` };
   }
 
   if (action === "delete-draft") {
@@ -386,11 +476,12 @@ export async function runLiveAction(
     // B4: a draft stays with staff until published. Its document slot is made on publish (B2 document_on_publish),
     // because a slot would already show in the student's Upload Your Docs.
     const draft = input.draft === true;
+    const needsDoc = input.needsDoc === true && !fellow;
     const { data, error } = await client
       .from("student_tasks")
       .insert({
         student_id: studentId, column_id: target, title, details, accent,
-        status: draft ? "draft" : "live", document_on_publish: draft && input.needsDoc === true,
+        status: draft ? "draft" : "live", document_on_publish: draft && needsDoc,
         created_by: userId, updated_by: userId
       })
       .select("id")
@@ -398,7 +489,7 @@ export async function runLiveAction(
     if (error || !data) return refused(client, studentId, 400, "Unable to add the card.");
     const id = (data as { id: string }).id;
     await client.rpc("loopboard_move_task", { target_task: id, target_column: target, target_index: null });
-    if (input.needsDoc === true && !draft) {
+    if (needsDoc && !draft) {
       const marked = await client.rpc("loopboard_set_task_document", { target_task: id, wants_document: true });
       if (marked.error) return refused(client, studentId, 400, dbMessage(marked.error, "Card added, but the document slot failed."));
     }
@@ -462,7 +553,7 @@ async function afterUpload(client: SupabaseClient, studentId: string, cardId: un
       if (scanned.error) logServerError("loopboard_local_scan_failed", scanned.error, {});
     }
   }
-  return done(client, studentId);
+  return doneFor(client, studentId);
 }
 
 /**

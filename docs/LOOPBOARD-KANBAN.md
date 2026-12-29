@@ -134,6 +134,11 @@ R2a    loopboard_access_grants + Loopboard-only helpers + grant RPCs     Claude 
        permission loopboard.access.approve (super_admin) · Premium-wide helpers untouched ·
        pgTAP 036 33/33 (fellow never reads documents, requirements, notes, profile, general thread) ·
        full DB sweep: only known local/pre-existing failures (004, 017, 030 local lab data; 009, 019 NAV1 audit.read)
+R2b    screens: board access panel · R4 queue /workspace/loopboard/access ·   Claude   LOCAL PASS · owner QC
+       "Shared with you" · fellow view-only / edit board · student "Also helping" line (D4)
+       loopboard_access_candidates (names only) · fellow docs = version + state only (D2) ·
+       pgTAP 037 9/9 · browser 43/43 (fellow 404 on student desk; edit fellow refused rules/review/asking) ·
+       lab fellow loopboard-lab-fellow@pgs.lab (mentor, not assigned) · TEMPORARY look until owner Figma
 B10    markdown in card text (safe renderer)                             Claude   queued (any time)
 B5-B9  tags, quick replies, "finish X first", when/where plan, filters    Claude   later, owner picks
 QC     each gate: owner Preview QC → LOCK                                 You

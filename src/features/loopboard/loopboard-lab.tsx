@@ -28,6 +28,7 @@ import {
   COLUMN_TITLES,
   latestDoc,
   moveCard,
+  type AccessPerson,
   type Actor,
   type Board,
   type Card,
@@ -154,7 +155,7 @@ function CardFace({ card, onOpen, arrived }: { card: Card; onOpen?: () => void; 
     <article className={`lb-card lb-card--${card.accent}${arrived ? " is-arrived" : ""}${card.status ? ` is-${card.status}` : ""}`}>
       {card.status ? <span className={`lb-status lb-status--${card.status}`}>{STATUS_LABEL[card.status]}</span> : null}
       {card.important ? <span className="lb-card__badge">Important</span> : null}
-      {doc ? <DocThumb doc={doc} size="card" /> : null}
+      {doc && !doc.locked ? <DocThumb doc={doc} size="card" /> : null}
       <h3 className="lb-card__title">{card.title}</h3>
       {card.body ? <p className="lb-card__body">{card.body}</p> : null}
       {card.checklist?.length ? <CheckProgress items={card.checklist} /> : null}
@@ -178,8 +179,16 @@ function CardFace({ card, onOpen, arrived }: { card: Card; onOpen?: () => void; 
   );
 }
 
-function SortableCard({ card, onOpen, arrived }: { card: Card; onOpen: () => void; arrived: boolean }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: card.id });
+function SortableCard({ card, onOpen, arrived, readOnly }: { card: Card; onOpen: () => void; arrived: boolean; readOnly?: boolean }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: card.id, disabled: readOnly });
+  if (readOnly) {
+    // R2b view-only: a plain list item. dnd-kit's attributes would add aria-disabled, which also disables "Open".
+    return (
+      <li ref={setNodeRef} className="lb-slot">
+        <CardFace card={card} onOpen={onOpen} arrived={arrived} />
+      </li>
+    );
+  }
   return (
     <li
       ref={setNodeRef}
@@ -199,12 +208,12 @@ function SortableCard({ card, onOpen, arrived }: { card: Card; onOpen: () => voi
 
 type AddInput = { title: string; body: string; accent: CardAccent; important: boolean; needsDoc: boolean; draft?: boolean };
 
-function AddCardForm({ onAdd, onClose, canDraft }: { onAdd: (input: AddInput) => Promise<boolean>; onClose: () => void; canDraft: boolean }) {
+function AddCardForm({ onAdd, onClose, canDraft, canDoc = true }: { onAdd: (input: AddInput) => Promise<boolean>; onClose: () => void; canDraft: boolean; canDoc?: boolean }) {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [accent, setAccent] = useState<CardAccent>("none");
   const [important, setImportant] = useState(false);
-  const [needsDoc, setNeedsDoc] = useState(true);
+  const [needsDoc, setNeedsDoc] = useState(canDoc);
   const [draft, setDraft] = useState(false);
   const id = useId();
   return (
@@ -228,10 +237,14 @@ function AddCardForm({ onAdd, onClose, canDraft }: { onAdd: (input: AddInput) =>
       {canDraft ? (
         <label className="lb-check"><input type="checkbox" checked={draft} onChange={(e) => setDraft(e.target.checked)} /> Save as draft (only staff see it)</label>
       ) : null}
-      <label className="lb-check">
-        <input type="checkbox" checked={needsDoc} onChange={(e) => setNeedsDoc(e.target.checked)} /> Needs a document
-        {draft && needsDoc ? <span className="lb-muted"> · asked when you publish</span> : null}
-      </label>
+      {canDoc ? (
+        <label className="lb-check">
+          <input type="checkbox" checked={needsDoc} onChange={(e) => setNeedsDoc(e.target.checked)} /> Needs a document
+          {draft && needsDoc ? <span className="lb-muted"> · asked when you publish</span> : null}
+        </label>
+      ) : (
+        <p className="lb-muted">Only the student&rsquo;s mentor can ask for a document on a card.</p>
+      )}
       <label className="lb-check"><input type="checkbox" checked={important} onChange={(e) => setImportant(e.target.checked)} /> Important</label>
       <div className="lb-add__row">
         <button type="submit" className="lb-btn lb-btn--primary">{draft ? "Save draft" : "Add card"}</button>
@@ -311,11 +324,14 @@ function BoardColumn({
   onAdd,
   onSuggest,
   templates,
-  onApplyTemplate
+  onApplyTemplate,
+  fellow
 }: {
   column: Column;
   cards: Card[];
   role: Role;
+  /** R2b: a fellow mentor (view = read only; edit = no column rules, no document slots). */
+  fellow?: "view" | "edit";
   blocked: boolean;
   arrived: Set<string>;
   onOpen: (id: string) => void;
@@ -339,7 +355,9 @@ function BoardColumn({
         <h2 id={headingId} className="lb-col__title">
           {column.title} <span className="lb-col__count">{cards.length}</span>
         </h2>
-        {role === "mentor" ? (
+        {role === "mentor" && fellow ? (
+          <span className="lb-rule lb-rule--locked">Student can move: {column.studentCanDrop ? "On" : "Off"}</span>
+        ) : role === "mentor" ? (
           <button
             type="button"
             className={`lb-rule${column.studentCanDrop ? " is-on" : ""}`}
@@ -356,18 +374,18 @@ function BoardColumn({
       <SortableContext items={cards.map((c) => c.id)} strategy={verticalListSortingStrategy}>
         <ul className="lb-col__list">
           {cards.map((card) => (
-            <SortableCard key={card.id} card={card} arrived={arrived.has(card.id)} onOpen={() => onOpen(card.id)} />
+            <SortableCard key={card.id} card={card} arrived={arrived.has(card.id)} onOpen={() => onOpen(card.id)} readOnly={fellow === "view"} />
           ))}
         </ul>
       </SortableContext>
-      {role === "mentor" && column.key === "journey_map" ? (
+      {role === "mentor" && fellow !== "view" && column.key === "journey_map" ? (
         adding ? (
-          <AddCardForm onAdd={onAdd} onClose={() => setAdding(false)} canDraft={Boolean(onSuggest)} />
+          <AddCardForm onAdd={onAdd} onClose={() => setAdding(false)} canDraft={Boolean(onSuggest)} canDoc={!fellow} />
         ) : (
           <button type="button" className="lb-btn lb-btn--ghost" onClick={() => setAdding(true)}>+ Add card</button>
         )
       ) : null}
-      {role === "mentor" && column.key === "journey_map" && onApplyTemplate && templates ? (
+      {role === "mentor" && fellow !== "view" && column.key === "journey_map" && onApplyTemplate && templates ? (
         <ApplyTemplate templates={templates} onApply={onApplyTemplate} />
       ) : null}
       {role === "student" && onSuggest && column.key === "journey_map" ? (
@@ -393,10 +411,13 @@ function CardDrawer({
   onReview,
   onComment,
   onCheck,
-  onCardAction
+  onCardAction,
+  fellow
 }: {
   card: Card;
   role: Role;
+  /** R2b: view = read only; edit = everything except document reviews (D1). */
+  fellow?: "view" | "edit";
   onClose: () => void;
   onUpload: (file: File) => Promise<boolean>;
   onReview: (decision: "approve" | "reject", note: string) => Promise<boolean>;
@@ -431,8 +452,9 @@ function CardDrawer({
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
+  const canEdit = fellow !== "view";
   const canUpload = role === "student" && card.needsDoc && (state === "needed" || state === "changes_requested");
-  const canReview = role === "mentor" && state === "in_review";
+  const canReview = role === "mentor" && !fellow && state === "in_review";
 
   return (
     <div className="lb-scrim" onClick={onClose}>
@@ -455,7 +477,7 @@ function CardDrawer({
                     ? "The student suggested this card. Accept it to add it to the board, or decline it."
                     : "You suggested this card. It waits here until your mentor accepts or declines it."}
               </p>
-              <div className="lb-add__row">
+              <div className="lb-add__row" hidden={!canEdit}>
                 {card.status === "draft" && role === "mentor" ? (
                   <>
                     <button type="button" className="lb-btn lb-btn--primary" disabled={busy} onClick={async () => { setBusy(true); await onCardAction("publish"); setBusy(false); }}>Publish to student</button>
@@ -484,12 +506,12 @@ function CardDrawer({
               <ol className="lb-versions" reversed>
                 {[...card.docs].reverse().map((doc) => (
                   <li key={doc.id} className="lb-version">
-                    <DocThumb doc={doc} size="drawer" />
+                    {doc.locked ? null : <DocThumb doc={doc} size="drawer" />}
                     <div className="lb-version__info">
-                      <p><strong>v{doc.version}</strong> · {doc.fileName}</p>
-                      <p className="lb-muted">{formatTime(doc.uploadedAt)} · {(doc.size / 1024).toFixed(0)} KB</p>
+                      <p><strong>v{doc.version}</strong>{doc.locked ? " uploaded" : ` · ${doc.fileName}`}</p>
+                      <p className="lb-muted">{formatTime(doc.uploadedAt)}{doc.locked ? "" : ` · ${(doc.size / 1024).toFixed(0)} KB`}</p>
                       <span className={`lb-pill lb-pill--${doc.status === "rejected" ? "changes_requested" : doc.status}`}>{DOC_STATUS_LABEL[doc.status]}</span>
-                      <a className="lb-link" href={fileUrl(api, doc)} target="_blank" rel="noreferrer">View file</a>
+                      {doc.locked ? null : <a className="lb-link" href={fileUrl(api, doc)} target="_blank" rel="noreferrer">View file</a>}
                     </div>
                   </li>
                 ))}
@@ -517,6 +539,7 @@ function CardDrawer({
                 </form>
               ) : null}
               {role === "student" && state === "in_review" ? <p className="lb-muted">Waiting for your mentor to review.</p> : null}
+              {fellow ? <p className="lb-muted">Only the student&rsquo;s mentor opens and reviews files.</p> : null}
 
               {canReview ? (
                 <form
@@ -556,7 +579,7 @@ function CardDrawer({
             </section>
           ) : null}
 
-          {onCheck && (role === "mentor" || card.checklist?.length) ? (
+          {onCheck && ((role === "mentor" && canEdit) || card.checklist?.length) ? (
             <section className="lb-drawer__section" aria-label="Checklist">
               <h3>Checklist</h3>
               {card.checklist?.length ? (
@@ -568,6 +591,7 @@ function CardDrawer({
                         <label>
                           <input
                             type="checkbox"
+                            disabled={!canEdit}
                             checked={item.done}
                             onChange={async (e) => {
                               const next = e.target.checked;
@@ -583,7 +607,7 @@ function CardDrawer({
                           />
                           <span>{item.text}</span>
                         </label>
-                        {role === "mentor" ? (
+                        {role === "mentor" && canEdit ? (
                           <button
                             type="button"
                             className="lb-btn lb-btn--quiet"
@@ -604,7 +628,7 @@ function CardDrawer({
               ) : (
                 <p className="lb-muted">No checklist yet. Add the steps the student should tick off.</p>
               )}
-              {role === "mentor" ? (
+              {role === "mentor" && canEdit ? (
                 <form
                   className="lb-check-add"
                   onSubmit={async (e) => {
@@ -639,6 +663,7 @@ function CardDrawer({
                 </li>
               ))}
             </ol>
+            {canEdit ? (
             <form
               className="lb-comment"
               onSubmit={async (e) => {
@@ -657,6 +682,9 @@ function CardDrawer({
               <textarea id={`${titleId}-c`} rows={2} value={comment} onChange={(e) => setComment(e.target.value)} placeholder={staffOnly ? "Note for staff. The student won't see it." : "Write a reply…"} maxLength={4000} required />
               <button type="submit" className="lb-btn lb-btn--primary">{staffOnly ? "Add staff note" : "Reply"}</button>
             </form>
+            ) : (
+              <p className="lb-muted">You have view-only access to this board.</p>
+            )}
           </section>
         </div>
       </aside>
@@ -695,7 +723,7 @@ function DocsFromLoopboard({ board, role, onOpen }: { board: Board; role: Role; 
                 <td>{doc ? formatDate(doc.uploadedAt) : <span className="lb-dash">—</span>}</td>
                 <td>{doc ? <StatePill state={state} /> : <span className="lb-dash">—</span>}</td>
                 <td>
-                  {doc ? (
+                  {doc && !doc.locked ? (
                     <a className="lb-btn" href={fileUrl(api, doc)} target="_blank" rel="noreferrer">view</a>
                   ) : null}{" "}
                   <button type="button" className="lb-btn lb-btn--primary" onClick={() => onOpen(card.id)}>
@@ -711,6 +739,150 @@ function DocsFromLoopboard({ board, role, onOpen }: { board: Board; role: Role; 
   );
 }
 
+/* ───────────────────────── Access (R2b) ───────────────────────── */
+
+const shortDay = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "");
+const LEVEL_WORD: Record<AccessPerson["level"], string> = { view: "view", edit: "edit" };
+
+/** D4: the student and fellows see who else is helping, with level and end date only. */
+function AlsoHelping({ people }: { people: AccessPerson[] }) {
+  const live = people.filter((p) => p.status === "active");
+  if (!live.length) return null;
+  return (
+    <p className="lb-helping">
+      <strong>Also helping:</strong>{" "}
+      {live.map((p, i) => (
+        <span key={p.grantId}>
+          {i ? " · " : ""}
+          {p.person} ({LEVEL_WORD[p.level]}) until {shortDay(p.expiresAt)}
+        </span>
+      ))}
+    </p>
+  );
+}
+
+/** R2: the board's manager sees who has access, asks for a colleague's help, and removes access. */
+function AccessPanel({ people, onAction }: { people: AccessPerson[]; onAction: (payload: Record<string, unknown>) => Promise<boolean> }) {
+  const api = useContext(ApiContext);
+  const [open, setOpen] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [candidates, setCandidates] = useState<Array<{ id: string; name: string }> | null>(null);
+  const [granteeId, setGranteeId] = useState("");
+  const [level, setLevel] = useState<"view" | "edit">("view");
+  const [days, setDays] = useState("30");
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const id = useId();
+
+  const loadCandidates = useCallback(async () => {
+    try {
+      const data = (await (await fetch(`${api}?candidates=1`, { cache: "no-store" })).json()) as { ok: boolean; people?: Array<{ id: string; name: string }> };
+      setCandidates(data.people ?? []);
+    } catch {
+      setCandidates([]);
+    }
+  }, [api]);
+
+  const active = people.filter((p) => p.status === "active");
+  const waiting = people.filter((p) => p.status === "requested");
+
+  return (
+    <details
+      className="lb-access"
+      open={open}
+      onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}
+    >
+      <summary>
+        People helping on this board <span className="lb-col__count">{active.length}</span>
+        {waiting.length ? <span className="lb-access__waiting"> · {waiting.length} waiting for approval</span> : null}
+      </summary>
+      <div className="lb-access__body">
+        {people.length ? (
+          <ul className="lb-access__list">
+            {[...active, ...waiting].map((p) => (
+              <li key={p.grantId}>
+                <p>
+                  <strong>{p.person}</strong> · {p.level === "edit" ? "Edit" : "View only"} ·{" "}
+                  {p.status === "active" ? `until ${shortDay(p.expiresAt)}` : "waiting for a super admin"}
+                </p>
+                {p.reason ? <p className="lb-muted">Asked by {p.requestedBy ?? "staff"}: {p.reason}</p> : null}
+                <button
+                  type="button"
+                  className="lb-btn lb-btn--quiet"
+                  disabled={busy}
+                  onClick={async () => {
+                    setBusy(true);
+                    await onAction({ action: "access-revoke", grantId: p.grantId });
+                    setBusy(false);
+                  }}
+                >
+                  {p.status === "active" ? "Remove access" : "Cancel request"}
+                  <span className="lb-sr"> for {p.person}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="lb-muted">Only you and the student can see this board.</p>
+        )}
+
+        {asking ? (
+          <form
+            className="lb-add lb-access__form"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setBusy(true);
+              const ok = await onAction({ action: "access-request", granteeId, level, days: Number(days), reason });
+              setBusy(false);
+              if (ok) {
+                setAsking(false);
+                setGranteeId("");
+                setLevel("view");
+                setDays("30");
+                setReason("");
+                setCandidates(null);
+              }
+            }}
+          >
+            <label htmlFor={`${id}-p`}>Colleague</label>
+            <select id={`${id}-p`} value={granteeId} onChange={(e) => setGranteeId(e.target.value)} required>
+              <option value="">{candidates === null ? "Loading…" : candidates.length ? "Choose…" : "Nobody else to ask"}</option>
+              {(candidates ?? []).map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+            <fieldset className="lb-access__level">
+              <legend>Access</legend>
+              <label className="lb-check"><input type="radio" name={`${id}-l`} checked={level === "view"} onChange={() => setLevel("view")} /> View only</label>
+              <label className="lb-check"><input type="radio" name={`${id}-l`} checked={level === "edit"} onChange={() => setLevel("edit")} /> Edit cards</label>
+            </fieldset>
+            <label htmlFor={`${id}-d`}>For how many days (1 to 90)</label>
+            <input id={`${id}-d`} type="number" inputMode="numeric" min={1} max={90} value={days} onChange={(e) => setDays(e.target.value)} required />
+            <label htmlFor={`${id}-r`}>Why (the super admin sees this)</label>
+            <textarea id={`${id}-r`} rows={2} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} required />
+            <p className="lb-muted">They will see this board only: not the student&rsquo;s documents, notes or profile.</p>
+            <div className="lb-add__row">
+              <button type="submit" className="lb-btn lb-btn--primary" disabled={busy}>{busy ? "Sending…" : "Send request"}</button>
+              <button type="button" className="lb-btn" onClick={() => setAsking(false)}>Cancel</button>
+            </div>
+          </form>
+        ) : (
+          <button
+            type="button"
+            className="lb-btn lb-btn--ghost"
+            onClick={() => {
+              setAsking(true);
+              if (candidates === null) void loadCandidates();
+            }}
+          >
+            + Ask a colleague to help
+          </button>
+        )}
+      </div>
+    </details>
+  );
+}
+
 /* ───────────────────────── Lab ───────────────────────── */
 
 export function LoopboardLab({
@@ -719,7 +891,9 @@ export function LoopboardLab({
   mode = "lab",
   api = LAB_API,
   heading,
-  templates
+  templates,
+  fellow,
+  manageAccess = false
 }: {
   initialRole: Role;
   initialTab: "board" | "docs";
@@ -730,6 +904,10 @@ export function LoopboardLab({
   heading?: string;
   /** B2, staff live board only: templates the mentor may apply (every card arrives as a draft). */
   templates?: TemplateOption[];
+  /** R2b: the signed-in staff member works here through a fellow grant (level and end date). */
+  fellow?: { level: "view" | "edit"; until: string | null };
+  /** R2b: the signed-in staff member manages this board (assigned mentor or manage_all) and may ask for help. */
+  manageAccess?: boolean;
 }) {
   const live = mode === "live";
   const [board, setBoardState] = useState<Board | null>(null);
@@ -936,6 +1114,16 @@ export function LoopboardLab({
         )}
       </header>
 
+      {live && fellow ? (
+        <p className="lb-helping lb-helping--you">
+          <strong>{fellow.level === "edit" ? "You can edit cards on this board" : "View only"}</strong> · your access ends {shortDay(fellow.until)}.
+          {fellow.level === "edit" ? " Column rules and document reviews stay with the student's mentor." : ""}
+        </p>
+      ) : null}
+      {live && board.people && role === "student" ? <AlsoHelping people={board.people} /> : null}
+      {live && board.people && fellow ? <AlsoHelping people={board.people} /> : null}
+      {live && board.people && manageAccess && !fellow ? <AccessPanel people={board.people} onAction={(payload) => post(payload)} /> : null}
+
       <nav className="lb-tabs" aria-label="Lab tabs">
         <button type="button" aria-pressed={tab === "board"} className={tab === "board" ? "is-on" : ""} onClick={() => setTab("board")}>#loopboard</button>
         <button type="button" aria-pressed={tab === "docs"} className={tab === "docs" ? "is-on" : ""} onClick={() => setTab("docs")}>#docsFromLoopboard</button>
@@ -965,6 +1153,7 @@ export function LoopboardLab({
                   onSuggest={live ? (input) => post({ action: "suggest", ...input }) : undefined}
                   templates={templates}
                   onApplyTemplate={live && templates ? (templateId) => post({ action: "apply-template", templateId }) : undefined}
+                  fellow={fellow?.level}
                 />
               ))}
             </div>
@@ -982,6 +1171,7 @@ export function LoopboardLab({
           key={openCard.id}
           card={openCard}
           role={role}
+          fellow={fellow?.level}
           onClose={() => setOpenId(null)}
           onUpload={async (file) => {
             if (!live) {
